@@ -301,9 +301,11 @@
         box.appendChild(Lab.el('p', { 'class': 'small', text: 'Rule guards used: ' + u.rules + '. A deterministic part that several flows pass is a place where one guard covers them all: how you draw the model decides where a guard can stand.' }));
         if (lvl.next) box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: lvl.nextLabel, onclick: lvl.next })]));
       } else if (cur === 0) {
-        box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next: practice levels', onclick: function () { setStep('c'); } })]));
-      } else if (cur < FIXED - 1) {
+        box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next: guarding a whole system', onclick: function () { Lab.arc.go('design', 'guards', true); } })]));
+      } else if (cur < FIXED - 2) {
         box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next level', onclick: function () { go(cur + 1); } })]));
+      } else if (cur === FIXED - 2) {
+        box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next: why not just test it?', onclick: function () { Lab.arc.go('design', 'testing', true); } })]));
       }
       if (!solvedLevels[lvl.id]) {
         solvedLevels[lvl.id] = true;
@@ -327,7 +329,7 @@
       box.appendChild(Lab.el('p', { text: 'Here every guard had to be tested. When two tested guards turn out to work, the log alone settles the third.' }));
     }
     box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', text: 'Another incident', onclick: function () { per[L().id] = null; selected = null; feedback(''); clearSample(); render(); } }),
-      ' ', Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next: build the model yourself', onclick: function () { setStep('d'); } })]));
+      ' ', Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next: without a given model', onclick: function () { Lab.arc.go('design', 'model', true); } })]));
   }
 
   function describe(before, after) {
@@ -412,7 +414,7 @@
     clear(box);
     box.hidden = step !== 'c';
     if (step !== 'c') return;
-    PRACTICE.forEach(function (lvl, i) {
+    PRACTICE.slice(0, 3).forEach(function (lvl, i) {
       box.appendChild(Lab.el('button', {
         type: 'button', 'aria-pressed': i + 1 === cur ? 'true' : 'false',
         text: 'Level ' + (i + 1) + (solvedLevels[lvl.id] ? ' ✓' : ''),
@@ -461,6 +463,7 @@
       if (!b.getAttribute('data-label')) b.setAttribute('data-label', b.textContent);
       b.textContent = b.getAttribute('data-label') + (doneOf[s] ? ' ✓' : '');
     });
+    Lab.arc.refresh('design');
   }
   function setStep(s, keepScroll) {
     step = s;
@@ -493,6 +496,27 @@
     $('t1-game').hidden = false;
     go(i);
   }
+
+  // ---- the arc of the section: each step puts the widgets above into the state it needs ----
+  Lab.arc.hooks.design = {
+    enter: function (id) {
+      if (id === 'puzzle' || id === 'worlds' || id === 'formal') setStep('a', true);
+      else if (id === 'systems' || id === 'one-guard') setStep('b', true);
+      else if (id === 'guards') { setStep('c', true); if (cur < 1 || cur > 3) go(1); }
+      else if (id === 'testing') { setStep('c', true); go(1); }
+      else if (id === 'incident') { setStep('c', true); go(FIXED - 1); }
+      else if (id === 'model') setStep('d', true);
+      else setStep('c', true);
+    },
+    done: function (id) {
+      if (id === 'worlds') return Lab.load('t1.worlds', false);
+      if (id === 'one-guard') return !!solvedLevels[T.WARMUP.id];
+      if (id === 'guards') return T.LEVELS.every(function (l) { return solvedLevels[l.id]; });
+      if (id === 'incident') return !!solvedLevels[T.INCIDENT.id];
+      if (id === 'model') return M.CASES.every(function (c) { return solvedLevels['m-' + c.id]; });
+      return false;
+    }
+  };
 
   // test hook: lets an automated check drive the page without synthesising taps on SVG
   window.LabTask1UI = {

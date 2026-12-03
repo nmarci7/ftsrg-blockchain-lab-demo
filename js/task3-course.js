@@ -64,7 +64,7 @@
     },
     {
       id: 'l5', tab: '5', title: 'Lesson 5 · Find the missing check', board: 4, next: 'queens',
-      task: 'This is the queens circuit of part B at size 4: four secret column numbers, one per row. Somebody deleted one check. The circuit still compiles, and both real solutions still pass, so no honest user will ever notice. Press "Check my circuit" to get a board it wrongly accepts, look at the board, and put the missing lines back.',
+      task: 'This is the circuit of the queens board at size 4: four secret column numbers, one per row. Somebody deleted one check. The circuit still compiles, and both real solutions still pass, so no honest user will ever notice. Press "Check my circuit" to get a board it wrongly accepts, look at the board, and put the missing lines back.',
       hint: 'Every pair of rows needs three checks: the difference of the columns is not 0, not the distance of the rows, and not minus that distance. Compare the last block with the first.',
       code: queens4('23p'),
       inputs: { c0: '1', c1: '3', c2: '0', c3: '2' },
@@ -430,8 +430,8 @@
     if (body) box.appendChild(Lab.el('p', { text: body }));
     if (good && nextIndex != null) {
       box.appendChild(Lab.el('p', {}, [Lab.el('button', {
-        type: 'button', 'class': 'primary', text: L().next === 'queens' ? 'Next: the queens of part B' : 'Next lesson',
-        onclick: function () { if (L().next === 'queens') { location.hash = 'queens'; } else go(nextIndex); }
+        type: 'button', 'class': 'primary', text: L().next === 'queens' ? 'Next: many equations become one' : 'Next lesson',
+        onclick: function () { if (L().next === 'queens') { Lab.arc.go('zk', 'hood', true); } else go(nextIndex); }
       })]));
     }
     return box;

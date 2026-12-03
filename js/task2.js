@@ -169,7 +169,7 @@
     } else if (r.double) {
       out.className = 'result bad';
       out.appendChild(document.createTextNode('Both families were told that the place is theirs.'));
-      out.appendChild(Lab.el('p', { text: 'Each check() was answered correctly: the place was free at that moment. Both questions were asked before either revoke() arrived. The fault is in the order of the calls, not in any single call, and the chain recorded all of it faithfully. Go on to part C.' }));
+      out.appendChild(Lab.el('p', { text: 'Each check() was answered correctly: the place was free at that moment. Both questions were asked before either revoke() arrived. The fault is in the order of the calls, not in any single call, and the chain recorded all of it faithfully.' }));
       if (!Lab.load('t2.found', false)) { Lab.save('t2.found', true); refreshSteps(); }
     } else {
       out.appendChild(document.createTextNode('Only family ' + r.accepted[0] + ' was told that the place is theirs. This order is safe.'));
@@ -282,31 +282,18 @@
   $('t2-copy').addEventListener('click', function () { Lab.copy(source, $('t2-copy-state')); });
   try { $('t2-remix').href = 'https://remix.ethereum.org/#code=' + btoa(source) + '&lang=en&optimize=false&runs=200&evmVersion=null'; } catch (e) { /* keep the plain link */ }
 
-  // ---------------------------------------------------------------- the three parts
-  var part = 'a';
-  function refreshSteps() {
-    var doneOf = { a: !!(window.LabChainUI && window.LabChainUI.done()), b: Lab.load('t2.found', false), c: Lab.load('done.t2', false) };
-    document.querySelectorAll('#t2-steps button').forEach(function (b) {
-      var s = b.getAttribute('data-step');
-      b.setAttribute('aria-pressed', s === part ? 'true' : 'false');
-      if (!b.getAttribute('data-label')) b.setAttribute('data-label', b.textContent);
-      b.textContent = b.getAttribute('data-label') + (doneOf[s] ? ' ✓' : '');
-    });
-  }
-  function setStep(s, keepScroll) {
-    part = s;
-    Lab.save('t2.step', s);
-    ['a', 'b', 'c'].forEach(function (x) { $('t2-' + x).hidden = x !== s; });
-    if (s !== 'c') stopWalk();
-    refreshSteps();
-    if (!keepScroll) { try { $('t2-steps').scrollIntoView({ block: 'start' }); } catch (e) { /* older browsers */ } }
-  }
-  document.querySelectorAll('#t2-steps button').forEach(function (b) {
-    b.addEventListener('click', function () { setStep(b.getAttribute('data-step')); });
-  });
-  document.querySelectorAll('#view-distributed [data-goto2]').forEach(function (b) {
-    b.addEventListener('click', function () { setStep(b.getAttribute('data-goto2')); });
-  });
+  // ---------------------------------------------------------------- the arc of the section
+  function refreshSteps() { Lab.arc.refresh('distributed'); }
+  function setStep(s) { Lab.arc.go('distributed', { a: 'notebook', b: 'race', c: 'fix' }[s] || s, false); }
+  Lab.arc.hooks.distributed = {
+    enter: function (id) { if (id !== 'fix') stopWalk(); },
+    done: function (id) {
+      if (id === 'chain') return !!(window.LabChainUI && window.LabChainUI.done());
+      if (id === 'race') return Lab.load('t2.found', false);
+      if (id === 'fix') return Lab.load('done.t2', false);
+      return false;
+    }
+  };
 
   window.LabTask2UI = {
     setStep: setStep, refreshSteps: refreshSteps,
@@ -320,5 +307,4 @@
   renderStep1();
   renderFixes();
   showChosen();
-  setStep(Lab.load('t2.step', 'a'), true);
 })();

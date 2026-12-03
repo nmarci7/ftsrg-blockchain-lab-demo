@@ -161,8 +161,8 @@
     return {
       id: 'm-' + c.id, custom: true, title: c.title + ' · Guard your model', story: c.story, budget: c.budget, done: c.done,
       graph: { nodes: g.nodes, edges: g.edges },
-      next: cur < M.CASES.length - 1 ? function () { go(cur + 1, true); } : null,
-      nextLabel: 'Next case',
+      next: cur < M.CASES.length - 1 ? function () { go(cur + 1, true); } : function () { Lab.arc.go('design', 'deeper', true); },
+      nextLabel: cur < M.CASES.length - 1 ? 'Next case' : 'Next: what the full method adds',
       onSolved: tabs
     };
   }

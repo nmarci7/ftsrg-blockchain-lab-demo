@@ -141,7 +141,7 @@
   // Part B: the smallest model, played with three prompts
   var WARMUP = {
     id: 'l0',
-    title: 'Warm-up · One path, one guard',
+    title: 'One path, one guard',
     story: 'A message from outside goes through a parser straight into a payment. Nothing stands in the way.',
     guide: [
       'Read the verdict under Payment and the single row of the table below.',
@@ -276,7 +276,7 @@
   var INCIDENT = {
     id: 'l4',
     mode: 'incident',
-    title: 'Level 4 · After an incident',
+    title: 'After an incident',
     story: 'Three services can each order a payment. In front of each stands a rule guard, written by a different team. ' +
            'None of the three was ever checked. Last night a wrong payment went out.',
     budget: { tests: 3 },

@@ -209,25 +209,20 @@
 
   // ------------------------------------------------------------ roles and routing
   // course: part A (task3-course.js); prove and verify: the queens of part B
-  function setRole(role) {
-    $('zk-course').hidden = role !== 'course';
-    $('zk-prove').hidden = role !== 'prove';
-    $('zk-verify').hidden = role !== 'verify';
-    $('zk-queens-intro').hidden = role !== 'prove';
-    $('zk-queens-info').hidden = role === 'course';
-    document.querySelectorAll('#view-zk [data-role]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-role') === role ? 'true' : 'false'); });
-  }
-  var HASH = { course: '#zk', prove: '#queens', verify: '#verify' };
-  document.querySelectorAll('#view-zk [data-role]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var role = b.getAttribute('data-role');
-      setRole(role);
-      if (location.hash.split('=')[0] !== HASH[role]) { try { history.replaceState(null, '', HASH[role]); } catch (e) { /* sandboxed frame */ } }
-    });
-  });
+  // the three places of the section's arc that other code jumps to
+  var STEP = { course: 'circuits', prove: 'queens', verify: 'verify' };
+  function setRole(role) { Lab.arc.go('zk', STEP[role] || role, false); }
+  Lab.arc.hooks.zk = {
+    done: function (id) {
+      if (id === 'circuits') { var d = Lab.load('zc.done', {}); return ['l1', 'l2', 'l3', 'l4', 'l5'].every(function (k) { return d[k]; }); }
+      if (id === 'prove') return Lab.load('zc.proved', false);
+      if (id === 'queens') return Lab.load('done.t3', false);
+      return false;
+    }
+  };
   Lab.onView(function (r) {
     if (r.view !== 'zk') return;
-    setRole(r.role || 'course');
+    if (r.role) setRole(r.role);
     if (r.role === 'verify' && r.arg) { fill(decodeURIComponent(r.arg)); runVerify(); }
   });
 

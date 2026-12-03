@@ -35,6 +35,8 @@
         navigator.clipboard.writeText(text).then(function () { say('Copied.'); }, function () { say('Copying is blocked here. Select the text and copy it by hand.'); });
       } catch (e) { say('Copying is blocked here. Select the text and copy it by hand.'); }
     },
+    // one arc per section; js/arc.js, loaded last, fills in the functions
+    arc: { hooks: {}, go: function () {}, refresh: function () {}, next: function () {}, current: function () { return null; } },
     listeners: [],
     onView: function (fn) { Lab.listeners.push(fn); }
   };
