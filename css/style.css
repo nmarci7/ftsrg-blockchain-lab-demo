@@ -526,3 +526,17 @@ footer.foot { max-width: 760px; margin: 0 auto; padding: 0 16px 40px; color: var
 
 @keyframes flash { from { background: var(--warn-bg); box-shadow: 0 0 0 3px var(--warn); } to { background: transparent; box-shadow: 0 0 0 3px transparent; } }
 @keyframes drop { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* start view: plain menu */
+.menu { display: flex; flex-direction: column; gap: 10px; }
+.menu a { display: grid; grid-template-columns: 34px 1fr auto; column-gap: 12px; row-gap: 2px; align-items: center; padding: 14px 16px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--card); color: var(--ink); text-decoration: none; }
+.menu a:hover, .menu a:focus-visible { background: var(--tint); }
+.menu .num { grid-row: 1 / span 2; width: 30px; height: 30px; display: grid; place-items: center; font-weight: 700; font-size: 15px; background: var(--ink); color: var(--paper); border-radius: 50%; }
+.menu .name { font-weight: 700; font-size: 17px; }
+.menu .sub { grid-column: 2; font-size: 13px; color: var(--muted); }
+.menu .state { grid-column: 3; grid-row: 1 / span 2; font-size: 12px; font-weight: 700; color: var(--ok); }
+
+/* references */
+ol.refs { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+ol.refs a { overflow-wrap: anywhere; }
+.refs h4 { margin-top: 6px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
