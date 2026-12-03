@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 
@@ -58,7 +58,7 @@
     </a>
   </nav>
 
-  <p class="note">The demos are independent of each other. Everything runs in the browser, no data is transmitted, and progress is stored locally. The last step of each demo lists the literature.</p>
+  <p class="note">The demos are independent of each other. Everything runs in the browser, no data is transmitted, and progress is stored locally. The last part of each demo lists the literature.</p>
 </section>
 
 <!-- ============================== SECTION 1 ============================== -->
@@ -70,28 +70,23 @@
   <p class="lead">An LLM inside a system will sometimes be wrong. Whether a wrong answer can reach a payment is a question about the design, and it can be answered before anything is built.</p>
 
   <ol class="arc-def" hidden>
-    <li data-id="puzzle" data-title="Three children, one sentence">The section starts with an old puzzle about what people know. Everything after it uses the same idea.</li>
-    <li data-id="worlds" data-title="Possible worlds">To see how a child can find out, draw every way things could be, and watch what each sentence removes.</li>
-    <li data-id="formal" data-title="The same, written down">What you just did has a name, modal logic, and a precise form.</li>
-    <li data-id="systems" data-title="From children to systems">Replace "who is muddy" by "which guards really work", and the puzzle becomes an analysis of a system design.</li>
-    <li data-id="one-guard" data-title="One guard, two candidates">The smallest system there is: one path, and one place for a guard.</li>
-    <li data-id="guards" data-title="Guarding a whole system">Three systems with an LLM in them. Each has to end with a guarantee on every output.</li>
-    <li data-id="testing" data-title="Why not just test it?">A test looks at runs that happened. Compare that with what the analysis says about the same system.</li>
-    <li data-id="incident" data-title="Reasoning backwards">So far the direction was from a design to verdicts. Now something has gone wrong, and the same model is read the other way.</li>
+    <li data-id="children" data-title="Muddy children and possible worlds">An old puzzle about what people know. Drawing every way things could be shows how a child can find out, and the rest of the section uses the same idea on system designs.</li>
+    <li data-id="systems" data-title="From children to systems">Replace "who is muddy" by "which guards really work", and the puzzle becomes an analysis of a system design. The first system is the smallest there is: one path, and one place for a guard.</li>
+    <li data-id="guards" data-title="Guarding a whole system">Three systems with an LLM in them, each to be brought to a guarantee on every output. Then the same models as a test sees them, and as they are read backwards after an incident.</li>
     <li data-id="model" data-title="Without a given model">Until now the model was on the screen. Here there is only a description, and the model is your job.</li>
     <li data-id="deeper" data-title="What the full method adds">What this demo leaves out, the verdicts as formulas, and what to read.</li>
   </ol>
 
   <!-- ---------- part A: muddy children ---------- -->
   <div class="stack gap" id="t1-a">
-    <div class="panel" data-ch="puzzle">
+    <div class="panel" data-ch="children">
       <h3>The puzzle</h3>
       <p>Three children come in from the garden. Some of them have mud on their forehead. Each child sees the other two, nobody sees their own forehead, and nobody speaks.</p>
       <p>Their father says: <b>"At least one of you is muddy."</b> Then he asks, as often as needed: <b>"If you know whether you are muddy, step forward."</b></p>
       <p>The children reason perfectly, and each of them knows that the others do too.</p>
     </div>
 
-    <div class="panel" data-ch="puzzle worlds">
+    <div class="panel" data-ch="children">
       <h3>The actual world</h3>
       <p class="small">Tap a child to put mud on, or to take it off. This starts the puzzle again.</p>
       <div class="children" id="w-children"></div>
@@ -105,7 +100,7 @@
       <p class="small" id="w-viewer-note" aria-live="polite"></p>
     </div>
 
-    <div class="panel" data-ch="worlds">
+    <div class="panel" data-ch="children">
       <h3>Every possible world</h3>
       <p class="small">Each group of three dots is one world: Anna, Bence, Csilla, a filled dot for a muddy forehead. A line joins two worlds that one child cannot tell apart, because they differ only in that child's own forehead.</p>
       <svg class="cube" id="w-cube" viewBox="0 0 340 262" role="img" aria-label="The eight possible worlds and the lines between worlds a child cannot tell apart"></svg>
@@ -125,7 +120,7 @@
       <ol class="plain" id="w-log" aria-live="polite"></ol>
     </div>
 
-    <div class="panel" data-ch="worlds">
+    <div class="panel" data-ch="children">
       <h3>What each child knows now</h3>
       <p class="small">A child knows something when it holds in every world the child still considers possible.</p>
       <div class="scroll"><table id="w-know"></table></div>
@@ -133,7 +128,7 @@
       <ul class="checks" id="w-common" aria-live="polite"></ul>
     </div>
 
-    <div class="panel tinted" data-ch="worlds">
+    <div class="panel tinted" data-ch="children">
       <h3>Three experiments</h3>
       <ol class="plain">
         <li><b>One muddy child.</b> Let the father speak, then ask once. Look through the muddy child's eyes before and after the sentence: which world did it take away?</li>
@@ -147,7 +142,7 @@
       </details>
     </div>
 
-    <div class="panel" data-ch="formal">
+    <div class="panel" data-ch="children">
       <h3>What to keep from this</h3>
       <dl class="defs">
         <dt><b>World</b></dt><dd>One complete way things could be.</dd>
@@ -258,10 +253,10 @@
   </div>
 
   <!-- ---------- parts B, C and D: the model ---------- -->
-  <div class="stack gap" id="t1-game" hidden data-ch="one-guard guards testing incident model deeper">
+  <div class="stack gap" id="t1-game" hidden data-ch="systems guards model deeper">
     <div class="seg" id="t1-levels" role="group" aria-label="Level" data-ch="guards"></div>
 
-    <div class="panel" data-ch="one-guard guards testing incident model">
+    <div class="panel" data-ch="systems guards model">
       <h3 id="t1-title"></h3>
       <p id="t1-story"></p>
       <ol class="plain" id="t1-guide" hidden></ol>
@@ -297,7 +292,7 @@
       </div>
     </div>
 
-    <div class="panel" data-ch="one-guard guards incident model">
+    <div class="panel" data-ch="systems guards model">
       <h3>Every candidate the evidence leaves</h3>
       <p class="small">The worlds of this model, drawn like the children's. Every rule guard doubles them: it works or it leaks. Evidence strikes worlds out.</p>
       <svg class="cube" id="t1-worlds" role="group" aria-label="The candidate systems as worlds. Select one to show it in the model."></svg>
@@ -307,9 +302,9 @@
       <div class="scroll"><table id="t1-table"></table></div>
     </div>
 
-    <div class="panel" data-ch="testing">
-      <h3>Twenty runs of the shown candidate</h3>
-      <p>A test runs the system and looks at what happened. Run the shown candidate twenty times. For the experiment, assume the LLM is wrong, and a learned guard misses, in:</p>
+    <div class="panel" data-ch="guards">
+      <h3>Why not just test it?</h3>
+      <p>A test runs the system and looks at what happened. Run the candidate shown above twenty times, on any of the levels. For the experiment, assume the LLM is wrong, and a learned guard misses, in:</p>
       <div class="seg even" id="t1-rate" role="group" aria-label="Assumed failure rate">
         <button type="button" data-rate="0.5" aria-pressed="false">1 run in 2</button>
         <button type="button" data-rate="0.1" aria-pressed="true">1 in 10</button>
@@ -385,20 +380,15 @@
   <p class="lead">A blockchain is a record that no single party can rewrite. That makes the record trustworthy. It does not make the program that writes to it correct.</p>
 
   <ol class="arc-def" hidden>
-    <li data-id="notebook" data-title="A record that somebody owns">One free place in a kindergarten, and a list of who signed up for it. Start with the simplest way to keep such a list.</li>
-    <li data-id="chain" data-title="A record that nobody owns">The same list, kept so that a change to the past cannot go unnoticed.</li>
-    <li data-id="agree" data-title="Who decides which block comes next?">The chain shows that history was changed. It does not yet say whose new block counts.</li>
-    <li data-id="program" data-title="From entries to a program">A list of sentences becomes a list of calls to a program that every node runs.</li>
-    <li data-id="race" data-title="Two families, one place">The record is trustworthy now. Is the booking protocol that writes to it correct?</li>
-    <li data-id="map" data-title="Every order on one map">You looked for a bad order by hand. The map shows all orders at once.</li>
-    <li data-id="fix" data-title="Three repairs">Change the contract or the app, then check the change in every order.</li>
-    <li data-id="proof" data-title="From trying everything to a proof">Six or twenty orders can be listed. Real protocols cannot, and this is where the research starts.</li>
+    <li data-id="ledger" data-title="A record that nobody owns">One free place in a kindergarten, and a list of who signed up for it. First the list is kept in a notebook that somebody owns, then as a chain in which a change to the past cannot go unnoticed.</li>
+    <li data-id="race" data-title="Two families, one place">The record is trustworthy now. Its entries become calls to a program, and the question changes: is the booking protocol that writes to the record correct?</li>
+    <li data-id="fix" data-title="Three repairs, and how far checking goes">Change the contract or the app, then check the change in every order. Six or twenty orders can be listed. Real protocols cannot, and this is where the research starts.</li>
     <li data-id="run" data-title="On a real chain">The same two contracts in Solidity, and the literature.</li>
   </ol>
 
   <!-- ---------- part A: the ledger ---------- -->
   <div class="stack gap" id="t2-a">
-    <div class="panel" data-ch="notebook">
+    <div class="panel" data-ch="ledger">
       <h3>The secretary's notebook</h3>
       <p>The kindergarten fills its places in the order in which families signed up. The secretary writes every sign-up into a notebook. This is the notebook on Monday evening:</p>
       <ol class="notebook" id="bc-notebook"></ol>
@@ -410,7 +400,7 @@
       <p>Whoever keeps the record can change it, and the families have to trust that it was not changed. A blockchain is a way to keep the same list <b>without anybody whom everyone has to trust</b>.</p>
     </div>
 
-    <div class="panel" data-ch="chain">
+    <div class="panel" data-ch="ledger">
       <h3>The same list as a chain</h3>
       <p>Two things are different. Entries are collected into <b>blocks</b>, and every block carries the <b>fingerprint</b> of the block before it. And not one notebook exists but many copies, one on each <b>node</b>; a node accepts a new block only if the fingerprints fit.</p>
       <p class="small">A fingerprint is a hash: a short number computed from the content. Change one letter of the content and the number is a different one. Here it is SHA-256 of the previous fingerprint and the entries, shortened to eight digits.</p>
@@ -431,7 +421,7 @@
       <button type="button" id="bc-repair" hidden>Recompute the fingerprints after it</button>
     </div>
 
-    <div class="panel" data-ch="chain">
+    <div class="panel" data-ch="ledger">
       <h3>Three experiments</h3>
       <ol class="plain">
         <li>Add two sign-ups. Swap them in the waiting room, then build the block. Who comes first in the record was decided by the builder of the block, not by who sent first.</li>
@@ -440,7 +430,7 @@
       </ol>
     </div>
 
-    <div class="panel" data-ch="agree">
+    <div class="panel" data-ch="ledger">
       <h3>Consensus</h3>
     <p>If two honest nodes build different blocks at the same time, which one counts? The rule that settles it is the <b>consensus protocol</b>, and it is where blockchains differ most.</p>
     <ul class="plain">
@@ -448,12 +438,21 @@
       <li><b>Permissioned networks</b>, where the members are known organisations, can vote. Hyperledger Fabric, which the lab works with, hands the ordering of transactions to a small group of ordering nodes that run a fault-tolerant agreement protocol.</li>
     </ul>
     <p>How many faulty or dishonest nodes such a protocol survives, and what it guarantees meanwhile, is the classical subject of fault-tolerant distributed systems: the research group this lab belongs to carries it in its name.</p>
-      <p class="small">In the demo before this step, two other nodes simply held the honest copy. That stands in for the outcome of a consensus protocol, not for the protocol itself.</p>
+      <p class="small">In the demo above, two other nodes simply held the honest copy. That stands in for the outcome of a consensus protocol, not for the protocol itself.</p>
     </div>
 
-    <div class="panel" data-ch="program">
+    <div class="panel tinted" data-ch="ledger">
+      <h3>What to keep</h3>
+      <ul class="plain">
+        <li>The order of the entries is fixed by the blocks, and everybody sees the same order.</li>
+        <li>History cannot be rewritten quietly: one fingerprint at the end vouches for everything before it.</li>
+        <li>None of this says that a program which writes to the record does the right thing. That is the next part.</li>
+      </ul>
+    </div>
+
+    <div class="panel" data-ch="race">
       <h3>From a list to a program</h3>
-      <p>The chain above stores sentences. The chains the lab works with store <b>calls to a program</b>, a smart contract. The program and its variables exist on every node. Every node executes the calls of each block in the order of the block, so all of them arrive at the same values.</p>
+      <p>The chain of the previous part stores sentences. The chains the lab works with store <b>calls to a program</b>, a smart contract. The program and its variables exist on every node. Every node executes the calls of each block in the order of the block, so all of them arrive at the same values.</p>
 <pre><code>contract TwoStepRegistry {
     bool public active = true;   // is the last place free?
 
@@ -464,19 +463,10 @@
         active = false;
     }
 }</code></pre>
-      <p>There are two kinds of calls, and the next step depends on the difference.</p>
+      <p>There are two kinds of calls, and the task below depends on the difference.</p>
       <ul class="plain">
         <li><b>A transaction</b> changes a variable. <code>revoke()</code> is one. It waits in the waiting room, goes into a block, and runs from its first line to its last before the next one starts.</li>
         <li><b>A question</b> changes nothing. <code>check()</code> is one. A single node answers it from its current copy. It goes into no block, it reserves nothing, and the answer can be out of date a moment later.</li>
-      </ul>
-    </div>
-
-    <div class="panel tinted" data-ch="program">
-      <h3>What to keep</h3>
-      <ul class="plain">
-        <li>The order of the entries is fixed by the blocks, and everybody sees the same order.</li>
-        <li>History cannot be rewritten quietly: one fingerprint at the end vouches for everything before it.</li>
-        <li>None of this says that the program on the chain does the right thing. That is the next step.</li>
       </ul>
     </div>
   </div>
@@ -486,7 +476,7 @@
     <div class="panel" data-ch="race">
       <h3>The booking app</h3>
       <p class="small"><b>What the model contains:</b> one contract with one variable, what each family's app remembers, and the order in which the calls arrive. <b>Left out:</b> fees, network delays, consensus, and parties that cheat.</p>
-      <p>The kindergarten now uses the registry contract of the step before. Family <span class="who A">A</span> and family <span class="who B">B</span> both want the last place, and both use the same booking app. The app is honest and simple:</p>
+      <p>The kindergarten now uses this registry contract. Family <span class="who A">A</span> and family <span class="who B">B</span> both want the last place, and both use the same booking app. The app is honest and simple:</p>
 <pre><code>// the booking app, on each family's phone:
 if (registry.check()) {     // 1. ask: is it free?
     registry.revoke();      // 2. take it
@@ -509,7 +499,7 @@ if (registry.check()) {     // 1. ask: is it free?
       <div class="result" id="t2-result" aria-live="polite">No call has arrived yet.</div>
     </div>
 
-    <div class="panel" data-ch="map">
+    <div class="panel" data-ch="race">
       <h3>The state graph</h3>
       <p class="small">Each dot is one snapshot of the whole model: the registry's variable and what the two apps remember. A call that arrives moves you one row down, to the left for a call of A and to the right for a call of B. An order of calls is a path from the top to the bottom row.</p>
       <svg class="lattice" id="t2-map" role="group" aria-label="Every snapshot the two apps and the registry can reach. Your order of calls is a path from the top to the bottom."></svg>
@@ -533,7 +523,7 @@ if (registry.check()) {     // 1. ask: is it free?
       <div id="t2-check-out" aria-live="polite"></div>
     </div>
 
-    <div class="panel tinted" data-ch="proof">
+    <div class="panel tinted" data-ch="fix">
       <h3>What this does and does not show</h3>
       <ul class="plain">
         <li>Trying every order is what a model checker does: it does not sample runs, it covers all of them. Here there are a handful. For real protocols, with an adversary taking part and no bound on the runs, the lab uses the Tamarin prover, which returns either a proof or the attack as a trace.</li>
@@ -542,7 +532,7 @@ if (registry.check()) {     // 1. ask: is it free?
       </ul>
     </div>
 
-    <div class="panel" data-ch="proof">
+    <div class="panel" data-ch="fix">
       <h3>Why it happens, and how far checking goes</h3>
       <details open>
         <summary>Why the order is not the families' to choose</summary>
@@ -619,13 +609,10 @@ if (registry.check()) {     // 1. ask: is it free?
   <p class="lead">A zero-knowledge proof convinces somebody that you know a solution, and shows them nothing of it.</p>
 
   <ol class="arc-def" hidden>
-    <li data-id="goal" data-title="A solution you will not show">The goal of this section: prove that you solved a puzzle, to somebody who never sees your solution.</li>
-    <li data-id="language" data-title="Statements as equations">A proof system cannot read "no two queens attack each other". It reads equations, and only of one shape.</li>
+    <li data-id="goal" data-title="A solution you will not show">The goal of this section: prove that you solved a puzzle, to somebody who never sees your solution. A proof system cannot read "no two queens attack each other". It reads equations, and only of one shape.</li>
     <li data-id="circuits" data-title="Five small circuits">Each lesson asks for a circuit, as code or as a picture. The last one hides a bug that no honest test finds.</li>
-    <li data-id="hood" data-title="Many equations become one">A proof does not check your equations one by one. They are folded into a single equation between polynomials.</li>
-    <li data-id="prove" data-title="A proof for your own circuit">Set-up, proof, verification: the three steps, on the circuit you wrote.</li>
-    <li data-id="queens" data-title="Back to the board">The same three steps on a circuit of 297 equations.</li>
-    <li data-id="verify" data-title="The verifier's side">Check a proof that somebody else made. Their board never reaches you.</li>
+    <li data-id="proof" data-title="From your circuit to a proof">A proof does not check your equations one by one. They are folded into a single equation between polynomials, and set-up, proof and verification work on that one equation.</li>
+    <li data-id="board" data-title="Back to the board">The same three steps on a circuit of 297 equations: make a proof for your board, then check a proof that somebody else made. Their board never reaches you.</li>
     <li data-id="deeper" data-title="What a proof does and does not promise">Soundness, zero knowledge, the set-up, the cost, and what to read.</li>
   </ol>
 
@@ -642,8 +629,8 @@ if (registry.check()) {     // 1. ask: is it free?
   </div>
 
   <!-- ---------- part A: the circuit workbench ---------- -->
-  <div id="zk-course" class="stack gap" data-ch="circuits hood prove">
-    <div class="panel" data-ch="language">
+  <div id="zk-course" class="stack gap" data-ch="goal circuits proof">
+    <div class="panel" data-ch="goal">
       <h3>Signals and constraints</h3>
       <ul class="plain">
         <li>A circuit has <b>signals</b>, which hold numbers, and <b>constraints</b>, which are equations between signals.</li>
@@ -718,10 +705,10 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
       </div>
     </div>
 
-    <div class="panel" data-ch="hood">
+    <div class="panel" data-ch="proof">
       <h3>The circuit you wrote, as matrices and as one equation</h3>
-      <p class="small">What the compiler and the prover do with your circuit. Both views follow the circuit and the witness above.</p>
-      <details>
+      <p class="small">What the compiler and the prover do with your circuit. Both views follow the circuit and the witness of the lesson that is open in the previous step.</p>
+      <details open>
         <summary>The constraints as three matrices</summary>
         <p>Write all signal values into one vector w, starting with the constant 1. Constraint i then reads: (row i of A · w) × (row i of B · w) = (row i of C · w). This form is called a rank-1 constraint system, R1CS. It is what a circuit compiler hands to the prover.</p>
         <p class="small" id="zc-matrix-note"></p>
@@ -739,9 +726,9 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
       </details>
     </div>
 
-    <div class="panel" data-ch="prove">
+    <div class="panel" data-ch="proof">
       <h3>A proof for this circuit</h3>
-      <p class="small">A real Groth16 zk-SNARK, made in your browser for the circuit above and the witness you entered.</p>
+      <p class="small">A real Groth16 zk-SNARK, made in your browser for that circuit and the witness you entered.</p>
       <button type="button" class="primary" id="zc-prove">Set up, prove, verify</button>
       <ol class="plain" id="zc-proof-log" aria-live="polite"></ol>
       <div class="stack" id="zc-verifier" hidden>
@@ -766,12 +753,12 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
 
   <!-- ---------- part B: queens ---------- -->
 
-  <div class="panel" data-ch="queens">
+  <div class="panel" data-ch="board">
     <h3>The circuit of the board</h3>
     <p class="small">The circuit takes one column number per row. Each is written in three bits (lesson 2), every pair of queens gets three "not equal" checks (lesson 3), and the two given queens are public inputs (lesson 1). Together: 297 constraints.</p>
   </div>
 
-  <div id="zk-prove" class="stack gap" data-ch="queens">
+  <div id="zk-prove" class="stack gap" data-ch="board">
     <div class="panel">
       <h3>Your board</h3>
       <div class="board" id="zk-board" role="group" aria-label="Chess board, 8 by 8"></div>
@@ -802,7 +789,7 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
     </div>
   </div>
 
-  <div id="zk-verify" class="stack gap" data-ch="verify">
+  <div id="zk-verify" class="stack gap" data-ch="board">
     <div class="panel">
       <h3>Check a proof</h3>
       <p>The verifier sees the two pre-placed queens, a nickname and a proof. It never sees a board.</p>
@@ -842,7 +829,7 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
     </details>
     <details>
       <summary>Where the hiding comes from</summary>
-      <p>The three points of a Groth16 proof are computed from the witness and from two fresh random numbers the prover draws for every proof. Make a proof twice for the same circuit in the step "A proof for your own circuit" and the same witness: the text is different each time, and both verify. Without the random numbers, the same witness would always give the same proof, and a verifier could test guesses for the secret.</p>
+      <p>The three points of a Groth16 proof are computed from the witness and from two fresh random numbers the prover draws for every proof. Make a proof twice for the same circuit in the part "From your circuit to a proof" and the same witness: the text is different each time, and both verify. Without the random numbers, the same witness would always give the same proof, and a verifier could test guesses for the secret.</p>
     </details>
     <details>
       <summary>Why a set-up, and what replaces it</summary>
@@ -905,23 +892,23 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
   <span>Third-party code: snarkjs (GPL-3.0), qrcode-generator (MIT). No data leaves this page.</span>
 </footer>
 
-<script src="js/config.js?v=12"></script>
-<script src="js/sources.js?v=12"></script>
-<script src="js/sha256.js?v=12"></script>
-<script src="js/task1-engine.js?v=12"></script>
-<script src="js/task1-model.js?v=12"></script>
-<script src="js/task2-engine.js?v=12"></script>
-<script src="vendor/qrcode.js?v=12"></script>
-<script src="js/app.js?v=12"></script>
-<script src="js/task1.js?v=12"></script>
-<script src="js/task1-build.js?v=12"></script>
-<script src="js/worlds.js?v=12"></script>
-<script src="js/chain.js?v=12"></script>
-<script src="js/task2.js?v=12"></script>
-<script src="js/circuit-engine.js?v=12"></script>
-<script src="js/zklib.js?v=12"></script>
-<script src="js/task3.js?v=12"></script>
-<script src="js/task3-course.js?v=12"></script>
-<script src="js/arc.js?v=12"></script>
+<script src="js/config.js?v=13"></script>
+<script src="js/sources.js?v=13"></script>
+<script src="js/sha256.js?v=13"></script>
+<script src="js/task1-engine.js?v=13"></script>
+<script src="js/task1-model.js?v=13"></script>
+<script src="js/task2-engine.js?v=13"></script>
+<script src="vendor/qrcode.js?v=13"></script>
+<script src="js/app.js?v=13"></script>
+<script src="js/task1.js?v=13"></script>
+<script src="js/task1-build.js?v=13"></script>
+<script src="js/worlds.js?v=13"></script>
+<script src="js/chain.js?v=13"></script>
+<script src="js/task2.js?v=13"></script>
+<script src="js/circuit-engine.js?v=13"></script>
+<script src="js/zklib.js?v=13"></script>
+<script src="js/task3.js?v=13"></script>
+<script src="js/task3-course.js?v=13"></script>
+<script src="js/arc.js?v=13"></script>
 </body>
 </html>

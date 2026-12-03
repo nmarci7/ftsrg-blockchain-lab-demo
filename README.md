@@ -8,15 +8,15 @@ It is a static site: no backend, no accounts, nothing is sent anywhere. It is wr
 
 ## The three sections
 
-Every section is one arc: a numbered sequence of steps with one step on the screen at a time.
+Every section is one arc: a short sequence of blocks, one block on the screen at a time.
 
-| | Section | Question | The steps |
+| | Section | Question | The blocks |
 |---|---|---|---|
-| 1 | Design-time modelling and analysis | Can a failure reach the output? | The muddy children puzzle; possible worlds; the same in modal logic; from worlds to candidate systems; one guard; guarding three agent systems; testing against analysis; reasoning backwards from an incident; building the model from a written description; what the full method adds. |
-| 2 | Blockchain | Can the last place be given twice? | A notebook that can be rewritten; the same list as a hash chain (real SHA-256); consensus; from entries to a contract; two honest booking apps racing for one place; the state graph of every order; three fixes checked over every order; from enumeration to proof; the contracts on a real chain. |
-| 3 | Zero-knowledge proofs | Can you prove it without showing it? | The goal (a queens board you will not show); statements as equations; five small circuits and a missing-constraint hunt; from constraints to one polynomial equation; a real Groth16 proof of your own circuit; the proof for the board; the verifier's side; what a proof promises. |
+| 1 | Design-time modelling and analysis | Can a failure reach the output? | Muddy children and possible worlds (the puzzle, the Kripke model, modal logic); from worlds to candidate systems, with a first guard; guarding three agent systems, testing against analysis, reasoning backwards from an incident; building the model from a written description; what the full method adds. |
+| 2 | Blockchain | Can the last place be given twice? | A record that nobody owns (a notebook, the same list as a hash chain with real SHA-256, consensus); a contract and two honest booking apps racing for one place, with the state graph of every order; three fixes checked over every order, and from enumeration to proof; the contracts on a real chain. |
+| 3 | Zero-knowledge proofs | Can you prove it without showing it? | The goal (a queens board you will not show) and statements as equations; five small circuits and a missing-constraint hunt; from constraints to one polynomial equation and a real Groth16 proof of your own circuit; the proof for the board and the verifier's side; what a proof promises. |
 
-The last step of each section lists the literature, the research group's papers first.
+The last block of each section lists the literature, the research group's papers first.
 
 ## Run it locally
 
@@ -32,7 +32,7 @@ Then open http://127.0.0.1:8791/.
 index.html            the whole page; one <section> per view
 css/style.css         all styles; light and dark palette
 js/app.js             helpers and the hash router
-js/arc.js             the step-by-step arc of each section
+js/arc.js             the arc of each section, block by block
 js/worlds.js          section 1: muddy children
 js/task1-engine.js    section 1: failure propagation, candidates, verdicts, levels
 js/task1-model.js     section 1: the modelling cases, model comparison, layout
@@ -64,7 +64,7 @@ for f in tests/*.cjs; do node "$f"; done
 ## Changing things
 
 - `index.html` loads every script and the stylesheet with `?v=N`. Raise the number when you change one of them, so that browsers do not keep the old copy.
-- The steps of a section are listed in its `<ol class="arc-def">` in `index.html`; an element with `data-ch="id1 id2"` is shown only in those steps.
+- The blocks of a section are listed in its `<ol class="arc-def">` in `index.html`; an element with `data-ch="id1 id2"` is shown only in those blocks.
 - A new case for the modelling step of section 1 goes into `CASES` in `js/task1-model.js`: the sentences, a reference model whose arrows name the sentence that states them, one hint per flow, and a guard budget. `tests/model.cjs` checks that the reference is consistent and the budget is enough.
 - After hosting the page somewhere else, the address can be put into `js/config.js` as `LAB_SITE_URL`; proof QR codes then point there. Left empty, they use the address the page was opened from.
 
