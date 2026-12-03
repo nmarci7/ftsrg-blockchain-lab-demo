@@ -161,7 +161,8 @@ label { font-size: 13px; font-weight: 600; }
 .seg button .tick { font-weight: 700; }
 .seg.even { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .seg.even button { padding: 8px 4px; font-size: 13px; }
-#t1-steps { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#t1-levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#t1-levels[hidden] { display: none; }
 .seg.tight { flex-wrap: nowrap; }
 .seg.tight button { padding: 8px 6px; font-size: 13px; white-space: nowrap; min-width: 0; }
 
@@ -509,7 +510,7 @@ footer.foot { max-width: 760px; margin: 0 auto; padding: 0 16px 40px; color: var
   pre { font-size: 11.5px; padding: 10px; }
 }
 @media (min-width: 620px) {
-  #t1-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #t1-levels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   h1 { font-size: 34px; }
   h2 { font-size: 28px; }
   .cards { grid-template-columns: repeat(3, 1fr); }
@@ -557,6 +558,7 @@ ol.refs a { overflow-wrap: anywhere; }
 
 .view[data-arc] .kicker { color: var(--sec); font-weight: 700; }
 .arc-top { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 96px; }
+#zk-verify, #t1-levels { scroll-margin-top: 96px; }
 .arc-rail { list-style: none; margin: 0; padding: 0; display: flex; gap: 5px; }
 .arc-rail li { flex: 1 1 0; min-width: 0; }
 .arc-rail button { width: 100%; min-width: 0; height: 30px; padding: 0; border-radius: 15px; border: 1.5px solid var(--line); background: var(--card); color: var(--muted); font-size: 12px; font-weight: 700; }
