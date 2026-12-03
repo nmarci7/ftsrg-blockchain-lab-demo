@@ -302,10 +302,9 @@
         if (lvl.next) box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: lvl.nextLabel, onclick: lvl.next })]));
       } else if (cur === 0) {
         box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next: guarding a whole system', onclick: function () { Lab.arc.go('design', 'guards', true); } })]));
-      } else if (cur < FIXED - 2) {
-        box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next level', onclick: function () { go(cur + 1); } })]));
-      } else if (cur === FIXED - 2) {
-        box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next: why not just test it?', onclick: function () { Lab.arc.go('design', 'testing', true); } })]));
+      } else if (cur < FIXED - 1) {
+        box.appendChild(Lab.el('p', { 'class': 'small', text: 'The panel "Why not just test it?" further down runs this design twenty times, as a test would.' }));
+        box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: cur === FIXED - 2 ? 'Next: after an incident' : 'Next level', onclick: function () { go(cur + 1); toTabs(); } })]));
       }
       if (!solvedLevels[lvl.id]) {
         solvedLevels[lvl.id] = true;
@@ -414,15 +413,16 @@
     clear(box);
     box.hidden = step !== 'c';
     if (step !== 'c') return;
-    PRACTICE.slice(0, 3).forEach(function (lvl, i) {
+    PRACTICE.forEach(function (lvl, i) {
       box.appendChild(Lab.el('button', {
         type: 'button', 'aria-pressed': i + 1 === cur ? 'true' : 'false',
-        text: 'Level ' + (i + 1) + (solvedLevels[lvl.id] ? ' ✓' : ''),
+        text: (lvl.mode === 'incident' ? 'Incident' : 'Level ' + (i + 1)) + (solvedLevels[lvl.id] ? ' ✓' : ''),
         onclick: function () { go(i + 1); }
       }));
     });
   }
 
+  function toTabs() { try { $('t1-levels').scrollIntoView({ block: 'start' }); } catch (e) { /* older browsers */ } }
   function go(i) {
     cur = i; selected = null;
     feedback('');
@@ -500,19 +500,15 @@
   // ---- the arc of the section: each step puts the widgets above into the state it needs ----
   Lab.arc.hooks.design = {
     enter: function (id) {
-      if (id === 'puzzle' || id === 'worlds' || id === 'formal') setStep('a', true);
-      else if (id === 'systems' || id === 'one-guard') setStep('b', true);
-      else if (id === 'guards') { setStep('c', true); if (cur < 1 || cur > 3) go(1); }
-      else if (id === 'testing') { setStep('c', true); go(1); }
-      else if (id === 'incident') { setStep('c', true); go(FIXED - 1); }
+      if (id === 'children') setStep('a', true);
+      else if (id === 'systems') setStep('b', true);
       else if (id === 'model') setStep('d', true);
       else setStep('c', true);
     },
     done: function (id) {
-      if (id === 'worlds') return Lab.load('t1.worlds', false);
-      if (id === 'one-guard') return !!solvedLevels[T.WARMUP.id];
-      if (id === 'guards') return T.LEVELS.every(function (l) { return solvedLevels[l.id]; });
-      if (id === 'incident') return !!solvedLevels[T.INCIDENT.id];
+      if (id === 'children') return Lab.load('t1.worlds', false);
+      if (id === 'systems') return !!solvedLevels[T.WARMUP.id];
+      if (id === 'guards') return PRACTICE.every(function (l) { return solvedLevels[l.id]; });
       if (id === 'model') return M.CASES.every(function (c) { return solvedLevels['m-' + c.id]; });
       return false;
     }

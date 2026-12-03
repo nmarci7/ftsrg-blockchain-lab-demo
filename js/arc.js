@@ -17,7 +17,7 @@
     var steps = [].map.call(def.querySelectorAll('li'), function (li) {
       return { id: li.getAttribute('data-id'), title: li.getAttribute('data-title'), lead: li.textContent.trim() };
     });
-    var rail = Lab.el('ol', { 'class': 'arc-rail', 'aria-label': 'Steps of this section' });
+    var rail = Lab.el('ol', { 'class': 'arc-rail', 'aria-label': 'Parts of this section' });
     var count = Lab.el('span', { 'class': 'arc-count' });
     var title = Lab.el('h3', { 'class': 'arc-title', tabindex: '-1' });
     var lead = Lab.el('p', { 'class': 'arc-lead' });
@@ -32,7 +32,7 @@
 
     var arc = arcs[name] = { name: name, view: view, steps: steps, cur: 0, rail: rail, count: count, title: title, lead: lead, back: back, next: next, top: top };
     steps.forEach(function (s, i) {
-      var b = Lab.el('button', { type: 'button', 'aria-label': 'Step ' + (i + 1) + ': ' + s.title, title: s.title, onclick: function () { go(name, s.id, true); } });
+      var b = Lab.el('button', { type: 'button', 'aria-label': 'Part ' + (i + 1) + ': ' + s.title, title: s.title, onclick: function () { go(name, s.id, true); } });
       s.button = b;
       rail.appendChild(Lab.el('li', {}, [b]));
     });
@@ -71,7 +71,7 @@
       n.classList.toggle('arc-off', !on);
     });
     var s = arc.steps[i];
-    arc.count.textContent = 'Step ' + (i + 1) + ' of ' + arc.steps.length;
+    arc.count.textContent = 'Part ' + (i + 1) + ' of ' + arc.steps.length;
     arc.title.textContent = s.title;
     arc.lead.textContent = s.lead;
     arc.back.hidden = i === 0;

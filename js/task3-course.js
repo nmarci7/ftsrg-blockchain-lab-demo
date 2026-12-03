@@ -430,8 +430,8 @@
     if (body) box.appendChild(Lab.el('p', { text: body }));
     if (good && nextIndex != null) {
       box.appendChild(Lab.el('p', {}, [Lab.el('button', {
-        type: 'button', 'class': 'primary', text: L().next === 'queens' ? 'Next: many equations become one' : 'Next lesson',
-        onclick: function () { if (L().next === 'queens') { Lab.arc.go('zk', 'hood', true); } else go(nextIndex); }
+        type: 'button', 'class': 'primary', text: L().next === 'queens' ? 'Next: from your circuit to a proof' : 'Next lesson',
+        onclick: function () { if (L().next === 'queens') { Lab.arc.go('zk', 'proof', true); } else go(nextIndex); }
       })]));
     }
     return box;

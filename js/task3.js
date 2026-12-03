@@ -210,13 +210,17 @@
   // ------------------------------------------------------------ roles and routing
   // course: part A (task3-course.js); prove and verify: the queens of part B
   // the three places of the section's arc that other code jumps to
-  var STEP = { course: 'circuits', prove: 'queens', verify: 'verify' };
-  function setRole(role) { Lab.arc.go('zk', STEP[role] || role, false); }
+  var STEP = { course: 'circuits', prove: 'board', verify: 'board' };
+  function setRole(role) {
+    Lab.arc.go('zk', STEP[role] || role, false);
+    // the verifier is the lower half of the block "Back to the board"
+    if (role === 'verify') setTimeout(function () { try { $('zk-verify').scrollIntoView({ block: 'start' }); } catch (e) { /* older browsers */ } }, 0);
+  }
   Lab.arc.hooks.zk = {
     done: function (id) {
       if (id === 'circuits') { var d = Lab.load('zc.done', {}); return ['l1', 'l2', 'l3', 'l4', 'l5'].every(function (k) { return d[k]; }); }
-      if (id === 'prove') return Lab.load('zc.proved', false);
-      if (id === 'queens') return Lab.load('done.t3', false);
+      if (id === 'proof') return Lab.load('zc.proved', false);
+      if (id === 'board') return Lab.load('done.t3', false);
       return false;
     }
   };

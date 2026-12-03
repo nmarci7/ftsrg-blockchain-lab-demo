@@ -284,11 +284,11 @@
 
   // ---------------------------------------------------------------- the arc of the section
   function refreshSteps() { Lab.arc.refresh('distributed'); }
-  function setStep(s) { Lab.arc.go('distributed', { a: 'notebook', b: 'race', c: 'fix' }[s] || s, false); }
+  function setStep(s) { Lab.arc.go('distributed', { a: 'ledger', b: 'race', c: 'fix' }[s] || s, false); }
   Lab.arc.hooks.distributed = {
     enter: function (id) { if (id !== 'fix') stopWalk(); },
     done: function (id) {
-      if (id === 'chain') return !!(window.LabChainUI && window.LabChainUI.done());
+      if (id === 'ledger') return !!(window.LabChainUI && window.LabChainUI.done());
       if (id === 'race') return Lab.load('t2.found', false);
       if (id === 'fix') return Lab.load('done.t2', false);
       return false;
