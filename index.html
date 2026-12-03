@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 
@@ -33,85 +33,42 @@
 <section class="view" id="view-start">
   <div>
     <p class="kicker">ftsrg · Fault Tolerant Systems Research Group · BME</p>
-    <h1>Blockchain Laboratory: three things to work through</h1>
+    <h1>Blockchain Laboratory</h1>
   </div>
-  <p class="lead">Three interactive lessons on what the lab does research in. Each starts from nothing, teaches one idea properly, and ends with a problem that takes thought. Everything runs in your browser and nothing is sent anywhere.</p>
+  <p class="lead">Interactive course material in three sections. Each section introduces one method on a small example, states what the example leaves out, and lists the literature.</p>
 
-  <div class="panel tinted">
-    <h3>What the three have in common</h3>
-    <p>One question: <b>what can be guaranteed about a system, and on what grounds?</b> "We tried it and it worked" is not an answer to it. "It cannot happen, and here is why" is.</p>
-    <ul class="plain">
-      <li>Section 1 gets its guarantees from a <b>model</b>, before the system exists.</li>
-      <li>Section 2 gets them from going through <b>every order</b> in which things can happen, on a record that nobody owns.</li>
-      <li>Section 3 gets them from <b>a proof</b> that anybody can check without trusting whoever made it, and without seeing what it is about.</li>
-    </ul>
-  </div>
-
-  <div class="cards wide">
-    <a class="card" href="#design">
+  <nav class="menu" aria-label="Sections">
+    <a href="#design">
       <span class="num">1</span>
-      <span class="topic">Design-time modelling and analysis</span>
-      <span class="q">Can a failure reach the output?</span>
-      <span class="t">An LLM inside a system will sometimes be wrong, and no test shows that a wrong answer can never reach a payment. Reasoning over every way the system could turn out does. The section starts with an old logic puzzle and ends with you building the model yourself.</span>
-      <span class="does">
-        <span>Solve the muddy children puzzle with possible worlds</span>
-        <span>Follow a failure through agent systems and guard them</span>
-        <span>Build a model from a written description, have it checked, guard it</span>
-      </span>
-      <span class="meta">About 40 minutes · no background needed</span>
+      <span class="name">Design-time modelling and analysis</span>
+      <span class="sub">Possible-worlds semantics. Qualitative error propagation analysis of systems with LLM components.</span>
       <span class="state" data-done="t1" hidden>Done</span>
-      <span class="go">Open section 1</span>
     </a>
-    <a class="card" href="#distributed">
+    <a href="#distributed">
       <span class="num">2</span>
-      <span class="topic">Blockchain</span>
-      <span class="q">Can the last place be given twice?</span>
-      <span class="t">A blockchain is a record that no single party can rewrite. That makes the record trustworthy, not the program that writes to it. Two honest booking apps and one free kindergarten place are enough to show the difference.</span>
-      <span class="does">
-        <span>Build a chain of blocks and try to rewrite its history</span>
-        <span>Break an honest protocol by choosing the order of its calls</span>
-        <span>Fix the contract and check the fix in every possible order</span>
-      </span>
-      <span class="meta">About 25 minutes · a few lines of code to read</span>
+      <span class="name">Blockchain</span>
+      <span class="sub">Hash-chained ledgers. Interleavings of contract calls. Exhaustive checking of a safety property.</span>
       <span class="state" data-done="t2" hidden>Done</span>
-      <span class="go">Open section 2</span>
     </a>
-    <a class="card" href="#zk">
+    <a href="#zk">
       <span class="num">3</span>
-      <span class="topic">Zero-knowledge proofs</span>
-      <span class="q">Can you prove it without showing it?</span>
-      <span class="t">You know the solution of a puzzle and want to convince somebody of that without giving the solution away. A zk-SNARK does it with a proof of a few hundred bytes. To use one, the statement has to be written as a circuit, and that is where the work is.</span>
-      <span class="does">
-        <span>Write small arithmetic circuits, as code and as a picture</span>
-        <span>Find the missing constraint in a circuit that looks correct</span>
-        <span>Make a real proof in your browser and verify somebody else's</span>
-      </span>
-      <span class="meta">About 35 minutes · easier with a keyboard</span>
+      <span class="name">Zero-knowledge proofs</span>
+      <span class="sub">Arithmetic circuits and rank-1 constraint systems. Groth16 proofs.</span>
       <span class="state" data-done="t3" hidden>Done</span>
-      <span class="go">Open section 3</span>
     </a>
-  </div>
+  </nav>
 
-  <div class="panel">
-    <h3>How to use this page</h3>
-    <ul class="plain">
-      <li>The sections do not depend on each other. Start with the one whose question you cannot answer.</li>
-      <li>Each section is split into parts, A, B, C. A part ends with something to solve, and a tick appears when you have solved it. Your progress is kept in this browser only.</li>
-      <li>Every section has an <b>In depth</b> part: the theory behind the lesson, what the simplified version leaves out, and what to read next.</li>
-      <li>It works on a phone. For the circuits of section 3 a laptop is more comfortable.</li>
-    </ul>
-  </div>
-
-  <p class="note">The lessons simplify the lab's methods so that they fit on a screen, and they say where they simplify. None of them is meant to be easy. If one of them keeps you busy for longer than you planned, that is the topic to ask us about.</p>
+  <p class="note">The sections are independent of each other. Everything runs in the browser, no data is transmitted, and progress is stored locally. References are listed at the end of each section.</p>
 </section>
 
 <!-- ============================== SECTION 1 ============================== -->
 <section class="view" id="view-design" hidden>
   <div>
     <p class="kicker">Section 1 · Design-time modelling and analysis</p>
-    <h2>Can a failure reach the output?</h2>
+    <h2>Design-time modelling and analysis</h2>
   </div>
-  <p class="lead">Before a system is built, nobody can test it. We can still reason about every way it could turn out. Part A introduces that kind of reasoning with an old puzzle. Parts B and C apply it to systems with an LLM in them. In part D nobody hands you the model: you build it from a description, have it checked, and then guard it.</p>
+  <p class="lead">Question: can the failure of one component reach a critical output of the system? The question is answered on a model, before the system exists.</p>
+  <p>Part A introduces possible-worlds semantics on the muddy children puzzle. Parts B and C apply the same semantics to qualitative error propagation analysis of systems with LLM components, and to the placement of guards. Part D is a modelling exercise: a model is built from a textual description, compared with a reference, and then analysed.</p>
 
   <div class="seg even" id="t1-steps" role="group" aria-label="Part">
     <button type="button" data-step="a" aria-pressed="true">A · Worlds</button>
@@ -215,6 +172,7 @@
       <h3>Error propagation analysis</h3>
       <p>A system is drawn as components and the edges between them. One component fails: here, an input that somebody wrote in order to mislead the system. Error propagation analysis asks <b>where that failure can travel</b>. It follows the edges and, for every component, asks what it does with a failure it receives: pass it on, block it, or produce one of its own.</p>
       <p>The question is asked about the model, at design time. Nothing is running yet.</p>
+      <p class="small"><b>Terminology.</b> In the taxonomy of Avižienis, Laprie, Randell and Landwehr [8], a <i>fault</i> is the cause, an <i>error</i> is the part of the system state that may lead to a failure, and a <i>failure</i> is the event in which the delivered service deviates from the correct one. The failure of one component is a fault for every component that uses its output; following this chain through a system is error propagation. This page uses the single word "failure" for the deviation carried on an edge.</p>
     </div>
 
     <div class="panel">
@@ -253,8 +211,8 @@
   <div class="stack gap" id="t1-d" hidden>
     <div class="panel">
       <h3>From a description to a model</h3>
-      <p>In parts B and C the model was on the screen. At work it never is. There is a design document, a drawing on a whiteboard, a colleague who explains how the thing works. Somebody has to turn that into components and edges, and the analysis is exactly as good as that model: <b>a flow that nobody drew is a flow that nobody guards.</b></p>
-      <p>Each case below is a short description of a system. Build its model, have it checked against the description, then guard it.</p>
+      <p>In parts B and C the model was given. In practice the model is the result of a step of its own: components and data flows have to be identified from documentation. The analysis holds only for the flows that the model contains, so a flow that is missing from the model is not covered by any verdict.</p>
+      <p>Each case below is a textual description of a system. The task is to build its model, to have it compared with a reference, and to place guards on the accepted model.</p>
       <dl class="defs kinds">
         <dt>Outside input</dt><dd>Written by somebody outside the organisation. Assumed hostile.</dd>
         <dt>Language model</dt><dd>A step in which an LLM reads, decides or writes.</dd>
@@ -386,18 +344,31 @@
             <li><b>Solvers instead of enumeration.</b> With twenty guards there are a million candidates. The candidates the evidence allows are computed by logic programming, not listed one by one.</li>
           </ul>
         </details>
-        <details>
-          <summary>Reading</summary>
-          <ul class="plain">
-            <li>Fagin, Halpern, Moses, Vardi: <i>Reasoning About Knowledge</i>. MIT Press, 1995. The muddy children are chapter 1.</li>
-            <li>van Ditmarsch, van der Hoek, Kooi: <i>Dynamic Epistemic Logic</i>. Springer, 2007. Announcements as operations on models.</li>
-            <li>Blackburn, de Rijke, Venema: <i>Modal Logic</i>. Cambridge University Press, 2001. The general theory.</li>
-          </ul>
-        </details>
       </div>
     </div>
 
     <p class="note">This is a simplified version of the lab's analysis, bimodal error propagation analysis. Part C lists under "In depth" what the full method has and this page leaves out.</p>
+  </div>
+
+  <div class="panel refs">
+    <h3>References</h3>
+    <h4>From the research group</h4>
+    <ol class="refs">
+      <li>A. Földvári, A. Pataricza: <i>Model-Driven, Logic-Supported Exploratory Dependability Analysis.</i> DSN Workshops 2025, pp. 27–34. <a href="https://doi.org/10.1109/DSN-W65791.2025.00035" target="_blank" rel="noopener">doi:10.1109/DSN-W65791.2025.00035</a></li>
+      <li>A. Földvári, A. Pataricza: <i>Model-based Qualitative Dependability and Security Evaluation: Half-Day Tutorial.</i> DSN 2025 Supplemental Volume, pp. 184–185. <a href="https://doi.org/10.1109/DSN-S65789.2025.00016" target="_blank" rel="noopener">doi:10.1109/DSN-S65789.2025.00016</a></li>
+      <li>A. Földvári, F. Brancati, A. Pataricza: <i>Preliminary Risk and Mitigation Assessment in Cyber-Physical Systems.</i> DSN Workshops 2023, pp. 267–274. <a href="https://doi.org/10.1109/DSN-W58399.2023.00067" target="_blank" rel="noopener">doi:10.1109/DSN-W58399.2023.00067</a></li>
+      <li>A. Földvári, A. Pataricza: <i>Handling Uncertainty in Error Propagation Analysis.</i> Proceedings of the 30th Minisymposium, BME, 2023, pp. 29–32. <a href="https://doi.org/10.3311/minisy2023-008" target="_blank" rel="noopener">doi:10.3311/minisy2023-008</a></li>
+      <li>I. Kocsis: <i>Design for Dependability Through Error Propagation Space Exploration.</i> DSN Workshops 2018, pp. 172–178. <a href="https://doi.org/10.1109/DSN-W.2018.00059" target="_blank" rel="noopener">doi:10.1109/DSN-W.2018.00059</a></li>
+      <li>A. G. Deé-Lukács, A. Földvári: <i>Dependability Assurance with Symbolic Reasoning in LLM-Enabled Systems.</i> DSN Workshops 2025, pp. 47–54. <a href="https://doi.org/10.1109/DSN-W65791.2025.00038" target="_blank" rel="noopener">doi:10.1109/DSN-W65791.2025.00038</a></li>
+      <li>A. Földvári, A. Pataricza: <i>Ontology-grounded logic reasoning for validating structured LLM outputs.</i> Position Papers of the 21st Conference on Computer Science and Intelligence Systems (FedCSIS), 2026, pp. 49–56. <a href="https://doi.org/10.15439/2026F4410" target="_blank" rel="noopener">doi:10.15439/2026F4410</a></li>
+    </ol>
+    <h4>Background</h4>
+    <ol class="refs" start="8">
+      <li>A. Avižienis, J.-C. Laprie, B. Randell, C. Landwehr: <i>Basic Concepts and Taxonomy of Dependable and Secure Computing.</i> IEEE Transactions on Dependable and Secure Computing 1(1), 2004, pp. 11–33. <a href="https://doi.org/10.1109/TDSC.2004.2" target="_blank" rel="noopener">doi:10.1109/TDSC.2004.2</a>. Fault, error, failure, and the vocabulary of the field.</li>
+      <li>R. Fagin, J. Y. Halpern, Y. Moses, M. Y. Vardi: <i>Reasoning About Knowledge.</i> MIT Press, 1995. <a href="https://doi.org/10.7551/mitpress/5803.001.0001" target="_blank" rel="noopener">doi:10.7551/mitpress/5803.001.0001</a>. The muddy children puzzle is in chapter 1.</li>
+      <li>H. van Ditmarsch, W. van der Hoek, B. Kooi: <i>Dynamic Epistemic Logic.</i> Springer, 2007. <a href="https://doi.org/10.1007/978-1-4020-5839-4" target="_blank" rel="noopener">doi:10.1007/978-1-4020-5839-4</a>. Announcements as operations on models.</li>
+      <li>P. Blackburn, M. de Rijke, Y. Venema: <i>Modal Logic.</i> Cambridge University Press, 2001. <a href="https://doi.org/10.1017/CBO9781107050884" target="_blank" rel="noopener">doi:10.1017/CBO9781107050884</a>. The general theory.</li>
+    </ol>
   </div>
 </section>
 
@@ -405,19 +376,11 @@
 <section class="view" id="view-distributed" hidden>
   <div>
     <p class="kicker">Section 2 · Blockchain</p>
-    <h2>Can the last place be given twice?</h2>
+    <h2>Blockchain</h2>
   </div>
-  <p class="lead">A kindergarten has one free place, and two families want it. Somebody has to keep the record of who got it. This section first builds a record that nobody owns, a blockchain, and then shows that such a record does not make a careless protocol correct.</p>
-
-  <div class="panel tinted">
-    <h3>What you will do</h3>
-    <ol class="plain">
-      <li><b>A · The ledger.</b> See what a blockchain records, who decides the order of the entries, and why an old entry cannot be changed quietly.</li>
-      <li><b>B · The race.</b> Two families use the same honest booking app. You decide in which order their calls arrive. Find the order in which both are told that the place is theirs.</li>
-      <li><b>C · The fix.</b> Repair the contract, then check the repair in every possible order, not only in the ones you tried.</li>
-    </ol>
-    <p class="small"><b>What the model contains:</b> one contract with one variable, what each family's app remembers, and the order in which the calls arrive. <b>Left out:</b> fees, network delays, how the nodes agree on a block, and parties that cheat.</p>
-  </div>
+  <p class="lead">Question: a ledger that no single party can alter records every call correctly. Is a protocol that uses it therefore correct?</p>
+  <p>Part A constructs a hash-chained ledger and shows why a past entry cannot be altered unnoticed. Part B models two clients of a registry contract that holds one free place, and asks for an order of their calls that violates a safety property: the place is assigned twice. Part C compares three corrections by checking the property over every order.</p>
+  <p class="small"><b>Model:</b> one contract with one variable, the local state of each client, and the order in which calls arrive. <b>Not modelled:</b> fees, network delays, the consensus protocol, and parties that deviate from the protocol.</p>
 
   <div class="seg even" id="t2-steps" role="group" aria-label="Part">
     <button type="button" data-step="a" aria-pressed="true">A · The ledger</button>
@@ -602,17 +565,6 @@ if (registry.check()) {     // 1. ask: is it free?
         <p class="small">An illustration of the notation, not the lab's model. The tool answers with a proof, or with a trace that breaks the lemma: the same kind of object as the red path in the picture.</p>
         <p>"Never given twice" is a <b>safety</b> property: something bad never happens, and one finite trace can refute it. "Somebody gets the place in the end" is a <b>liveness</b> property: something good eventually happens. They are proven by different means, and a protocol that gives the place to nobody is perfectly safe.</p>
       </details>
-      <details>
-        <summary>Reading</summary>
-        <ul class="plain">
-          <li>Nakamoto: <i>Bitcoin: A Peer-to-Peer Electronic Cash System</i>. 2008. Nine pages; the hash chain of part A is its section 3.</li>
-          <li>Androulaki et al.: <i>Hyperledger Fabric: A Distributed Operating System for Permissioned Blockchains</i>. EuroSys 2018.</li>
-          <li>Meier, Schmidt, Cremers, Basin: <i>The TAMARIN Prover for the Symbolic Analysis of Security Protocols</i>. CAV 2013.</li>
-          <li>Clarke, Grumberg, Peled: <i>Model Checking</i>. MIT Press.</li>
-          <li>Lamport: <i>Specifying Systems</i>. Addison-Wesley, 2002. States, steps and interleavings in TLA+.</li>
-          <li>Dolev, Yao: <i>On the Security of Public Key Protocols</i>. IEEE Transactions on Information Theory, 1983. The adversary who owns the network.</li>
-        </ul>
-      </details>
     </div>
 
     <div class="panel">
@@ -626,15 +578,37 @@ if (registry.check()) {     // 1. ask: is it free?
       <pre><code id="t2-source"></code></pre>
     </div>
   </div>
+
+  <div class="panel refs">
+    <h3>References</h3>
+    <h4>From the research group</h4>
+    <ol class="refs">
+      <li>M. Farkas, I. Kocsis: <i>Trust No Pool: Formal Security Analysis of BPMN Collaborations.</i> Business Process Management (BPM 2026), LNCS, Springer, pp. 111–127. <a href="https://doi.org/10.1007/978-3-032-37777-7_9" target="_blank" rel="noopener">doi:10.1007/978-3-032-37777-7_9</a></li>
+      <li>M. Farkas, B. Z. Péter, I. Kocsis: <i>A Self-orchestration Model for Business Collaborations with Verifiable Process History Credentials.</i> Business Process Management Forum (BPM 2025), LNBIP 564, Springer, pp. 58–74. <a href="https://doi.org/10.1007/978-3-032-02929-4_4" target="_blank" rel="noopener">doi:10.1007/978-3-032-02929-4_4</a></li>
+      <li>N. M. S. Al-Gburi, A. Földvári, K. Marussy, O. Semeráth, I. Kocsis: <i>Requirement-Driven Generation of Distributed Ledger Architectures.</i> MODELS 2024, pp. 268–279. <a href="https://doi.org/10.1145/3640310.3674097" target="_blank" rel="noopener">doi:10.1145/3640310.3674097</a></li>
+      <li>Á. Hajdu, N. Ivaki, I. Kocsis, A. Klenik, L. Gönczy, N. Laranjeiro, H. Madeira, A. Pataricza: <i>Using Fault Injection to Assess Blockchain Systems in Presence of Faulty Smart Contracts.</i> IEEE Access 8, 2020, pp. 190760–190783. <a href="https://doi.org/10.1109/ACCESS.2020.3032239" target="_blank" rel="noopener">doi:10.1109/ACCESS.2020.3032239</a></li>
+      <li>P. Garamvölgyi, I. Kocsis, B. Gehl, A. Klenik: <i>Towards Model-Driven Engineering of Smart Contracts for Cyber-Physical Systems.</i> DSN Workshops 2018, pp. 134–139. <a href="https://doi.org/10.1109/DSN-W.2018.00052" target="_blank" rel="noopener">doi:10.1109/DSN-W.2018.00052</a></li>
+    </ol>
+    <h4>Background</h4>
+    <ol class="refs" start="6">
+      <li>S. Nakamoto: <i>Bitcoin: A Peer-to-Peer Electronic Cash System.</i> 2008. <a href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener">bitcoin.org/bitcoin.pdf</a>. The hash chain of part A is its section 3.</li>
+      <li>E. Androulaki et al.: <i>Hyperledger Fabric: A Distributed Operating System for Permissioned Blockchains.</i> EuroSys 2018. <a href="https://doi.org/10.1145/3190508.3190538" target="_blank" rel="noopener">doi:10.1145/3190508.3190538</a></li>
+      <li>S. Meier, B. Schmidt, C. Cremers, D. Basin: <i>The TAMARIN Prover for the Symbolic Analysis of Security Protocols.</i> CAV 2013, LNCS, Springer, pp. 696–701. <a href="https://doi.org/10.1007/978-3-642-39799-8_48" target="_blank" rel="noopener">doi:10.1007/978-3-642-39799-8_48</a></li>
+      <li>D. Dolev, A. Yao: <i>On the Security of Public Key Protocols.</i> IEEE Transactions on Information Theory 29(2), 1983, pp. 198–208. <a href="https://doi.org/10.1109/TIT.1983.1056650" target="_blank" rel="noopener">doi:10.1109/TIT.1983.1056650</a>. The adversary who controls the network.</li>
+      <li>E. M. Clarke, O. Grumberg, D. Peled: <i>Model Checking.</i> MIT Press, 1999.</li>
+      <li>L. Lamport: <i>Specifying Systems.</i> Addison-Wesley, 2002. <a href="https://lamport.azurewebsites.net/tla/book.html" target="_blank" rel="noopener">lamport.azurewebsites.net/tla/book.html</a>. States, steps and interleavings in TLA+.</li>
+    </ol>
+  </div>
 </section>
 
 <!-- ============================== SECTION 3 ============================== -->
 <section class="view" id="view-zk" hidden>
   <div>
     <p class="kicker">Section 3 · Zero-knowledge proofs</p>
-    <h2>Can you prove it without showing it?</h2>
+    <h2>Zero-knowledge proofs</h2>
   </div>
-  <p class="lead">A zero-knowledge proof convinces a verifier that you know something, and shows nothing of it. To make one, what you know has to be written as a circuit: a list of equations. In part A you write small circuits and prove one of your own. Part B is a circuit of 297 equations about a chess board.</p>
+  <p class="lead">Question: can a prover convince a verifier that it knows a solution, without revealing anything about the solution?</p>
+  <p>Part A introduces arithmetic circuits and rank-1 constraint systems through a sequence of exercises, including the detection of an under-constrained circuit, and produces Groth16 proofs for circuits written by the reader. Part B applies the same construction to the eight queens problem: a proof bound to a public identifier, and its verification without access to the solution.</p>
 
   <div class="seg even" role="group" aria-label="Part">
     <button type="button" aria-pressed="true" data-role="course">A · Circuits</button>
@@ -854,17 +828,6 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
       <summary>What it costs</summary>
       <p>The prover's work grows a little faster than linearly with the number of constraints; millions of constraints take seconds to minutes. The verifier's work does not grow with the circuit: a few pairings and one curve multiplication per public input. Hashes and comparisons are expensive in constraints, which is why circuits use special hash functions and why "is x smaller than y" costs one constraint per bit.</p>
     </details>
-    <details>
-      <summary>Reading</summary>
-      <ul class="plain">
-        <li>Goldwasser, Micali, Rackoff: <i>The Knowledge Complexity of Interactive Proof Systems</i>. 1985. Where zero knowledge was defined.</li>
-        <li>Gennaro, Gentry, Parno, Raykova: <i>Quadratic Span Programs and Succinct NIZKs without PCPs</i>. EUROCRYPT 2013. The step from constraints to one polynomial equation.</li>
-        <li>Groth: <i>On the Size of Pairing-based Non-interactive Arguments</i>. EUROCRYPT 2016. The proof system used on this page.</li>
-        <li>Buterin: <i>Quadratic Arithmetic Programs: from Zero to Hero</i>. 2016. A worked example with the x³ + x + 5 circuit.</li>
-        <li>Petkus: <i>Why and How zk-SNARK Works</i>. 2019. The whole construction, step by step.</li>
-        <li>The circom documentation, docs.circom.io: the language the queens circuit is written in.</li>
-      </ul>
-    </details>
   </div>
 
   <div id="zk-queens-info" class="stack gap" hidden>
@@ -890,6 +853,24 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
     </details>
   </div>
   </div>
+
+  <div class="panel refs">
+    <h3>References</h3>
+    <h4>From the research group</h4>
+    <ol class="refs">
+      <li>M. Farkas, B. Á. Toldi, B. Z. Péter, I. Kocsis: <i>A Prolog-based Approach to Self-Evaluated, Declarative and Zero-Knowledge Verifiable Policies.</i> MASCOTS 2024, pp. 1–6. <a href="https://doi.org/10.1109/MASCOTS64422.2024.10786564" target="_blank" rel="noopener">doi:10.1109/MASCOTS64422.2024.10786564</a></li>
+      <li>M. Farkas, B. Z. Péter, I. Kocsis: <i>A Self-orchestration Model for Business Collaborations with Verifiable Process History Credentials.</i> Business Process Management Forum (BPM 2025), LNBIP 564, Springer, pp. 58–74. <a href="https://doi.org/10.1007/978-3-032-02929-4_4" target="_blank" rel="noopener">doi:10.1007/978-3-032-02929-4_4</a></li>
+    </ol>
+    <h4>Background</h4>
+    <ol class="refs" start="3">
+      <li>S. Goldwasser, S. Micali, C. Rackoff: <i>The Knowledge Complexity of Interactive Proof Systems.</i> STOC 1985, pp. 291–304. <a href="https://doi.org/10.1145/22145.22178" target="_blank" rel="noopener">doi:10.1145/22145.22178</a>. Journal version: SIAM Journal on Computing 18(1), 1989. <a href="https://doi.org/10.1137/0218012" target="_blank" rel="noopener">doi:10.1137/0218012</a>. The definition of zero knowledge.</li>
+      <li>R. Gennaro, C. Gentry, B. Parno, M. Raykova: <i>Quadratic Span Programs and Succinct NIZKs without PCPs.</i> EUROCRYPT 2013, pp. 626–645. <a href="https://doi.org/10.1007/978-3-642-38348-9_37" target="_blank" rel="noopener">doi:10.1007/978-3-642-38348-9_37</a>. From constraints to one polynomial equation.</li>
+      <li>J. Groth: <i>On the Size of Pairing-Based Non-interactive Arguments.</i> EUROCRYPT 2016, pp. 305–326. <a href="https://doi.org/10.1007/978-3-662-49896-5_11" target="_blank" rel="noopener">doi:10.1007/978-3-662-49896-5_11</a>. The proof system used in this section.</li>
+      <li>M. Petkus: <i>Why and How zk-SNARK Works: Definitive Explanation.</i> 2019. <a href="https://arxiv.org/abs/1906.07221" target="_blank" rel="noopener">arXiv:1906.07221</a>. The whole construction, step by step.</li>
+      <li>V. Buterin: <i>Quadratic Arithmetic Programs: from Zero to Hero.</i> 2016. <a href="https://medium.com/@VitalikButerin/quadratic-arithmetic-programs-from-zero-to-hero-f6d558cea649" target="_blank" rel="noopener">medium.com/@VitalikButerin</a>. A worked example with the x³ + x + 5 circuit.</li>
+      <li>The circom documentation: <a href="https://docs.circom.io/" target="_blank" rel="noopener">docs.circom.io</a>. The language in which the queens circuit is written.</li>
+    </ol>
+  </div>
 </section>
 
 </main>
@@ -899,22 +880,22 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
   <span>Third-party code: snarkjs (GPL-3.0), qrcode-generator (MIT). No data leaves this page.</span>
 </footer>
 
-<script src="js/config.js?v=9"></script>
-<script src="js/sources.js?v=9"></script>
-<script src="js/sha256.js?v=9"></script>
-<script src="js/task1-engine.js?v=9"></script>
-<script src="js/task1-model.js?v=9"></script>
-<script src="js/task2-engine.js?v=9"></script>
-<script src="vendor/qrcode.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
-<script src="js/task1.js?v=9"></script>
-<script src="js/task1-build.js?v=9"></script>
-<script src="js/worlds.js?v=9"></script>
-<script src="js/chain.js?v=9"></script>
-<script src="js/task2.js?v=9"></script>
-<script src="js/circuit-engine.js?v=9"></script>
-<script src="js/zklib.js?v=9"></script>
-<script src="js/task3.js?v=9"></script>
-<script src="js/task3-course.js?v=9"></script>
+<script src="js/config.js?v=10"></script>
+<script src="js/sources.js?v=10"></script>
+<script src="js/sha256.js?v=10"></script>
+<script src="js/task1-engine.js?v=10"></script>
+<script src="js/task1-model.js?v=10"></script>
+<script src="js/task2-engine.js?v=10"></script>
+<script src="vendor/qrcode.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
+<script src="js/task1.js?v=10"></script>
+<script src="js/task1-build.js?v=10"></script>
+<script src="js/worlds.js?v=10"></script>
+<script src="js/chain.js?v=10"></script>
+<script src="js/task2.js?v=10"></script>
+<script src="js/circuit-engine.js?v=10"></script>
+<script src="js/zklib.js?v=10"></script>
+<script src="js/task3.js?v=10"></script>
+<script src="js/task3-course.js?v=10"></script>
 </body>
 </html>
