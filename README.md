@@ -12,9 +12,9 @@ Every section is one arc: a short sequence of blocks, one block on the screen at
 
 | | Section | Question | The blocks |
 |---|---|---|---|
-| 1 | Design-time modelling and analysis | Can a failure reach the output? | Muddy children and possible worlds (the puzzle, the Kripke model, modal logic); from worlds to candidate systems, with a first guard; guarding three agent systems, testing against analysis, reasoning backwards from an incident; building the model from a written description; what the full method adds. |
-| 2 | Blockchain | Can the last place be given twice? | A record that nobody owns (a notebook, the same list as a hash chain with real SHA-256, consensus); a contract and two honest booking apps racing for one place, with the state graph of every order; three fixes checked over every order, and from enumeration to proof; the contracts on a real chain. |
-| 3 | Zero-knowledge proofs | Can you prove it without showing it? | The goal (a queens board you will not show) and statements as equations; five small circuits and a missing-constraint hunt; from constraints to one polynomial equation and a real Groth16 proof of your own circuit; the proof for the board and the verifier's side; what a proof promises. |
+| 1 | Design-time modelling and analysis | Can a failure reach the output? | Muddy children and possible worlds (the puzzle, the Kripke model, formulas of your own evaluated on it); from worlds to candidate systems, with a first guard and the same analysis as a logic program (ASP); guarding three agent systems, testing against analysis, reasoning backwards from an incident; building the model from a written description; several failure modes and what the full method adds. |
+| 2 | Blockchain | Can the last place be given twice? | A record that nobody owns (a notebook, the same list as a hash chain with real SHA-256, and the quorum arithmetic of consensus); a contract and two honest booking apps racing for one place, with the state graph of every order; four repairs checked over every order, for safety and for liveness, then against a caller that keeps to no program, and from enumeration to proof; the contracts on a real chain. |
+| 3 | Zero-knowledge proofs | Can you prove it without showing it? | The goal (a queens board you will not show) and a zero-knowledge proof by conversation, with an honest prover, a cheating one and a simulator; statements as equations, five small circuits and a missing-constraint hunt; from constraints to one polynomial equation and a real Groth16 proof of your own circuit; the proof for the board and the verifier's side; what a proof promises, knowledge extraction, and the verifier's equation. |
 
 The last block of each section lists the literature, the research group's papers first.
 
@@ -38,10 +38,13 @@ js/task1-engine.js    section 1: failure propagation, candidates, verdicts, leve
 js/task1-model.js     section 1: the modelling cases, model comparison, layout
 js/task1.js           section 1: the guard game
 js/task1-build.js     section 1: the model builder
+js/modes.js           section 1: the table of three failure modes
 js/chain.js           section 2: notebook and hash chain
+js/quorum.js          section 2: quorum sizes for stopping and lying nodes
 js/task2-engine.js    section 2: the registry protocols and their state graphs
 js/task2.js           section 2: the race, the state graph and the fixes
 js/circuit-engine.js  section 3: the circuit language, R1CS, witness, QAP
+js/zk-colour.js       section 3: the colouring proof by conversation
 js/task3-course.js    section 3: circuit lessons and workbench
 js/task3.js           section 3: queens prover and verifier
 js/zklib.js           loads the prover library on first use
@@ -70,9 +73,12 @@ for f in tests/*.cjs; do node "$f"; done
 
 ## What the lessons simplify
 
+- **Section 1**, the logic program: `T.asp()` in `js/task1-engine.js` writes the model on the screen as a clingo program whose answer sets are the candidates. `node tests/asp.cjs --cases 400` prints random designs with the answer sets the page expects, for comparison with a clingo run. The table of three failure modes in the last block is worked by hand; the engine knows one mode.
 - **Section 1** is a miniature of bimodal error propagation analysis: one failure mode, the reaction of a component fixed by its kind, no firing orders, candidates listed one by one. In the modelling step two models count as the same when the same flows connect their outside inputs, language models and effects; deterministic parts in between are the modeller's choice. The failure rate of the "run 20 times" experiment is invented.
 - **Section 2**, the chain: it hashes the previous fingerprint and the entries directly; real chains hash a block header that contains a Merkle root. Consensus is not modelled: two other nodes simply hold the honest copy.
-- **Section 2**, the race and the fixes: they check one property (the place is never given twice) over the interleavings of two honest apps. They say nothing about a party that claims a step it never did.
+- **Section 2**, the race and the fixes: they check one property (the place is never given twice) over the interleavings of two honest apps. The rule-breaking caller sends real transactions in any order; a party that claims a step it never did is not modelled.
+- **Section 2**, consensus: the widget is the quorum arithmetic only (two quorums must overlap in a correct node, and a quorum must be reachable without the faulty nodes). No protocol runs.
+- **Section 3**, the colouring proof: commitments are SHA-256 of the colour and an eight-digit random number, shortened to eight digits for display, and the cheating prover always commits to a colouring that is wrong on exactly one line.
 - **Section 3**, the circuit steps: the workbench uses its own small language, not circom. Keys for a student's circuit are derived in the browser from `zk/ptau.js` with no further contribution; the queens board uses keys from a set-up run on one laptop. Both are teaching set-ups, not secure ones.
 
 ## Rebuilding the queens circuit

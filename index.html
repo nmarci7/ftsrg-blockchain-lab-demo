@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 
@@ -41,19 +41,16 @@
     <a href="#design">
       <span class="num">1</span>
       <span class="name">Design-time modelling and analysis</span>
-      <span class="sub">Can a failure reach the output?</span>
       <span class="state" data-done="t1" hidden>Done</span>
     </a>
     <a href="#distributed">
       <span class="num">2</span>
       <span class="name">Blockchain</span>
-      <span class="sub">Can the last place be given twice?</span>
       <span class="state" data-done="t2" hidden>Done</span>
     </a>
     <a href="#zk">
       <span class="num">3</span>
       <span class="name">Zero-knowledge proofs</span>
-      <span class="sub">Can you prove it without showing it?</span>
       <span class="state" data-done="t3" hidden>Done</span>
     </a>
   </nav>
@@ -70,11 +67,11 @@
   <p class="lead">An LLM inside a system will sometimes be wrong. Whether a wrong answer can reach a payment is a question about the design, and it can be answered before anything is built.</p>
 
   <ol class="arc-def" hidden>
-    <li data-id="children" data-title="Muddy children and possible worlds">An old puzzle about what people know. Drawing every way things could be shows how a child can find out, and the rest of the section uses the same idea on system designs.</li>
+    <li data-id="children" data-title="Muddy children and possible worlds">An old puzzle about what people know. Drawing every way things could be shows how a child can find out. Then you ask the picture questions of your own. The rest of the section uses the same idea on system designs.</li>
     <li data-id="systems" data-title="From children to systems">Replace "who is muddy" by "which guards really work", and the puzzle becomes an analysis of a system design. The first system is the smallest there is: one path, and one place for a guard.</li>
     <li data-id="guards" data-title="Guarding a whole system">Three systems with an LLM in them, each to be brought to a guarantee on every output. Then the same models as a test sees them, and as they are read backwards after an incident.</li>
     <li data-id="model" data-title="Without a given model">Until now the model was on the screen. Here there is only a description, and the model is your job.</li>
-    <li data-id="deeper" data-title="What the full method adds">What this demo leaves out, the verdicts as formulas, and what to read.</li>
+    <li data-id="deeper" data-title="What the full method adds">More than one way to fail, the verdicts as formulas, what this demo leaves out, and what to read.</li>
   </ol>
 
   <!-- ---------- part A: muddy children ---------- -->
@@ -140,6 +137,27 @@
         <p>Before the sentence, everyone knows that somebody is muddy, and everyone knows that everyone knows it. Three levels deep it fails: Anna considers a world possible in which Bence considers a world possible in which Csilla sees no mud at all. Follow one line of each kind from the actual world and you arrive at the world with no muddy child.</p>
         <p>The sentence removes that one world for everybody at once. A fact that survives any chain of lines is <b>common knowledge</b>. Each round of silence then removes more worlds, until somebody has only one left.</p>
       </details>
+    </div>
+
+    <div class="panel" data-ch="children">
+      <h3>Ask the model a question</h3>
+      <p>"Everyone knows it" was one question about the picture. Any sentence about knowledge can be asked the same way. Build one from the outside in: each operator you tap goes in front of what is already there.</p>
+      <div class="formula" id="w-f-formula" aria-live="polite"></div>
+      <p id="w-f-words"></p>
+      <p id="w-f-out" aria-live="polite"></p>
+      <svg class="cube small" id="w-f-cube" viewBox="0 0 340 262" role="img" aria-label="The worlds in which the formula is true"></svg>
+      <p class="small">A filled frame marks a world in which the formula is true. It is evaluated on the worlds that are left, so the father's sentence and every question change the answer.</p>
+      <div class="g3" id="w-f-ops"></div>
+      <div class="g2">
+        <button type="button" class="quiet" id="w-f-back">Remove last</button>
+        <button type="button" class="quiet" id="w-f-clear">Only the fact</button>
+      </div>
+      <div class="seg two" id="w-f-facts" role="group" aria-label="The basic fact"></div>
+      <ol class="plain">
+        <li><b>Two muddy children, nothing said yet.</b> K<sub>A</sub> p is true: Anna sees the mud on Bence. K<sub>A</sub> K<sub>B</sub> p is false. Find the world that makes it false, then let the father speak.</li>
+        <li><b>Three muddy children.</b> E E p holds before the sentence. Find a chain of three K that does not.</li>
+        <li><b>¬ K<sub>A</sub> a</b> says that Anna does not know that she is muddy. With two muddy children, at which question does it turn false?</li>
+      </ol>
     </div>
 
     <div class="panel" data-ch="children">
@@ -300,6 +318,23 @@
       <p class="small" id="t1-worlds-left" aria-live="polite"></p>
       <p class="small">One row per world that is left. A cell says how often the failure reaches that output in that world. The verdict reads down the column.</p>
       <div class="scroll"><table id="t1-table"></table></div>
+      <details id="t1-asp">
+        <summary>The same analysis as a logic program</summary>
+        <p>The picture lists the worlds one by one. The lab's method states the problem and lets a solver find them. In answer set programming (ASP) a program is made of facts, rules and constraints, and the solver returns every set of atoms that satisfies it [12]. Here each such answer set is one world that is left.</p>
+        <p class="small"><b>The facts</b> are this design and its evidence. They change when you place, certify or test a guard.</p>
+        <pre><code id="t1-asp-facts"></code></pre>
+        <p class="small"><b>The rules</b> are the same for every design. A head in braces is a choice. A line that starts with <code>:-</code> forbids what follows. <code>not</code> holds when the atom cannot be derived.</p>
+        <pre><code id="t1-asp-rules"></code></pre>
+        <p class="small" id="t1-asp-count" aria-live="polite"></p>
+        <ol class="plain answers" id="t1-asp-answers"></ol>
+        <p>A verdict is a statement about all answer sets. An output <code>o</code> is a guarantee when <code>level(o, never)</code> is in every one of them. Solvers call that a cautious consequence.</p>
+        <div class="row">
+          <button type="button" id="t1-asp-copy">Copy the program</button>
+          <a class="btn" href="https://potassco.org/clingo/run/" target="_blank" rel="noopener">Open clingo in the browser</a>
+          <span class="small" id="t1-asp-state" aria-live="polite"></span>
+        </div>
+        <p class="small">The program runs as it is in clingo. On that page, set the reasoning mode to "enumerate all" to see every answer set. It is a miniature written for this page, not the encoding of the lab's tool.</p>
+      </details>
     </div>
 
     <div class="panel" data-ch="guards">
@@ -316,6 +351,15 @@
     </div>
 
     <div class="stack gap" id="t1-c-depth" hidden data-ch="deeper">
+      <div class="panel">
+        <h3>More than one way to fail</h3>
+        <p>Until now a message was either right or wrong. Dependability engineering sorts failures into <b>modes</b>, and the classic ones are: a message that is <b>wrong</b>, one that is <b>missing</b>, one that should not exist, one that comes too early, and one that comes too <b>late</b> [13]. A component reacts to each mode in its own way, and so does a guard.</p>
+        <p>One small design, judged for three modes: a customer message goes to a support agent (an LLM), and the agent's order goes to the refund. The agent is taken at its worst case for two modes: it writes a wrong order sometimes, and no order sometimes.</p>
+        <div class="seg col" id="fm-options" role="group" aria-label="Design"></div>
+        <ul class="modes" id="fm-rows" aria-live="polite"></ul>
+        <p>No design here turns all three rows into a guarantee. A failure that the agent can start does not disappear: a guard turns <b>wrong</b> into <b>missing</b>, and a fallback turns <b>missing</b> into <b>late</b>. Design-time analysis shows where the failure ends up, and the designer decides which mode the output can live with. A refund may be late. A brake command may not.</p>
+        <p class="small">Worked by hand in the vocabulary of the full method. The page's own engine knows one mode.</p>
+      </div>
       <div class="panel">
         <h3>Behind the verdicts</h3>
         <details open>
@@ -337,10 +381,12 @@
         <details>
           <summary>What the full method has that this page leaves out</summary>
           <ul class="plain">
-            <li><b>Failure modes.</b> A message can be wrong in several ways, and a component reacts differently to each. Here there is only "wrong".</li>
-            <li><b>Rows for every component.</b> What a component does with each failure it receives is written down per component, not fixed by its kind as on this page.</li>
-            <li><b>Firing orders.</b> Components run in different orders in different runs. A model checker explores every order; this page has none.</li>
-            <li><b>Solvers instead of enumeration.</b> With twenty guards there are a million candidates. The candidates the evidence allows are computed by logic programming, not listed one by one.</li>
+            <li><b>Failure modes.</b> The table above is worked by hand for three modes. In the full method every edge carries a set of modes, and every verdict is given per mode and per output.</li>
+            <li><b>A table for every component.</b> What a component does with each failure it receives is written down row by row: this failure in, that failure out. On this page the reaction is fixed by the kind of the component.</li>
+            <li><b>More candidates.</b> A row whose frequency nobody has established may apply never, sometimes or always. Every such choice is a candidate, not only "the guard works" and "the guard leaks". A row of an LLM component can be sometimes or always, and no evidence can make it never.</li>
+            <li><b>Firing orders.</b> Components run in different orders in different runs, and two messages that meet in one order may miss each other in another. A model checker explores every order, as section 2 does for two booking apps. This page has no orders.</li>
+            <li><b>Solvers instead of lists.</b> Twenty open choices are a million candidates. The logic program under "Every candidate the evidence leaves" shows the idea on one failure mode: the candidates are the answer sets, and nobody lists them by hand.</li>
+            <li><b>Evidence with a scope.</b> A certificate names a version and the use cases it was established for, and a log line is evidence too. Evidence that leaves no candidate is reported as a conflict.</li>
           </ul>
         </details>
       </div>
@@ -367,6 +413,8 @@
       <li>R. Fagin, J. Y. Halpern, Y. Moses, M. Y. Vardi: <i>Reasoning About Knowledge.</i> MIT Press, 1995. <a href="https://doi.org/10.7551/mitpress/5803.001.0001" target="_blank" rel="noopener">doi:10.7551/mitpress/5803.001.0001</a>. The muddy children puzzle is in chapter 1.</li>
       <li>H. van Ditmarsch, W. van der Hoek, B. Kooi: <i>Dynamic Epistemic Logic.</i> Springer, 2007. <a href="https://doi.org/10.1007/978-1-4020-5839-4" target="_blank" rel="noopener">doi:10.1007/978-1-4020-5839-4</a>. Announcements as operations on models.</li>
       <li>P. Blackburn, M. de Rijke, Y. Venema: <i>Modal Logic.</i> Cambridge University Press, 2001. <a href="https://doi.org/10.1017/CBO9781107050884" target="_blank" rel="noopener">doi:10.1017/CBO9781107050884</a>. The general theory.</li>
+      <li>G. Brewka, T. Eiter, M. Truszczyński: <i>Answer Set Programming at a Glance.</i> Communications of the ACM 54(12), 2011, pp. 92–103. <a href="https://doi.org/10.1145/2043174.2043195" target="_blank" rel="noopener">doi:10.1145/2043174.2043195</a>. Facts, rules, constraints and answer sets.</li>
+      <li>M. Wallace: <i>Modular Architectural Representation and Analysis of Fault Propagation and Transformation.</i> Electronic Notes in Theoretical Computer Science 141(3), 2005, pp. 53–71. <a href="https://doi.org/10.1016/j.entcs.2005.02.051" target="_blank" rel="noopener">doi:10.1016/j.entcs.2005.02.051</a>. Failure modes, and components that turn one mode into another.</li>
     </ol>
   </div>
 </section>
@@ -380,9 +428,9 @@
   <p class="lead">A blockchain is a record that no single party can rewrite. That makes the record trustworthy. It does not make the program that writes to it correct.</p>
 
   <ol class="arc-def" hidden>
-    <li data-id="ledger" data-title="A record that nobody owns">One free place in a kindergarten, and a list of who signed up for it. First the list is kept in a notebook that somebody owns, then as a chain in which a change to the past cannot go unnoticed.</li>
+    <li data-id="ledger" data-title="A record that nobody owns">One free place in a kindergarten, and a list of who signed up for it. First the list is kept in a notebook that somebody owns, then as a chain in which a change to the past cannot go unnoticed. Last, the vote by which the nodes agree on the next block.</li>
     <li data-id="race" data-title="Two families, one place">The record is trustworthy now. Its entries become calls to a program, and the question changes: is the booking protocol that writes to the record correct?</li>
-    <li data-id="fix" data-title="Three repairs, and how far checking goes">Change the contract or the app, then check the change in every order. Six or twenty orders can be listed. Real protocols cannot, and this is where the research starts.</li>
+    <li data-id="fix" data-title="Four repairs, and how far checking goes">Change the contract or the app, then check the change in every order: first with two honest apps, then with a caller that keeps to no program. Six or twenty orders can be listed. Real protocols cannot, and this is where the research starts.</li>
     <li data-id="run" data-title="On a real chain">The same two contracts in Solidity, and the literature.</li>
   </ol>
 
@@ -431,14 +479,36 @@
     </div>
 
     <div class="panel" data-ch="ledger">
-      <h3>Consensus</h3>
-    <p>If two honest nodes build different blocks at the same time, which one counts? The rule that settles it is the <b>consensus protocol</b>, and it is where blockchains differ most.</p>
-    <ul class="plain">
-      <li><b>Open networks</b>, where anybody can run a node, cannot count votes, because one party can pretend to be a thousand. They make block building costly instead: by computing work (Bitcoin) or by locking up money that is lost on misbehaviour (Ethereum today).</li>
-      <li><b>Permissioned networks</b>, where the members are known organisations, can vote. Hyperledger Fabric, which the lab works with, hands the ordering of transactions to a small group of ordering nodes that run a fault-tolerant agreement protocol.</li>
-    </ul>
-    <p>How many faulty or dishonest nodes such a protocol survives, and what it guarantees meanwhile, is the classical subject of fault-tolerant distributed systems: the research group this lab belongs to carries it in its name.</p>
-      <p class="small">In the demo above, two other nodes simply held the honest copy. That stands in for the outcome of a consensus protocol, not for the protocol itself.</p>
+      <h3>Consensus: who decides the next block?</h3>
+      <p>In the demo above the other two nodes simply held the honest copy. In a real network two nodes can build different blocks at the same moment, and some nodes are broken or dishonest. The rule by which all correct nodes still accept the same block is the <b>consensus protocol</b>.</p>
+      <p>Where the members are known, they vote. A block counts once <b>q of the n nodes</b> have voted for it; such a set of nodes is a <b>quorum</b>. Up to <b>f</b> nodes may be faulty. Choose the three numbers.</p>
+      <div class="seg even" id="qm-kind" role="group" aria-label="Kind of fault">
+        <button type="button" data-kind="stop" aria-pressed="true">Faulty nodes stop</button>
+        <button type="button" data-kind="lie" aria-pressed="false">Faulty nodes lie</button>
+      </div>
+      <div class="inputs">
+        <div class="field"><label for="qm-n">n = <span id="qm-n-v">4</span> <span class="small">nodes</span></label><input type="range" id="qm-n" min="3" max="10" value="4"></div>
+        <div class="field"><label for="qm-f">f = <span id="qm-f-v">1</span> <span class="small">faulty</span></label><input type="range" id="qm-f" min="0" max="3" value="1"></div>
+        <div class="field"><label for="qm-q">q = <span id="qm-q-v">2</span> <span class="small">votes needed</span></label><input type="range" id="qm-q" min="1" max="4" value="2"></div>
+      </div>
+      <svg class="quorum" id="qm-svg" viewBox="0 0 340 112" role="img"></svg>
+      <p class="small">The picture shows the two quorums that share the fewest nodes, with the faulty nodes where they do the most harm.</p>
+      <ul class="checks" id="qm-out" aria-live="polite"></ul>
+      <p id="qm-rule" aria-live="polite"></p>
+      <ol class="plain">
+        <li>Nodes that only stop: with n = 4 and f = 1, which values of q fail, and how does each of them fail?</li>
+        <li>Let the faulty nodes lie. Find the smallest n that survives one liar. Then two.</li>
+      </ol>
+      <details>
+        <summary>The two bounds, and who uses which</summary>
+        <p>The two questions pull q in opposite directions. Small quorums let two parts of the network decide different blocks. Large quorums can never be filled once some nodes are silent. Both can be met only if the network is large enough:</p>
+        <ul class="plain">
+          <li><b>n ≥ 2f + 1</b> when faulty nodes only stop. A majority is a quorum. Raft is a protocol of this kind [8], and it is one of the ordering services of Hyperledger Fabric, the platform the lab works with.</li>
+          <li><b>n ≥ 3f + 1</b> when faulty nodes may lie, called Byzantine faults after the paper that proved the bound [6]. PBFT made it practical [7]. Fabric has offered an ordering service of this kind since version 3. Ethereum counts stake in place of nodes: a block is final once validators holding two thirds of the stake have voted for it.</li>
+          <li><b>No vote at all</b> in Bitcoin. Anybody can run a node, so nodes cannot be counted: one party could pretend to be a thousand. Building a block costs computing work, the chain with the most work counts, and a block is never final, only less and less likely to be replaced [9].</li>
+        </ul>
+        <p>How many faults a protocol survives, and what it guarantees meanwhile, is the classical subject of fault-tolerant distributed systems. The research group this lab belongs to carries it in its name.</p>
+      </details>
     </div>
 
     <div class="panel tinted" data-ch="ledger">
@@ -446,6 +516,7 @@
       <ul class="plain">
         <li>The order of the entries is fixed by the blocks, and everybody sees the same order.</li>
         <li>History cannot be rewritten quietly: one fingerprint at the end vouches for everything before it.</li>
+        <li>Agreement on the next block survives f faulty nodes only in a large enough network: 2f + 1 nodes if they stop, 3f + 1 if they lie.</li>
         <li>None of this says that a program which writes to the record does the right thing. That is the next part.</li>
       </ul>
     </div>
@@ -515,19 +586,24 @@ if (registry.check()) {     // 1. ask: is it free?
   <div class="stack gap" id="t2-c">
     <div class="panel" data-ch="fix">
       <h3>Choose a fix, then try every order</h3>
-      <p>Three ways to change the contract and the app. Pick one. The page then lets the calls arrive in every possible order and counts the orders in which both families get the place.</p>
+      <p>Four ways to change the contract and the app. Pick one. The page then lets the calls arrive in every possible order and asks two things: is the place ever given twice, and does somebody get it at all?</p>
       <div class="stack" id="t2-fixes"></div>
       <button type="button" class="primary" id="t2-check">Try every order</button>
       <svg class="lattice" id="t2-map2" role="img" aria-label="Every snapshot the chosen protocol can reach" hidden></svg>
       <p class="small" id="t2-walk" aria-live="polite"></p>
       <div id="t2-check-out" aria-live="polite"></div>
+      <h4>The same repair, without the promise that every app is honest</h4>
+      <p class="small">Family A's app stays as it is. In place of family B's app there is a caller that keeps to no program: it sends any transaction the contract offers, in any order, two of them.</p>
+      <button type="button" id="t2-open">Try every order with a rule-breaking caller</button>
+      <div id="t2-open-out" aria-live="polite"></div>
     </div>
 
     <div class="panel tinted" data-ch="fix">
       <h3>What this does and does not show</h3>
       <ul class="plain">
         <li>Trying every order is what a model checker does: it does not sample runs, it covers all of them. Here there are a handful. For real protocols, with an adversary taking part and no bound on the runs, the lab uses the Tamarin prover, which returns either a proof or the attack as a trace.</li>
-        <li>The check covers one property, that the place is never given twice, in this small model. It says nothing about a party that claims a step it never did.</li>
+        <li>A repair in the app holds only as long as every app is the honest one. A repair in the contract holds for every caller. Of the four, only the atomic call survives a caller that breaks the rules.</li>
+        <li>The checks cover two properties in this small model: the place is never given twice, and somebody gets it. The rule-breaking caller still sends real calls only. A party that lies about a step outside the chain is not in the model.</li>
         <li>In the lab's paper the property is proven on a procurement process. The kindergarten place is an illustration of the same shape.</li>
       </ul>
     </div>
@@ -561,8 +637,27 @@ if (registry.check()) {     // 1. ask: is it free?
   "All a b #i #j.
      Accepted(a) @ #i &amp; Accepted(b) @ #j
        ==> a = b"</code></pre>
+        <p>The rules for the two registries could look like this. A fact on the left of a rule is used up when the rule fires, and the facts on the right are added.</p>
+<pre><code>rule Deploy:
+  [ ] --[ Deployed() ]-> [ Free() ]
+
+// two steps: a question, then a transaction
+rule Check:
+  [ Free() ] --> [ Free(), Saw($A) ]
+rule Revoke:
+  [ Saw($A) ] --[ Accepted($A) ]-> [ ]
+
+// one atomic call
+rule Claim:
+  [ Free() ] --[ Accepted($A) ]-> [ Taken($A) ]</code></pre>
+        <p><code>Check</code> puts <code>Free()</code> back, so two families can each hold a <code>Saw</code> fact, and both can fire <code>Revoke</code>. <code>Claim</code> does not put it back: once it has fired, no second <code>Claim</code> can. With the registry deployed once, the prover finds the attack on the first as a short trace, and proves the lemma for the second for any number of families.</p>
         <p class="small">An illustration of the notation, not the lab's model. The tool answers with a proof, or with a trace that breaks the lemma: the same kind of object as the red path in the picture.</p>
-        <p>"Never given twice" is a <b>safety</b> property: something bad never happens, and one finite trace can refute it. "Somebody gets the place in the end" is a <b>liveness</b> property: something good eventually happens. They are proven by different means, and a protocol that gives the place to nobody is perfectly safe.</p>
+      </details>
+      <details>
+        <summary>Safety and liveness</summary>
+        <p>"Never given twice" is a <b>safety</b> property: something bad never happens. One finite run can refute it, and the red path in the picture is such a run.</p>
+        <p>"Somebody gets the place" is a <b>liveness</b> property: something good happens in the end. No finite beginning of a run refutes it; only a run that ends, or goes on for ever, without the good thing does.</p>
+        <p>The repair "Announce first, then look" keeps them apart. It is safe in all 20 orders, and in 12 of them both apps see each other and give up. A protocol that gives the place to nobody is perfectly safe. Every property of a system is a combination of one safety and one liveness property [13], and the two are proven by different means.</p>
       </details>
     </div>
 
@@ -590,10 +685,14 @@ if (registry.check()) {     // 1. ask: is it free?
     </ol>
     <h4>Background</h4>
     <ol class="refs" start="6">
+      <li>L. Lamport, R. Shostak, M. Pease: <i>The Byzantine Generals Problem.</i> ACM Transactions on Programming Languages and Systems 4(3), 1982, pp. 382–401. <a href="https://doi.org/10.1145/357172.357176" target="_blank" rel="noopener">doi:10.1145/357172.357176</a>. Why one liar needs four nodes.</li>
+      <li>M. Castro, B. Liskov: <i>Practical Byzantine Fault Tolerance.</i> OSDI 1999, pp. 173–186. <a href="https://pmg.csail.mit.edu/papers/osdi99.pdf" target="_blank" rel="noopener">pmg.csail.mit.edu/papers/osdi99.pdf</a></li>
+      <li>D. Ongaro, J. Ousterhout: <i>In Search of an Understandable Consensus Algorithm.</i> USENIX Annual Technical Conference 2014, pp. 305–319. <a href="https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro" target="_blank" rel="noopener">usenix.org/conference/atc14</a>. Raft.</li>
       <li>S. Nakamoto: <i>Bitcoin: A Peer-to-Peer Electronic Cash System.</i> 2008. <a href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener">bitcoin.org/bitcoin.pdf</a>. The hash chain of this section is its section 3.</li>
       <li>E. Androulaki et al.: <i>Hyperledger Fabric: A Distributed Operating System for Permissioned Blockchains.</i> EuroSys 2018. <a href="https://doi.org/10.1145/3190508.3190538" target="_blank" rel="noopener">doi:10.1145/3190508.3190538</a></li>
       <li>S. Meier, B. Schmidt, C. Cremers, D. Basin: <i>The TAMARIN Prover for the Symbolic Analysis of Security Protocols.</i> CAV 2013, LNCS, Springer, pp. 696–701. <a href="https://doi.org/10.1007/978-3-642-39799-8_48" target="_blank" rel="noopener">doi:10.1007/978-3-642-39799-8_48</a></li>
       <li>D. Dolev, A. Yao: <i>On the Security of Public Key Protocols.</i> IEEE Transactions on Information Theory 29(2), 1983, pp. 198–208. <a href="https://doi.org/10.1109/TIT.1983.1056650" target="_blank" rel="noopener">doi:10.1109/TIT.1983.1056650</a>. The adversary who controls the network.</li>
+      <li>B. Alpern, F. B. Schneider: <i>Defining Liveness.</i> Information Processing Letters 21(4), 1985, pp. 181–185. <a href="https://doi.org/10.1016/0020-0190(85)90056-0" target="_blank" rel="noopener">doi:10.1016/0020-0190(85)90056-0</a></li>
       <li>E. M. Clarke, O. Grumberg, D. Peled: <i>Model Checking.</i> MIT Press, 1999.</li>
       <li>L. Lamport: <i>Specifying Systems.</i> Addison-Wesley, 2002. <a href="https://lamport.azurewebsites.net/tla/book.html" target="_blank" rel="noopener">lamport.azurewebsites.net/tla/book.html</a>. States, steps and interleavings in TLA+.</li>
     </ol>
@@ -609,8 +708,8 @@ if (registry.check()) {     // 1. ask: is it free?
   <p class="lead">A zero-knowledge proof convinces somebody that you know a solution, and shows them nothing of it.</p>
 
   <ol class="arc-def" hidden>
-    <li data-id="goal" data-title="A solution you will not show">The goal of this section: prove that you solved a puzzle, to somebody who never sees your solution. A proof system cannot read "no two queens attack each other". It reads equations, and only of one shape.</li>
-    <li data-id="circuits" data-title="Five small circuits">Each lesson asks for a circuit, as code or as a picture. The last one hides a bug that no honest test finds.</li>
+    <li data-id="goal" data-title="A solution you will not show">The goal of this section: prove that you solved a puzzle, to somebody who never sees your solution. First a proof small enough to watch: a conversation after which the verifier is convinced and has learned nothing.</li>
+    <li data-id="circuits" data-title="Five small circuits">A proof system cannot read "no two queens attack each other". It reads equations, and only of one shape. Each lesson asks for a circuit, as code or as a picture, and the last one hides a bug that no honest test finds.</li>
     <li data-id="proof" data-title="From your circuit to a proof">A proof does not check your equations one by one. They are folded into a single equation between polynomials, and set-up, proof and verification work on that one equation.</li>
     <li data-id="board" data-title="Back to the board">The same three steps on a circuit of 297 equations: make a proof for your board, then check a proof that somebody else made. Their board never reaches you.</li>
     <li data-id="deeper" data-title="What a proof does and does not promise">Soundness, zero knowledge, the set-up, the cost, and what to read.</li>
@@ -620,7 +719,59 @@ if (registry.check()) {     // 1. ask: is it free?
     <h3>The puzzle</h3>
     <p>Two queens already stand on a chess board. Six more have to be placed so that no two queens share a row, a column or a diagonal. Suppose you have found such a board.</p>
     <p>You want to convince somebody that you have, <b>without showing them where your queens are</b>. Showing the board would convince them, and it would also give your solution away. A zero-knowledge proof separates the two: the verifier ends up certain that a solution is known to you, and learns nothing else about it.</p>
-    <h3>The route</h3>
+  </div>
+
+  <div class="panel" data-ch="goal">
+    <h3>Is that possible at all? A proof by conversation</h3>
+    <p>A smaller statement first, on which the idea can be watched: <b>"I can colour these six dots with three colours so that no line joins two dots of the same colour."</b> The prover wants to convince you, and keep the colouring.</p>
+    <ol class="plain">
+      <li><b>Commit.</b> The prover shuffles the three colours, then locks the colour of every dot in a box. On each box stands a fingerprint: the hash of the colour and of a random number.</li>
+      <li><b>Challenge.</b> You name one line.</li>
+      <li><b>Open.</b> The prover opens the two boxes at its ends. You check that they fit their fingerprints, and that the colours differ.</li>
+    </ol>
+    <div class="seg even" id="zg-mode" role="group" aria-label="Who proves">
+      <button type="button" data-mode="honest" aria-pressed="true">Honest prover</button>
+      <button type="button" data-mode="cheat" aria-pressed="false">Cheating prover</button>
+      <button type="button" data-mode="fake" aria-pressed="false">No prover</button>
+    </div>
+    <p class="small" id="zg-mode-note" aria-live="polite"></p>
+    <svg class="cgraph" id="zg-svg" viewBox="0 0 340 252" role="group" aria-label="Six dots joined by nine lines. Select a line to ask the prover about it."></svg>
+    <div class="result" id="zg-result" aria-live="polite"></div>
+    <div class="row">
+      <button type="button" class="primary" id="zg-next">Next round</button>
+      <button type="button" id="zg-auto">20 rounds, random lines</button>
+      <button type="button" id="zg-reveal" hidden>Open all boxes of this round</button>
+      <button type="button" class="quiet" id="zg-reset">Start again</button>
+    </div>
+    <p class="small" id="zg-odds" aria-live="polite"></p>
+    <h4>Everything the verifier has seen</h4>
+    <ol class="transcript" id="zg-log"></ol>
+    <p class="small" id="zg-log-note"></p>
+    <p class="small">The fingerprints are SHA-256, shortened to eight digits. The lock holds because nobody can find a second content with the same fingerprint, and the random number keeps you from trying the three colours yourself.</p>
+  </div>
+
+  <div class="panel tinted" data-ch="goal">
+    <h3>Three things to try</h3>
+    <ol class="plain">
+      <li><b>Honest prover.</b> Ask about ten lines. Do you now know the colour of any dot? What have you learned about two dots that no line joins?</li>
+      <li><b>Cheating prover.</b> Pick lines until you catch it. Then let the page play 20 rounds. How many rounds does it take until slipping through has a chance below 1%?</li>
+      <li><b>No prover.</b> Let the page write five records, and compare them with the record the honest prover left. What may the writer of these records do that a prover in a live conversation may not?</li>
+    </ol>
+  </div>
+
+  <div class="panel" data-ch="goal">
+    <h3>What the conversation showed</h3>
+    <dl class="defs">
+      <dt><b>Completeness</b></dt><dd>A prover who has a colouring passes every round.</dd>
+      <dt><b>Soundness</b></dt><dd>A prover without one is wrong on some line, and each round finds that line with a chance of at least 1 in 9. After k rounds the chance of slipping through is at most (8/9)<sup>k</sup>.</dd>
+      <dt><b>Zero knowledge</b></dt><dd>Every round shows two different colours on a line of your choice, shuffled anew. The page wrote such records without any prover, so you could have written them too. What you can produce alone teaches you nothing.</dd>
+    </dl>
+    <p>This protocol proves a colouring, and any statement whose solution is quick to check can be turned into one [4]. Two things are still missing for the board:</p>
+    <ul class="plain">
+      <li><b>Any statement, not only colourings.</b> Modern proof systems take the statement as a list of equations.</li>
+      <li><b>One short message, not a conversation.</b> Forty rounds with six boxes each is a long proof, and the verifier has to be there. A zk-SNARK is 256 bytes, sent once.</li>
+    </ul>
+    <h3>The route from here</h3>
     <ol class="plain">
       <li>Write "I know a solution" as a list of equations. This is the part that takes practice, and it starts with much smaller statements than a chess board.</li>
       <li>See how a list of equations turns into one thing that can be proven, and prove a circuit of your own.</li>
@@ -629,8 +780,8 @@ if (registry.check()) {     // 1. ask: is it free?
   </div>
 
   <!-- ---------- part A: the circuit workbench ---------- -->
-  <div id="zk-course" class="stack gap" data-ch="goal circuits proof">
-    <div class="panel" data-ch="goal">
+  <div id="zk-course" class="stack gap" data-ch="circuits proof">
+    <div class="panel" data-ch="circuits">
       <h3>Signals and constraints</h3>
       <ul class="plain">
         <li>A circuit has <b>signals</b>, which hold numbers, and <b>constraints</b>, which are equations between signals.</li>
@@ -818,14 +969,36 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
   
   <div class="panel" data-ch="deeper">
     <h3>Behind the three steps</h3>
-    <details>
+    <details open>
       <summary>What a zero-knowledge proof promises</summary>
+      <p>The same three properties as in the colouring conversation of the first part, now for one message.</p>
       <ul class="plain">
         <li><b>Completeness.</b> If the statement is true and both sides follow the rules, the verifier accepts.</li>
-        <li><b>Soundness.</b> If the prover knows no witness, the verifier rejects, except with a negligible probability. For a SNARK this holds against provers with realistic computing power, which is why the last letters stand for "argument of knowledge" and not for "proof".</li>
-        <li><b>Zero knowledge.</b> The verifier learns nothing beyond the truth of the statement. Made precise: everything the verifier sees could have been produced by a simulator that does not know the witness.</li>
+        <li><b>Soundness.</b> If the prover knows no witness, the verifier rejects, except with a negligible probability. In the conversation that probability was (8/9)<sup>k</sup> and fell with every round. Here it is fixed by the size of the numbers. For a SNARK it holds against provers with realistic computing power, which is why the last letters stand for "argument of knowledge" and not for "proof".</li>
+        <li><b>Zero knowledge.</b> The verifier learns nothing beyond the truth of the statement. Made precise as in the conversation: everything the verifier sees could have been produced by a simulator that does not know the witness.</li>
       </ul>
       <p>"Succinct" is the S: the proof is short and quick to check, however large the circuit. "Non-interactive" is the N: one message from prover to verifier, which is what makes it usable on a blockchain.</p>
+    </details>
+    <details>
+      <summary>Knowledge, not only truth</summary>
+      <p>That the two given queens can be completed is simply true: a solution exists whether or not you found it. The proof shows more, namely that the prover <b>knows</b> one.</p>
+      <p>The colouring conversation shows how "knows" can be defined. Take the prover back to the moment after it locked the boxes, and ask about another line. Asked about all nine lines on the same boxes, it has opened every box, and the colouring lies on the table. A prover that can answer every question can be made to hand over a solution, so it has one.</p>
+      <p>Nobody can rewind a real prover. The rewinding is a thought experiment inside the definition, and the procedure that collects the answers is called an extractor.</p>
+    </details>
+    <details>
+      <summary>From a conversation to one message</summary>
+      <p>In the conversation the line you picked kept the prover honest, because the boxes were locked before you chose. Without a verifier present, something else has to supply a question that the prover cannot know in advance. There are two ways.</p>
+      <ul class="plain">
+        <li><b>The prover asks itself, through a hash.</b> The challenge is computed as the hash of the commitments. Changing a commitment changes the challenge, so the prover cannot fit one to the other. This is the Fiat–Shamir transformation [5]. STARKs and PLONK use it, and so do many signature schemes.</li>
+        <li><b>The question is fixed in advance, and hidden.</b> In Groth16 the secret point at which the polynomial equation is checked plays the part of your line. The set-up chose it and buried it in the keys. Whoever kept it could do what the page did without a prover: write proofs that verify, with no witness behind them. That is why the secret has to be destroyed.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>The check the verifier runs</summary>
+      <p class="mono">e(A, B) = e(α, β) · e(L, γ) · e(C, δ)</p>
+      <p>A, B and C are the three points of the proof. α, β, γ and δ come from the verification key and are the same for every proof. L is computed from the public inputs: the key holds one point for each input, each is multiplied by the value of its input, and the results are added.</p>
+      <p>e is a pairing, a function of two curve points with e(a·P, b·Q) = e(P, Q)<sup>ab</sup>. It lets the verifier multiply two numbers that it sees only as curve points, and only once. The left-hand side is the product A(x)·B(x) of the polynomial equation, and the right-hand side carries C(x), H(x)·Z(x) and the terms that keep a prover from mixing the parts up.</p>
+      <p>e(α, β) can be computed in advance. Three pairings remain, whatever the size of the circuit.</p>
     </details>
     <details>
       <summary>Where the hiding comes from</summary>
@@ -876,6 +1049,8 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
     <h4>Background</h4>
     <ol class="refs" start="3">
       <li>S. Goldwasser, S. Micali, C. Rackoff: <i>The Knowledge Complexity of Interactive Proof Systems.</i> STOC 1985, pp. 291–304. <a href="https://doi.org/10.1145/22145.22178" target="_blank" rel="noopener">doi:10.1145/22145.22178</a>. Journal version: SIAM Journal on Computing 18(1), 1989. <a href="https://doi.org/10.1137/0218012" target="_blank" rel="noopener">doi:10.1137/0218012</a>. The definition of zero knowledge.</li>
+      <li>O. Goldreich, S. Micali, A. Wigderson: <i>Proofs that Yield Nothing But Their Validity or All Languages in NP Have Zero-Knowledge Proof Systems.</i> Journal of the ACM 38(3), 1991, pp. 690–728. <a href="https://doi.org/10.1145/116825.116852" target="_blank" rel="noopener">doi:10.1145/116825.116852</a>. The colouring protocol of the first part.</li>
+      <li>A. Fiat, A. Shamir: <i>How To Prove Yourself: Practical Solutions to Identification and Signature Problems.</i> CRYPTO '86, LNCS 263, Springer, 1987, pp. 186–194. <a href="https://doi.org/10.1007/3-540-47721-7_12" target="_blank" rel="noopener">doi:10.1007/3-540-47721-7_12</a>. The challenge as a hash.</li>
       <li>R. Gennaro, C. Gentry, B. Parno, M. Raykova: <i>Quadratic Span Programs and Succinct NIZKs without PCPs.</i> EUROCRYPT 2013, pp. 626–645. <a href="https://doi.org/10.1007/978-3-642-38348-9_37" target="_blank" rel="noopener">doi:10.1007/978-3-642-38348-9_37</a>. From constraints to one polynomial equation.</li>
       <li>J. Groth: <i>On the Size of Pairing-Based Non-interactive Arguments.</i> EUROCRYPT 2016, pp. 305–326. <a href="https://doi.org/10.1007/978-3-662-49896-5_11" target="_blank" rel="noopener">doi:10.1007/978-3-662-49896-5_11</a>. The proof system used in this section.</li>
       <li>M. Petkus: <i>Why and How zk-SNARK Works: Definitive Explanation.</i> 2019. <a href="https://arxiv.org/abs/1906.07221" target="_blank" rel="noopener">arXiv:1906.07221</a>. The whole construction, step by step.</li>
@@ -892,23 +1067,26 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
   <span>Third-party code: snarkjs (GPL-3.0), qrcode-generator (MIT). No data leaves this page.</span>
 </footer>
 
-<script src="js/config.js?v=13"></script>
-<script src="js/sources.js?v=13"></script>
-<script src="js/sha256.js?v=13"></script>
-<script src="js/task1-engine.js?v=13"></script>
-<script src="js/task1-model.js?v=13"></script>
-<script src="js/task2-engine.js?v=13"></script>
-<script src="vendor/qrcode.js?v=13"></script>
-<script src="js/app.js?v=13"></script>
-<script src="js/task1.js?v=13"></script>
-<script src="js/task1-build.js?v=13"></script>
-<script src="js/worlds.js?v=13"></script>
-<script src="js/chain.js?v=13"></script>
-<script src="js/task2.js?v=13"></script>
-<script src="js/circuit-engine.js?v=13"></script>
-<script src="js/zklib.js?v=13"></script>
-<script src="js/task3.js?v=13"></script>
-<script src="js/task3-course.js?v=13"></script>
-<script src="js/arc.js?v=13"></script>
+<script src="js/config.js?v=16"></script>
+<script src="js/sources.js?v=16"></script>
+<script src="js/sha256.js?v=16"></script>
+<script src="js/task1-engine.js?v=16"></script>
+<script src="js/task1-model.js?v=16"></script>
+<script src="js/task2-engine.js?v=16"></script>
+<script src="vendor/qrcode.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
+<script src="js/task1.js?v=16"></script>
+<script src="js/task1-build.js?v=16"></script>
+<script src="js/worlds.js?v=16"></script>
+<script src="js/modes.js?v=16"></script>
+<script src="js/chain.js?v=16"></script>
+<script src="js/quorum.js?v=16"></script>
+<script src="js/task2.js?v=16"></script>
+<script src="js/circuit-engine.js?v=16"></script>
+<script src="js/zklib.js?v=16"></script>
+<script src="js/task3.js?v=16"></script>
+<script src="js/task3-course.js?v=16"></script>
+<script src="js/zk-colour.js?v=16"></script>
+<script src="js/arc.js?v=16"></script>
 </body>
 </html>
