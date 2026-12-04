@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=18">
 </head>
 <body>
 
@@ -69,9 +69,9 @@
   <ol class="arc-def" hidden>
     <li data-id="children" data-title="Muddy children and possible worlds">An old puzzle about what people know. Drawing every way things could be shows how a child can find out. Then you ask the picture questions of your own. The rest of the section uses the same idea on system designs.</li>
     <li data-id="systems" data-title="From children to systems">Replace "who is muddy" by "which guards really work", and the puzzle becomes an analysis of a system design. The first system is the smallest there is: one path, and one place for a guard.</li>
-    <li data-id="guards" data-title="Guarding a whole system">Three systems with an LLM in them, each to be brought to a guarantee on every output. Then the same models as a test sees them, and as they are read backwards after an incident.</li>
+    <li data-id="guards" data-title="Guarding a whole system">Three systems with an LLM in them. In each, place guards until the failure cannot reach any output. Then the same models as a test sees them, and as they are read backwards after an incident.</li>
     <li data-id="model" data-title="Without a given model">Until now the model was on the screen. Here there is only a description, and the model is your job.</li>
-    <li data-id="deeper" data-title="What the full method adds">More than one way to fail, the verdicts as formulas, what this demo leaves out, and what to read.</li>
+    <li data-id="deeper" data-title="What the full method adds">More than one way to fail, the analysis as formulas, what this demo leaves out, and what to read.</li>
   </ol>
 
   <!-- ---------- part A: muddy children ---------- -->
@@ -198,28 +198,26 @@
         <thead><tr><th>Muddy children</th><th>Design-time analysis</th></tr></thead>
         <tbody>
           <tr><td>A world: who is muddy</td><td>A candidate system: which guards really work</td></tr>
-          <tr><td>A child knows it: true in every world left</td><td>A guarantee: the failure stays away in every candidate left</td></tr>
+          <tr><td>A child knows it: true in every world left</td><td>We know that the failure cannot reach the output: true in every candidate left</td></tr>
           <tr><td>The father's sentence, a round of silence</td><td>A certificate: a proof or an exhaustive test of a guard</td></tr>
         </tbody>
       </table></div>
-      <p>A system adds a second kind of possibility. Inside one candidate, runs still differ: a failure may reach an output <b>never</b>, <b>sometimes</b> or <b>always</b>. Two kinds of possibility at once, candidates and runs, is why the lab's method is called <b>bimodal</b>.</p>
+      <p>A system adds a second kind of possibility. Inside one candidate, runs still differ: an LLM is wrong in one run and right in the next. So "the failure <b>can reach</b> the output" means: in some candidate that is left, in some run. Two kinds of possibility at once, candidates and runs, is why the lab's method is called <b>bimodal</b>.</p>
     </div>
 
     <div class="panel">
       <h3>The rules of the model</h3>
       <ul class="plain">
-        <li><b>Untrusted input</b> is assumed hostile: the failure is always present on its outgoing edges.</li>
+        <li><b>Untrusted input</b> is assumed hostile: the failure can be on every edge that leaves it.</li>
         <li><b>A deterministic component</b> passes on what it receives.</li>
-        <li><b>An LLM component</b> is taken at its worst case: its output is wrong sometimes, whatever it received.</li>
+        <li><b>An LLM component</b> is taken at its worst case: its output can be wrong, whatever it received.</li>
         <li><b>A rule guard</b> on an edge blocks the failure if it works. Until somebody has checked it, it either works or leaks: two candidate systems. A certificate removes the leaking candidate.</li>
-        <li><b>A learned guard</b> is an LLM judging an LLM. It blocks only sometimes, and it cannot be certified.</li>
+        <li><b>A learned guard</b> is an LLM judging an LLM. It can miss, and it cannot be certified, so the analysis does not count on it.</li>
       </ul>
-      <h3>The verdict for each output</h3>
+      <h3>The answer for each output</h3>
       <dl class="defs">
-        <dt><span class="chip guarantee">guarantee</span></dt><dd>In every candidate that is left, the failure never reaches the output.</dd>
-        <dt><span class="chip hope">hope</span></dt><dd>In every candidate that is left, it reaches the output sometimes. An LLM decides.</dd>
-        <dt><span class="chip exposed">exposed</span></dt><dd>It reaches the output whenever the output is used.</dd>
-        <dt><span class="chip unchecked">unchecked</span></dt><dd>The candidates disagree. More evidence is needed.</dd>
+        <dt><span class="chip cannot">cannot reach</span></dt><dd>In every candidate that is left, no run carries the failure to this output.</dd>
+        <dt><span class="chip can">can reach</span></dt><dd>In at least one candidate that is left, some run does. It takes another guard, more evidence, or another design.</dd>
       </dl>
     </div>
   </div>
@@ -228,7 +226,7 @@
   <div class="stack gap" id="t1-d" hidden data-ch="model">
     <div class="panel">
       <h3>From a description to a model</h3>
-      <p>In the earlier steps the model was given. In practice the model is the result of a step of its own: components and data flows have to be identified from documentation. The analysis holds only for the flows that the model contains, so a flow that is missing from the model is not covered by any verdict.</p>
+      <p>In the earlier steps the model was given. In practice the model is the result of a step of its own: components and data flows have to be identified from documentation. The analysis holds only for the flows that the model contains, so a flow that is missing from the model is not covered by the analysis.</p>
       <p>Each case below is a textual description of a system. The task is to build its model, to have it compared with a reference, and to place guards on the accepted model.</p>
       <dl class="defs kinds">
         <dt>Outside input</dt><dd>Written by somebody outside the organisation. Assumed hostile.</dd>
@@ -281,13 +279,12 @@
       <label class="row" id="t1-redesign-row" hidden>
         <input type="checkbox" id="t1-redesign"> <span id="t1-redesign-label"></span>
       </label>
-      <p><b>Goal:</b> <span id="t1-goal">every output is a </span><span class="chip guarantee" id="t1-goal-chip">guarantee</span></p>
+      <p><b>Goal:</b> <span id="t1-goal">the failure </span><span class="chip cannot" id="t1-goal-chip">cannot reach</span><span id="t1-goal-tail"> any output</span></p>
       <div class="budget" id="t1-budget" aria-live="polite"></div>
       <svg class="diagram" id="t1-svg" role="group" aria-label="System model. Select an edge to place a guard on it."></svg>
       <div class="legend-marks">
-        <span><svg class="key flow2" viewBox="0 0 34 8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4"/></svg> failure always there</span>
-        <span><svg class="key flow1" viewBox="0 0 34 8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4"/></svg> sometimes</span>
-        <span><svg class="key flow0" viewBox="0 0 34 8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4"/></svg> never</span>
+        <span><svg class="key flow1" viewBox="0 0 34 8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4"/></svg> the failure can be here</span>
+        <span><svg class="key flow0" viewBox="0 0 34 8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4"/></svg> it cannot</span>
       </div>
       <p class="small">The lines show one candidate: the world marked "shown" in the picture below.</p>
       <p class="small" id="t1-selected">Tap an edge to select it.</p>
@@ -316,7 +313,7 @@
       <svg class="cube" id="t1-worlds" role="group" aria-label="The candidate systems as worlds. Select one to show it in the model."></svg>
       <div class="legend-marks" id="t1-worlds-key"></div>
       <p class="small" id="t1-worlds-left" aria-live="polite"></p>
-      <p class="small">One row per world that is left. A cell says how often the failure reaches that output in that world. The verdict reads down the column.</p>
+      <p class="small">One row per world that is left. A cell says whether the failure can or cannot reach that output in that world. The last row reads down the column, and a single "can" is enough.</p>
       <div class="scroll"><table id="t1-table"></table></div>
       <details id="t1-asp">
         <summary>The same analysis as a logic program</summary>
@@ -327,7 +324,7 @@
         <pre><code id="t1-asp-rules"></code></pre>
         <p class="small" id="t1-asp-count" aria-live="polite"></p>
         <ol class="plain answers" id="t1-asp-answers"></ol>
-        <p>A verdict is a statement about all answer sets. An output <code>o</code> is a guarantee when <code>level(o, never)</code> is in every one of them. Solvers call that a cautious consequence.</p>
+        <p>The answer for an output <code>o</code> is read from all answer sets. The failure cannot reach it when <code>reach(o)</code> is in none of them. If a single answer set contains <code>reach(o)</code>, the failure can reach it. Solvers call such an atom a brave consequence.</p>
         <div class="row">
           <button type="button" id="t1-asp-copy">Copy the program</button>
           <a class="btn" href="https://potassco.org/clingo/run/" target="_blank" rel="noopener">Open clingo in the browser</a>
@@ -354,35 +351,34 @@
       <div class="panel">
         <h3>More than one way to fail</h3>
         <p>Until now a message was either right or wrong. Dependability engineering sorts failures into <b>modes</b>, and the classic ones are: a message that is <b>wrong</b>, one that is <b>missing</b>, one that should not exist, one that comes too early, and one that comes too <b>late</b> [13]. A component reacts to each mode in its own way, and so does a guard.</p>
-        <p>One small design, judged for three modes: a customer message goes to a support agent (an LLM), and the agent's order goes to the refund. The agent is taken at its worst case for two modes: it writes a wrong order sometimes, and no order sometimes.</p>
+        <p>One small design, judged for three modes: a customer message goes to a support agent (an LLM), and the agent's order goes to the refund. The agent is taken at its worst case for two modes: it can write a wrong order, and it can write no order at all.</p>
         <div class="seg col" id="fm-options" role="group" aria-label="Design"></div>
         <ul class="modes" id="fm-rows" aria-live="polite"></ul>
-        <p>No design here turns all three rows into a guarantee. A failure that the agent can start does not disappear: a guard turns <b>wrong</b> into <b>missing</b>, and a fallback turns <b>missing</b> into <b>late</b>. Design-time analysis shows where the failure ends up, and the designer decides which mode the output can live with. A refund may be late. A brake command may not.</p>
+        <p>No design here rules out all three. A failure that the agent can start does not disappear: a guard turns <b>wrong</b> into <b>missing</b>, and a fallback turns <b>missing</b> into <b>late</b>. Design-time analysis shows where the failure ends up, and the designer decides which mode the output can live with. A refund may be late. A brake command may not.</p>
         <p class="small">Worked by hand in the vocabulary of the full method. The page's own engine knows one mode.</p>
       </div>
       <div class="panel">
-        <h3>Behind the verdicts</h3>
+        <h3>Behind the answer</h3>
         <details open>
-          <summary>The four verdicts as formulas</summary>
-          <p>Write □<sub>c</sub> for "in every candidate the evidence leaves", and □<sub>r</sub>, ◇<sub>r</sub> for "in every run" and "in some run" of one candidate. Let <i>arrive</i> say that the failure reaches the output when the output is used.</p>
+          <summary>The two answers as formulas</summary>
+          <p>Write □<sub>c</sub> for "in every candidate the evidence leaves" and ◇<sub>c</sub> for "in some candidate". Write □<sub>r</sub> and ◇<sub>r</sub> for "in every run" and "in some run" of one candidate. Let <i>arrive</i> say that the failure reaches the output.</p>
           <ul class="plain">
-            <li><span class="chip guarantee">guarantee</span> □<sub>c</sub> □<sub>r</sub> ¬<i>arrive</i></li>
-            <li><span class="chip hope">hope</span> □<sub>c</sub> (◇<sub>r</sub> <i>arrive</i> ∧ ◇<sub>r</sub> ¬<i>arrive</i>)</li>
-            <li><span class="chip exposed">exposed</span> □<sub>c</sub> □<sub>r</sub> <i>arrive</i></li>
-            <li><span class="chip unchecked">unchecked</span> none of the three: the candidates disagree</li>
+            <li><span class="chip cannot">cannot reach</span> □<sub>c</sub> □<sub>r</sub> ¬<i>arrive</i></li>
+            <li><span class="chip can">can reach</span> ◇<sub>c</sub> ◇<sub>r</sub> <i>arrive</i></li>
           </ul>
-          <p>Two different boxes, one over candidates and one over runs, are the two modalities. A certificate is a public announcement in the sense of the muddy children: it deletes every world in which the guard leaks. A log entry is one too: it deletes every world in which what was seen could not have happened.</p>
+          <p>Each is the negation of the other. The two kinds of box, one over candidates and one over runs, are the two modalities. A certificate is a public announcement in the sense of the muddy children: it deletes every world in which the guard leaks. A log entry is one too: it deletes every world in which what was seen could not have happened.</p>
         </details>
         <details>
           <summary>Reasoning backwards, and conflicts</summary>
-          <p>The guard steps go from a design to verdicts. After an incident the same model is read in the other direction: something was observed, so which candidates can explain it? The log plays the father's part. It tells nobody which guard leaks, only that not all of them work, and that is enough for a deduction once other worlds are gone.</p>
+          <p>The guard steps go from a design to an answer for each output. After an incident the same model is read in the other direction: something was observed, so which candidates can explain it? The log plays the father's part. It tells nobody which guard leaks, only that not all of them work, and that is enough for a deduction once other worlds are gone.</p>
           <p>If the evidence left no world at all, some piece of it would have to be wrong: a certificate that was issued too lightly, or a log that was misread. The lab's tool reports that as a conflict and names the smallest sets of evidence that cannot all be true.</p>
         </details>
         <details>
           <summary>What the full method has that this page leaves out</summary>
           <ul class="plain">
-            <li><b>Failure modes.</b> The table above is worked by hand for three modes. In the full method every edge carries a set of modes, and every verdict is given per mode and per output.</li>
+            <li><b>Failure modes.</b> The table above is worked by hand for three modes. In the full method every edge carries a set of modes, and the answer is given per mode and per output.</li>
             <li><b>A table for every component.</b> What a component does with each failure it receives is written down row by row: this failure in, that failure out. On this page the reaction is fixed by the kind of the component.</li>
+            <li><b>Finer answers.</b> This page asks one thing: can the failure reach the output? The full method also keeps apart a failure that arrives in some runs from one that arrives in all, and candidates that agree from candidates that disagree.</li>
             <li><b>More candidates.</b> A row whose frequency nobody has established may apply never, sometimes or always. Every such choice is a candidate, not only "the guard works" and "the guard leaks". A row of an LLM component can be sometimes or always, and no evidence can make it never.</li>
             <li><b>Firing orders.</b> Components run in different orders in different runs, and two messages that meet in one order may miss each other in another. A model checker explores every order, as section 2 does for two booking apps. This page has no orders.</li>
             <li><b>Solvers instead of lists.</b> Twenty open choices are a million candidates. The logic program under "Every candidate the evidence leaves" shows the idea on one failure mode: the candidates are the answer sets, and nobody lists them by hand.</li>
@@ -1067,26 +1063,26 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
   <span>Third-party code: snarkjs (GPL-3.0), qrcode-generator (MIT). No data leaves this page.</span>
 </footer>
 
-<script src="js/config.js?v=16"></script>
-<script src="js/sources.js?v=16"></script>
-<script src="js/sha256.js?v=16"></script>
-<script src="js/task1-engine.js?v=16"></script>
-<script src="js/task1-model.js?v=16"></script>
-<script src="js/task2-engine.js?v=16"></script>
-<script src="vendor/qrcode.js?v=16"></script>
-<script src="js/app.js?v=16"></script>
-<script src="js/task1.js?v=16"></script>
-<script src="js/task1-build.js?v=16"></script>
-<script src="js/worlds.js?v=16"></script>
-<script src="js/modes.js?v=16"></script>
-<script src="js/chain.js?v=16"></script>
-<script src="js/quorum.js?v=16"></script>
-<script src="js/task2.js?v=16"></script>
-<script src="js/circuit-engine.js?v=16"></script>
-<script src="js/zklib.js?v=16"></script>
-<script src="js/task3.js?v=16"></script>
-<script src="js/task3-course.js?v=16"></script>
-<script src="js/zk-colour.js?v=16"></script>
-<script src="js/arc.js?v=16"></script>
+<script src="js/config.js?v=18"></script>
+<script src="js/sources.js?v=18"></script>
+<script src="js/sha256.js?v=18"></script>
+<script src="js/task1-engine.js?v=18"></script>
+<script src="js/task1-model.js?v=18"></script>
+<script src="js/task2-engine.js?v=18"></script>
+<script src="vendor/qrcode.js?v=18"></script>
+<script src="js/app.js?v=18"></script>
+<script src="js/task1.js?v=18"></script>
+<script src="js/task1-build.js?v=18"></script>
+<script src="js/worlds.js?v=18"></script>
+<script src="js/modes.js?v=18"></script>
+<script src="js/chain.js?v=18"></script>
+<script src="js/quorum.js?v=18"></script>
+<script src="js/task2.js?v=18"></script>
+<script src="js/circuit-engine.js?v=18"></script>
+<script src="js/zklib.js?v=18"></script>
+<script src="js/task3.js?v=18"></script>
+<script src="js/task3-course.js?v=18"></script>
+<script src="js/zk-colour.js?v=18"></script>
+<script src="js/arc.js?v=18"></script>
 </body>
 </html>

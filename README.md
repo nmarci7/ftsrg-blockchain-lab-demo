@@ -34,7 +34,7 @@ css/style.css         all styles; light and dark palette
 js/app.js             helpers and the hash router
 js/arc.js             the arc of each section, block by block
 js/worlds.js          section 1: muddy children
-js/task1-engine.js    section 1: failure propagation, candidates, verdicts, levels
+js/task1-engine.js    section 1: failure propagation, candidates, the answer per output, levels
 js/task1-model.js     section 1: the modelling cases, model comparison, layout
 js/task1.js           section 1: the guard game
 js/task1-build.js     section 1: the model builder
@@ -74,7 +74,7 @@ for f in tests/*.cjs; do node "$f"; done
 ## What the lessons simplify
 
 - **Section 1**, the logic program: `T.asp()` in `js/task1-engine.js` writes the model on the screen as a clingo program whose answer sets are the candidates. `node tests/asp.cjs --cases 400` prints random designs with the answer sets the page expects, for comparison with a clingo run. The table of three failure modes in the last block is worked by hand; the engine knows one mode.
-- **Section 1** is a miniature of bimodal error propagation analysis: one failure mode, the reaction of a component fixed by its kind, no firing orders, candidates listed one by one. In the modelling step two models count as the same when the same flows connect their outside inputs, language models and effects; deterministic parts in between are the modeller's choice. The failure rate of the "run 20 times" experiment is invented.
+- **Section 1** is a miniature of bimodal error propagation analysis: one answer per output (the failure can reach it, or it cannot), one failure mode, the reaction of a component fixed by its kind, no firing orders, candidates listed one by one. In the modelling step two models count as the same when the same flows connect their outside inputs, language models and effects; deterministic parts in between are the modeller's choice. The failure rate of the "run 20 times" experiment is invented.
 - **Section 2**, the chain: it hashes the previous fingerprint and the entries directly; real chains hash a block header that contains a Merkle root. Consensus is not modelled: two other nodes simply hold the honest copy.
 - **Section 2**, the race and the fixes: they check one property (the place is never given twice) over the interleavings of two honest apps. The rule-breaking caller sends real transactions in any order; a party that claims a step it never did is not modelled.
 - **Section 2**, consensus: the widget is the quorum arithmetic only (two quorums must overlap in a correct node, and a quorum must be reachable without the faulty nodes). No protocol runs.
