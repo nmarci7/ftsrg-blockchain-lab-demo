@@ -186,6 +186,8 @@
   var FIXES = [
     { id: 'recheck', title: 'Check again just before revoking',
       code: '// contract unchanged\n\n// the booking app:\n//   if (registry.check()\n//       && registry.check()) {\n//       registry.revoke();\n//       tell the family\n//   }' },
+    { id: 'flags', title: 'Announce first, then look',
+      code: 'address[] public interested;\n\nfunction announce() external {\n    interested.push(msg.sender);\n}\n\nfunction others() external view\n    returns (address[] memory) {\n    // everybody on the list but the caller\n}\n\n// the booking app:\n//   announce();\n//   if (others() is empty) {\n//       revoke();\n//       tell the family\n//   }' },
     { id: 'atomic', title: 'Test and set in one call',
       code: 'function claim() external {\n    require(active, "already taken");\n    active = false;\n    holder = msg.sender;\n}\n\n// the booking app: check(); claim();\n//   tell the family if claim()\n//   did not revert' },
     { id: 'reserve', title: 'Reserve first, then revoke',
@@ -198,6 +200,8 @@
   function showChosen() {
     stopWalk();
     $('t2-check-out').textContent = '';
+    clear($('t2-open-out'));
+    $('t2-open').disabled = !chosen;
     $('t2-walk').textContent = '';
     var map = $('t2-map2');
     if (chosen) map.removeAttribute('hidden'); else map.setAttribute('hidden', '');   // an SVG element has no .hidden property
@@ -226,7 +230,7 @@
     clear(out);
     drawMap($('t2-map2'), chosen, { showBad: true, counts: true });
     $('t2-walk').textContent = c.total + ' orders followed, through ' + g.nodes.length + ' snapshots.' + (c.broken ? ' Red: from here some order still gives the place twice.' : '');
-    var box = Lab.el('div', { 'class': 'result ' + (c.broken ? 'bad' : 'good') }, [
+    var box = Lab.el('div', { 'class': 'result ' + (c.broken ? 'bad' : c.nobody ? 'warn' : 'good') }, [
       Lab.el('div', { 'class': 'count', text: c.broken + ' of ' + c.total }),
       document.createTextNode(c.broken ? 'orders give the place to both families.' : 'orders give the place twice.')
     ]);
@@ -236,6 +240,10 @@
       var table = Lab.el('table');
       traceTable(table, T.run(chosen, c.example));
       out.appendChild(Lab.el('div', { 'class': 'scroll', style: 'margin-top:10px' }, [table]));
+    } else if (c.nobody) {
+      box.appendChild(Lab.el('p', { text: 'Safe: no order gives the place twice. But in ' + c.nobody + ' of the ' + c.total + ' orders nobody gets it. Both apps announced before either of them looked, each saw the other, and both gave up. The bottom row of the picture shows these orders as "–".' }));
+      box.appendChild(Lab.el('p', { text: 'A protocol that never does anything wrong and often does nothing is not a repair. "Never twice" was only half of what the kindergarten wants.' }));
+      out.appendChild(box);
     } else {
       box.appendChild(Lab.el('p', { text: 'In this model the property holds in every run, not only in the ones somebody happened to try. The test and the update are one transaction, and a transaction runs to its end before the next one starts. In all ' + c.total + ' orders somebody does get the place.' }));
       out.appendChild(box);
@@ -244,11 +252,35 @@
     }
   }
 
+  // the same repair against a caller that keeps to no program
+  function openCheck() {
+    var out = $('t2-open-out');
+    clear(out);
+    if (!chosen) { out.appendChild(Lab.el('p', { 'class': 'small', text: 'Pick one of the four first.' })); return; }
+    var c = T.checkOpen(chosen, 2);
+    var box = Lab.el('div', { 'class': 'result ' + (c.broken ? 'bad' : 'good') }, [
+      Lab.el('div', { 'class': 'count', text: c.broken + ' of ' + c.total }),
+      document.createTextNode('orders end with family A told that the place is theirs and a transaction of the other caller taking it too.')
+    ]);
+    box.appendChild(Lab.el('p', { 'class': 'small', text: 'The other caller chose among: ' + c.calls.join(', ') + '.' }));
+    if (c.broken) {
+      box.appendChild(Lab.el('p', { text: (T.check(chosen).broken ? 'This repair already failed with two honest apps. ' : 'Among honest apps this repair never gave the place twice. Its test lives in the app, and this caller does not run the app. ') + 'The shortest way to show it:' }));
+      out.appendChild(box);
+      var table = Lab.el('table');
+      traceTable(table, T.runOpen(chosen, c.example));
+      out.appendChild(Lab.el('div', { 'class': 'scroll', style: 'margin-top:10px' }, [table]));
+    } else {
+      box.appendChild(Lab.el('p', { text: 'The test is inside the contract, in the same transaction as the update. Whoever sends the call, and in whatever order, the second one reverts.' }));
+      out.appendChild(box);
+    }
+  }
+  $('t2-open').addEventListener('click', openCheck);
+
   function check(instant) {
     var out = $('t2-check-out');
     stopWalk();
     clear(out);
-    if (!chosen) { out.appendChild(Lab.el('p', { 'class': 'small', text: 'Pick one of the three first.' })); return; }
+    if (!chosen) { out.appendChild(Lab.el('p', { 'class': 'small', text: 'Pick one of the four first.' })); return; }
     var all = T.orderings(chosen), i = 0, bad = 0;
     var still = instant || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (still) { verdict(); return; }
@@ -258,7 +290,7 @@
       var o = all[i++], r = T.run(chosen, o);
       if (r.double) bad++;
       drawMap($('t2-map2'), chosen, { path: o });
-      $('t2-walk').textContent = 'Order ' + i + ' of ' + all.length + ': ' + o.join(' ') + ' → ' + (r.double ? 'both get the place' : 'only ' + r.accepted[0] + ' gets it') + '. Broken so far: ' + bad + '.';
+      $('t2-walk').textContent = 'Order ' + i + ' of ' + all.length + ': ' + o.join(' ') + ' → ' + (r.double ? 'both get the place' : r.nobody ? 'nobody gets it' : 'only ' + r.accepted[0] + ' gets it') + '. Broken so far: ' + bad + '.';
     }
     tick();
     timer = setInterval(tick, all.length > 10 ? 170 : 420);
@@ -300,7 +332,7 @@
     send: send,
     reset: function () { order = []; renderStep1(); },
     choose: function (id) { chosen = id; renderFixes(); showChosen(); },
-    check: function () { check(true); },
+    check: function () { check(true); }, open: openCheck,
     state: function () { return { order: order.join(''), result: T.run('twoStep', order), tried: Object.keys(tried).length }; }
   };
 

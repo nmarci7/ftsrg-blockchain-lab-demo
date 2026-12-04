@@ -248,6 +248,23 @@
 
   function feedback(text) { $('t1-feedback').textContent = text; }
 
+  // ------------------------------------------------------------------ the same analysis as a logic program
+  var aspText = '';
+  function drawAsp(a) {
+    var prog = T.asp(graph(), st().guards, st().seen);
+    aspText = prog.text;
+    $('t1-asp-facts').textContent = prog.facts;
+    $('t1-asp-rules').textContent = prog.rules;
+    var n = prog.answers.length;
+    $('t1-asp-count').textContent = n + (n === 1 ? ' answer set: the one world' : ' answer sets: the ' + n + ' worlds') + ' left of ' + a.all.length + '.';
+    var list = $('t1-asp-answers');
+    clear(list);
+    prog.answers.slice(0, 8).forEach(function (atoms) { list.appendChild(Lab.el('li', { text: atoms.join(' ') })); });
+    if (n > 8) list.appendChild(Lab.el('li', { 'class': 'small', text: 'and ' + (n - 8) + ' more.' }));
+    $('t1-asp-state').textContent = '';
+  }
+  $('t1-asp-copy').addEventListener('click', function () { Lab.copy(aspText, $('t1-asp-state')); });
+
   // ------------------------------------------------------------------ everything on the screen
   function render() {
     var lvl = L(), b = lvl.budget, u = T.usage(st().guards), inc = incident();
@@ -280,6 +297,7 @@
     draw(a);
     drawWorlds(a);
     table(a);
+    drawAsp(a);
 
     var sel = selected && edge(selected), g = sel && st().guards[selected];
     $('t1-selected').textContent = !sel ? 'Tap an edge to select it.' :

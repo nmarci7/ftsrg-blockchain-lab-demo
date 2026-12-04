@@ -53,6 +53,25 @@
           } }
       ]
     },
+    // safe, and often useless: each app announces its interest first and gives up when it sees another one
+    flags: {
+      id: 'flags',
+      name: 'Announce first, then look',
+      init: function () { return { active: true, interested: [] }; },
+      show: function (st) { return 'active = ' + st.active + ', interested = ' + (st.interested.length ? st.interested.join(' and ') : 'nobody'); },
+      steps: [
+        { id: 'announce', label: 'announce()', kind: 'tx',
+          run: function (st, me, who) { if (st.interested.indexOf(who) < 0) { st.interested.push(who); st.interested.sort(); } return 'adds ' + who + ' to the list of interested families'; } },
+        { id: 'others', label: 'others()', kind: 'read',
+          run: function (st, me, who) {
+            var rest = st.interested.filter(function (x) { return x !== who; });
+            if (rest.length) me.stopped = true;
+            return rest.length ? 'returns ' + rest.join(', ') + ': the app gives up' : 'returns nobody else';
+          } },
+        { id: 'revoke', label: 'revoke()', kind: 'tx',
+          run: function (st, me) { st.active = false; me.accepted = true; return 'sets active = false; the family is told that the place is theirs'; } }
+      ]
+    },
     atomic: {
       id: 'atomic',
       name: 'One atomic test-and-set',
@@ -150,6 +169,54 @@
     return out;
   }
 
+  // ---- a caller that keeps to no program ------------------------------------------
+  // Family A's app stays honest. The other caller may send any transaction the contract offers, in any
+  // order, `limit` of them. It "took the place" when one of its transactions did what the honest app
+  // would have told its family about. Questions are left out: they change nothing.
+  function openCalls(variantId) {
+    return VARIANTS[variantId].steps.filter(function (s) { return s.kind === 'tx'; });
+  }
+  // seq: 'A' for the honest app's next step, or the id of a transaction sent by the other caller
+  function runOpen(variantId, seq) {
+    var v = VARIANTS[variantId], st = v.init(), a = { pc: 0 }, took = false, trace = [];
+    seq.forEach(function (x) {
+      var step, text, skipped = false, who;
+      if (x === 'A') {
+        who = 'A'; step = v.steps[a.pc++];
+        if (a.stopped) { text = 'not sent'; skipped = true; } else text = step.run(st, a, 'A');
+      } else {
+        who = 'B'; step = v.steps.filter(function (s) { return s.id === x; })[0];
+        var m = {};
+        text = step.run(st, m, 'B');
+        if (m.accepted) { took = true; text = text.replace('the family is told that the place is theirs', 'the transaction went through'); }
+      }
+      trace.push({ who: who, step: step.id, label: step.label, kind: step.kind, text: text, skipped: skipped, state: v.show(st) });
+    });
+    return { trace: trace, honest: !!a.accepted, other: took, double: !!a.accepted && took, st: st };
+  }
+  function checkOpen(variantId, limit) {
+    var v = VARIANTS[variantId], n = v.steps.length, calls = openCalls(variantId), total = 0, broken = 0, example = null;
+    limit = limit || 2;
+    (function rec(a, m, cur) {
+      if (a === n && m === limit) {
+        total++;
+        if (runOpen(variantId, cur).double) { broken++; if (!example || cur.length < example.length) example = cur.slice(); }
+        return;
+      }
+      if (a < n) { cur.push('A'); rec(a + 1, m, cur); cur.pop(); }
+      if (m < limit) calls.forEach(function (c) { cur.push(c.id); rec(a, m + 1, cur); cur.pop(); });
+    })(0, 0, []);
+    // the shortest way to show it: drop calls of the other caller that the result does not need
+    if (example) {
+      for (var i = example.length - 1; i >= 0; i--) {
+        if (example[i] === 'A') continue;
+        var shorter = example.slice(0, i).concat(example.slice(i + 1));
+        if (runOpen(variantId, shorter).double) example = shorter;
+      }
+    }
+    return { total: total, broken: broken, example: example, limit: limit, calls: calls.map(function (c) { return c.label; }) };
+  }
+
   // How many orderings there are for k agents with n calls each: (k*n)! / (n!)^k
   function orderingCount(k, n) {
     var f = function (m) { var r = BigInt(1); for (var i = 2; i <= m; i++) r *= BigInt(i); return r; };
@@ -162,7 +229,7 @@
     return order.length === 2 * VARIANTS[variantId].steps.length;
   }
 
-  var api = { VARIANTS: VARIANTS, AGENTS: AGENTS, run: run, orderings: orderings, check: check, complete: complete, graph: graph, pathKeys: pathKeys, orderingCount: orderingCount };
+  var api = { VARIANTS: VARIANTS, AGENTS: AGENTS, run: run, orderings: orderings, check: check, complete: complete, graph: graph, pathKeys: pathKeys, orderingCount: orderingCount, runOpen: runOpen, checkOpen: checkOpen };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LabTask2 = api;
 })(typeof window !== 'undefined' ? window : globalThis);

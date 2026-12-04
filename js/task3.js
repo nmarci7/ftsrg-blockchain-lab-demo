@@ -218,6 +218,7 @@
   }
   Lab.arc.hooks.zk = {
     done: function (id) {
+      if (id === 'goal') return Lab.load('zg.caught', false) && Lab.load('zg.faked', false);
       if (id === 'circuits') { var d = Lab.load('zc.done', {}); return ['l1', 'l2', 'l3', 'l4', 'l5'].every(function (k) { return d[k]; }); }
       if (id === 'proof') return Lab.load('zc.proved', false);
       if (id === 'board') return Lab.load('done.t3', false);

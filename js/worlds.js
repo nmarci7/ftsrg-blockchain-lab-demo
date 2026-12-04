@@ -45,7 +45,34 @@
     return cur;
   }
 
-  var logic = { N: N, ALL: ALL, NAMES: NAMES, possible: possible, knowsOwn: knowsOwn, knowers: knowers, announce: announce, ask: ask, everyoneKnows: everyoneKnows, commonKnowledge: commonKnowledge };
+  // ---- formulas: a chain of operators in front of a basic fact, outermost first.
+  // An operator is 0, 1 or 2 (that child knows), 'E' (everyone knows), 'C' (common knowledge) or 'not'.
+  var FACTS = [
+    { id: 'p', sym: 'p', words: 'at least one child is muddy', short: 'at least one muddy', holds: function (w) { return w !== 0; } },
+    { id: 'a', sym: 'a', words: 'Anna is muddy', short: 'Anna muddy', holds: function (w) { return !!(w & 1); } },
+    { id: 'b', sym: 'b', words: 'Bence is muddy', short: 'Bence muddy', holds: function (w) { return !!(w & 2); } },
+    { id: 'c', sym: 'c', words: 'Csilla is muddy', short: 'Csilla muddy', holds: function (w) { return !!(w & 4); } }
+  ];
+  function applyOp(alive, op, cur) {
+    if (op === 'not') return alive.filter(function (w) { return !has(cur, w); });
+    if (op === 'E') return everyoneKnows(alive, cur, 1);
+    if (op === 'C') return commonKnowledge(alive, cur);
+    return alive.filter(function (w) { return possible(alive, w, op).every(function (v) { return has(cur, v); }); });
+  }
+  // the worlds, among those left, in which the formula is true
+  function holdsIn(alive, ops, fact) {
+    var cur = alive.filter(fact.holds);
+    for (var k = ops.length - 1; k >= 0; k--) cur = applyOp(alive, ops[k], cur);
+    return cur;
+  }
+  function inWords(ops, fact) {
+    var s = ops.map(function (op) {
+      return op === 'not' ? 'it is not true that' : op === 'E' ? 'everyone knows that' : op === 'C' ? 'it is common knowledge that' : NAMES[op] + ' knows that';
+    }).concat([fact.words]).join(' ');
+    return s.charAt(0).toUpperCase() + s.slice(1) + '.';
+  }
+
+  var logic = { FACTS: FACTS, holdsIn: holdsIn, inWords: inWords, N: N, ALL: ALL, NAMES: NAMES, possible: possible, knowsOwn: knowsOwn, knowers: knowers, announce: announce, ask: ask, everyoneKnows: everyoneKnows, commonKnowledge: commonKnowledge };
   if (typeof module !== 'undefined' && module.exports) { module.exports = logic; return; }
   root.LabWorlds = logic;
 
@@ -167,8 +194,65 @@
     $('w-left').textContent = alive.length + ' of 8 worlds left.';
   }
 
+  // ---- a formula of your own, evaluated in every world that is left
+  var fOps = [0, 1], fFact = FACTS[0], MAX_OPS = 4;
+  var OPS = [
+    { op: 0, label: 'K Anna' }, { op: 1, label: 'K Bence' }, { op: 2, label: 'K Csilla' },
+    { op: 'E', label: 'E everyone' }, { op: 'C', label: 'C common' }, { op: 'not', label: '¬ not' }
+  ];
+  function symbol(op) {
+    if (op === 'not') return Lab.el('span', { text: '¬' });
+    if (op === 'E' || op === 'C') return Lab.el('span', { text: op });
+    return Lab.el('span', {}, ['K', Lab.el('sub', { text: NAMES[op].charAt(0) })]);
+  }
+  function drawFormula() {
+    var line = $('w-f-formula');
+    clear(line);
+    fOps.forEach(function (op) { line.appendChild(symbol(op)); });
+    line.appendChild(Lab.el('span', { 'class': 'fact', text: fFact.sym }));
+    $('w-f-words').textContent = inWords(fOps, fFact);
+
+    var ops = $('w-f-ops');
+    clear(ops);
+    OPS.forEach(function (o) {
+      ops.appendChild(Lab.el('button', { type: 'button', text: o.label, disabled: fOps.length >= MAX_OPS,
+        onclick: function () { fOps.push(o.op); drawFormula(); } }));
+    });
+    var facts = $('w-f-facts');
+    clear(facts);
+    FACTS.forEach(function (f) {
+      facts.appendChild(Lab.el('button', { type: 'button', 'aria-pressed': String(f === fFact), text: f.sym + ' · ' + f.short, title: f.words,
+        onclick: function () { fFact = f; drawFormula(); } }));
+    });
+    $('w-f-back').disabled = !fOps.length;
+
+    var yes = holdsIn(alive, fOps, fFact), rootEl = $('w-f-cube');
+    clear(rootEl);
+    for (var i = 0; i < N; i++) ALL.forEach(function (w) {
+      var v = w ^ (1 << i);
+      if (v < w || !has(alive, w) || !has(alive, v)) return;
+      var p = pos(w), q = pos(v);
+      rootEl.appendChild(svg('line', { x1: p.x, y1: p.y, x2: q.x, y2: q.y, 'class': 'wedge', 'stroke-dasharray': DASH[i] }));
+    });
+    ALL.forEach(function (w) {
+      var p = pos(w), live = has(alive, w), t = has(yes, w);
+      var g = svg('g', { 'class': 'world' + (live ? '' : ' gone') + (w === actual ? ' actual' : '') + (t ? ' yes' : '') });
+      g.appendChild(svg('rect', { x: p.x - 31, y: p.y - 13, width: 62, height: 26, rx: 13 }));
+      for (var k = 0; k < N; k++) g.appendChild(svg('circle', { cx: p.x - 18 + k * 18, cy: p.y, r: 6, 'class': (w & (1 << k)) ? 'm' : 'c' }));
+      if (w === actual) g.appendChild(svg('text', { x: p.x, y: p.y + 27, 'class': 'tag' }, 'actual'));
+      g.appendChild(svg('title', {}, !live ? 'ruled out' : t ? 'the formula is true here' : 'the formula is false here'));
+      rootEl.appendChild(g);
+    });
+    var out = $('w-f-out'), here = has(yes, actual);
+    clear(out);
+    out.appendChild(Lab.el('span', { 'class': 'chip ' + (here ? 'guarantee' : 'exposed'), text: here ? 'true' : 'false' }));
+    out.appendChild(document.createTextNode(' in the actual world. True in ' + yes.length + ' of the ' + alive.length + (alive.length === 1 ? ' world' : ' worlds') + ' left.'));
+  }
+  $('w-f-back').addEventListener('click', function () { fOps.pop(); drawFormula(); });
+  $('w-f-clear').addEventListener('click', function () { fOps = []; drawFormula(); });
+
   function render() {
-    drawChildren(); drawCube(); drawKnowledge(); drawLog();
+    drawChildren(); drawCube(); drawKnowledge(); drawLog(); drawFormula();
     document.querySelectorAll('#w-viewer button').forEach(function (b) {
       b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-viewer')) === viewer));
     });
@@ -209,6 +293,7 @@
   root.LabWorldsUI = {
     set: function (w) { actual = w; reset(); render(); },
     say: function () { $('w-say').click(); }, ask: function () { $('w-ask').click(); },
+    formula: function (ops, factId) { fOps = ops.slice(); fFact = FACTS.filter(function (f) { return f.id === factId; })[0] || FACTS[0]; drawFormula(); return has(holdsIn(alive, fOps, fFact), actual); },
     state: function () { return { actual: actual, alive: alive.slice(), log: log.slice(), finished: finished }; }
   };
   render();

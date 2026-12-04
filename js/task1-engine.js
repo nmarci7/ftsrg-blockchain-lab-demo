@@ -301,10 +301,94 @@
     }
   };
 
+  // ---- the same analysis as an answer set program (clingo syntax) --------------------
+  // The facts describe one design and its evidence; the rules are the same for every design.
+  // Its answer sets are exactly the rows of analyse(): tests/asp.cjs prints cases that a clingo run can check.
+  var ASP_RULES = [
+    '% candidates: a rule guard works, or it leaks',
+    '{ works(E) } :- rule_guard(E).',
+    ':- certified(E), not works(E).',
+    ':- tested(E, works), not works(E).',
+    ':- tested(E, leaks), works(E).',
+    '',
+    '% runs inside one candidate: can the failure',
+    '% be on the output of a node, and is it',
+    '% there always?',
+    'can(N)    :- source(N).',
+    'always(N) :- source(N).',
+    'can(N)    :- llm(N).',
+    'stops(E)  :- rule_guard(E), works(E).',
+    'can(N)    :- edge(E, M, N), not llm(N),',
+    '             can(M), not stops(E).',
+    'always(N) :- edge(E, M, N), not llm(N),',
+    '             always(M), not stops(E),',
+    '             not learned_guard(E).',
+    '',
+    '% a log saw the failure arrive at an output',
+    ':- seen(O), not can(O).',
+    '',
+    'level(O, never)  :- output(O), not can(O).',
+    'level(O, always) :- output(O), always(O).',
+    'level(O, sometimes) :- output(O), can(O),',
+    '                       not always(O).',
+    '#show works/1.  #show level/2.',
+    '',
+    '% predicates a design may have no facts for',
+    '#defined llm/1.  #defined rule_guard/1.',
+    '#defined learned_guard/1.',
+    '#defined certified/1.  #defined tested/2.',
+    '#defined seen/1.'
+  ].join('\n');
+
+  function aspNames(graph) {
+    var used = {}, map = {};
+    function name(raw, prefix) {
+      var t = String(raw).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      if (!/^[a-z]/.test(t)) t = prefix + t;
+      var out = t, k = 2;
+      while (used[out]) out = t + '_' + (k++);
+      used[out] = true;
+      return out;
+    }
+    graph.nodes.forEach(function (n) { map['n:' + n.id] = name(n.id, 'n'); });
+    graph.edges.forEach(function (e) { map['e:' + e.id] = name(e.id, 'e'); });
+    return map;
+  }
+
+  function asp(graph, guards, seen) {
+    var nm = aspNames(graph), lines = ['% the design'];
+    function N(id) { return nm['n:' + id]; }
+    function E(id) { return nm['e:' + id]; }
+    ['source', 'llm', 'output'].forEach(function (kind) {
+      var list = graph.nodes.filter(function (n) { return n.kind === kind; }).map(function (n) { return kind + '(' + N(n.id) + ').'; });
+      if (list.length) lines.push(list.join(' '));
+    });
+    graph.edges.forEach(function (e) { lines.push('edge(' + E(e.id) + ', ' + N(e.from) + ', ' + N(e.to) + ').'); });
+    var ev = [];
+    graph.edges.forEach(function (e) {
+      var g = guards[e.id];
+      if (!g) return;
+      if (g.kind === 'judge') { ev.push('learned_guard(' + E(e.id) + ').'); return; }
+      var line = 'rule_guard(' + E(e.id) + ').';
+      if (g.certified) line += ' certified(' + E(e.id) + ').';
+      if (g.known !== undefined) line += ' tested(' + E(e.id) + ', ' + (g.known ? 'works' : 'leaks') + ').';
+      ev.push(line);
+    });
+    (seen || []).forEach(function (o) { ev.push('seen(' + N(o) + ').'); });
+    lines.push('', '% guards and evidence');
+    lines = lines.concat(ev.length ? ev : ['% none yet']);
+    var a = analyse(graph, guards, seen);
+    var answers = a.rows.map(function (r) {
+      return a.dims.filter(function (id) { return r.world[id]; }).map(function (id) { return 'works(' + E(id) + ')'; })
+        .concat(a.outputs.map(function (o) { return 'level(' + N(o) + ',' + LEVEL_NAME[r.levels[o]] + ')'; }));
+    });
+    return { facts: lines.join('\n'), rules: ASP_RULES, text: lines.join('\n') + '\n\n' + ASP_RULES + '\n', answers: answers };
+  }
+
   var api = {
     INCIDENT: INCIDENT,
     NEVER: NEVER, SOMETIMES: SOMETIMES, ALWAYS: ALWAYS, LEVEL_NAME: LEVEL_NAME,
-    propagate: propagate, flow: flow, sampleRun: sampleRun, analyse: analyse, usage: usage, solved: solved, LEVELS: LEVELS, WARMUP: WARMUP
+    asp: asp, propagate: propagate, flow: flow, sampleRun: sampleRun, analyse: analyse, usage: usage, solved: solved, LEVELS: LEVELS, WARMUP: WARMUP
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LabTask1 = api;
