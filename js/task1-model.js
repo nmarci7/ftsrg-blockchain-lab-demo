@@ -319,7 +319,7 @@
       },
       budget: { rules: 3, certs: 3, judges: 0 },
       story: 'This is your model of the invoice desk. Guard it.',
-      done: 'Look at the arrow from sentence 5 once more. It never touches the language model, and it is the one on which the failure is there always, not sometimes: ' +
+      done: 'Look at the arrow from sentence 5 once more. It never touches the language model, so no agent has to make a mistake for the failure to arrive: ' +
             'a script copies what the supplier wrote. Flows of this kind are missing from most architecture diagrams, because nobody thinks of a reference line as an input.'
     },
     {
@@ -412,7 +412,7 @@
       budget: { rules: 4, certs: 4, judges: 2 },
       story: 'This is your model of the shop. Guard it.',
       done: 'Nobody typed anything to the operations assistant. The visitor\'s words reached it through the log, and they reached the team chat twice: ' +
-            'through the assistant, sometimes, and as a quoted log line, always. The catalogue needed no guard: nothing from outside flows into it, so in this model it cannot carry the failure. ' +
+            'through the assistant, and as a quoted log line, which needs no mistake of the assistant at all. The catalogue needed no guard: nothing from outside flows into it, so in this model it cannot carry the failure. ' +
             'A model drawn from the architecture diagram alone would not have had the log in it.'
     }
   ];

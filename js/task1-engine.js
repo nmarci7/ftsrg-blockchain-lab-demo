@@ -1,15 +1,17 @@
 /* Task 1 engine: a miniature of design-time error propagation analysis.
  *
  * Two kinds of uncertainty are kept apart:
- *   - within one candidate system, a failure reaches a point never / sometimes / always;
+ *   - within one candidate system, runs differ: the failure can be at a point, or it cannot;
  *   - we do not know which candidate we have: a guard nobody has checked either works or leaks.
- * A verdict is a statement over all candidates the evidence leaves.
+ * The answer for an output is a statement over all candidates the evidence leaves:
+ *   the failure cannot reach it if it cannot in any of them, and can reach it otherwise.
  */
 (function (root) {
   'use strict';
 
-  var NEVER = 0, SOMETIMES = 1, ALWAYS = 2;
-  var LEVEL_NAME = ['never', 'sometimes', 'always'];
+  var NEVER = 0, CAN = 1;
+  var LEVEL_NAME = ['cannot reach', 'can reach'];
+  var LABEL = { cannot: 'cannot reach', can: 'can reach', conflict: 'conflict' };
 
   // guards: { edgeId: { kind: 'rule' | 'judge', certified: boolean, known: true | false | undefined } }
   //   certified: somebody proved that it works. known: a test showed that it works (true) or leaks (false).
@@ -22,7 +24,7 @@
     var lvl = out[edge.from];
     var g = guards[edge.id];
     if (!g) return lvl;
-    if (g.kind === 'judge') return Math.min(lvl, SOMETIMES);   // a learned guard blocks only sometimes
+    if (g.kind === 'judge') return lvl;                        // a learned guard can miss: the failure can still pass
     return works(g, world, edge.id) ? NEVER : lvl;             // a working rule blocks, a leaking rule passes everything
   }
 
@@ -30,7 +32,7 @@
   function propagate(graph, guards, world) {
     var out = {};
     graph.nodes.forEach(function (n) {
-      out[n.id] = n.kind === 'source' ? ALWAYS : n.kind === 'llm' ? SOMETIMES : NEVER;
+      out[n.id] = n.kind === 'source' || n.kind === 'llm' ? CAN : NEVER;
     });
     // monotone fixed point, so the graph may contain cycles
     for (var changed = true, guard = 0; changed && guard < 100; guard++) {
@@ -63,9 +65,7 @@
 
   function verdictOf(levels) {
     if (!levels.length) return 'conflict';
-    var first = levels[0];
-    for (var i = 1; i < levels.length; i++) if (levels[i] !== first) return 'unchecked';
-    return first === NEVER ? 'guarantee' : first === SOMETIMES ? 'hope' : 'exposed';
+    return levels.every(function (l) { return l === NEVER; }) ? 'cannot' : 'can';
   }
 
   // Every world: each rule guard works or leaks. A world is alive while no evidence contradicts it:
@@ -132,7 +132,7 @@
 
   function solved(graph, guards) {
     var a = analyse(graph, guards);
-    return a.outputs.every(function (o) { return a.verdicts[o] === 'guarantee'; });
+    return a.outputs.every(function (o) { return a.verdicts[o] === 'cannot'; });
   }
 
   // ---- levels ---------------------------------------------------------------
@@ -144,7 +144,7 @@
     title: 'One path, one guard',
     story: 'A message from outside goes through a parser straight into a payment. Nothing stands in the way.',
     guide: [
-      'Read the verdict under Payment and the single row of the table below.',
+      'Read the answer under Payment and the single row of the table below.',
       'Tap an edge and place a rule guard. Nobody has checked it yet: count the candidates.',
       'Certify the guard and read the table again.'
     ],
@@ -161,8 +161,9 @@
         { id: 'par-pay', from: 'par', to: 'pay' }
       ]
     },
-    done: 'Placing the guard did not give a guarantee. It gave two candidates, one in which the guard works and one in which it leaks, ' +
-          'and they disagreed. The certificate did what the father\'s sentence did: it removed a world. With one candidate left, the verdict is a guarantee.'
+    done: 'Placing the guard was not enough. It gave two candidates, one in which the guard works and one in which it leaks, ' +
+          'and in the second the failure still reached the payment. The certificate did what the father\'s sentence did: it removed a world. ' +
+          'In the one candidate that is left, the failure cannot reach the payment.'
   };
 
   var LEVELS = [
@@ -190,7 +191,7 @@
         ]
       },
       done: 'Two guards after the decision, both certified. A guard on the input edge would not have changed ' +
-            'a single verdict: the agent is taken at its worst case, so it can produce a wrong output whatever it receives.'
+            'anything: the agent is taken at its worst case, so it can produce a wrong output whatever it receives.'
     },
     {
       id: 'l2',
@@ -224,7 +225,7 @@
       },
       done: 'One guard on the edge that every path from the planner must cross covers three outputs at once; ' +
             'the second closes the path that goes around it. A learned guard never appeared in the solution: ' +
-            'nobody can certify that an LLM never lets a failure through, so behind it the verdict stays hope.'
+            'nobody can certify that an LLM never lets a failure through, so behind it the failure can still reach the output.'
     },
     {
       id: 'l3',
@@ -266,8 +267,8 @@
           { id: 'tpl-mail', from: 'tpl', to: 'mail' }
         ]
       },
-      done: 'With free text on that edge, hope was the best verdict any guard could give. ' +
-            'The guarantee came from changing the design, not from adding a better filter.'
+      done: 'With free text on that edge, no guard could keep the failure from the reply: only a learned guard fits there, and a learned guard can miss. ' +
+            'The answer came from changing the design, not from adding a better filter.'
     }
   ];
 
@@ -312,30 +313,23 @@
     ':- tested(E, leaks), works(E).',
     '',
     '% runs inside one candidate: can the failure',
-    '% be on the output of a node, and is it',
-    '% there always?',
-    'can(N)    :- source(N).',
-    'always(N) :- source(N).',
-    'can(N)    :- llm(N).',
-    'stops(E)  :- rule_guard(E), works(E).',
-    'can(N)    :- edge(E, M, N), not llm(N),',
-    '             can(M), not stops(E).',
-    'always(N) :- edge(E, M, N), not llm(N),',
-    '             always(M), not stops(E),',
-    '             not learned_guard(E).',
+    '% be on the output of a node?',
+    'can(N)   :- source(N).',
+    'can(N)   :- llm(N).',
+    'stops(E) :- rule_guard(E), works(E).',
+    'can(N)   :- edge(E, M, N), not llm(N),',
+    '            can(M), not stops(E).',
+    '% a learned guard can miss, so it stops',
+    '% nothing for certain: no rule mentions it',
     '',
     '% a log saw the failure arrive at an output',
     ':- seen(O), not can(O).',
     '',
-    'level(O, never)  :- output(O), not can(O).',
-    'level(O, always) :- output(O), always(O).',
-    'level(O, sometimes) :- output(O), can(O),',
-    '                       not always(O).',
-    '#show works/1.  #show level/2.',
+    'reach(O) :- output(O), can(O).',
+    '#show works/1.  #show reach/1.',
     '',
     '% predicates a design may have no facts for',
     '#defined llm/1.  #defined rule_guard/1.',
-    '#defined learned_guard/1.',
     '#defined certified/1.  #defined tested/2.',
     '#defined seen/1.'
   ].join('\n');
@@ -380,14 +374,14 @@
     var a = analyse(graph, guards, seen);
     var answers = a.rows.map(function (r) {
       return a.dims.filter(function (id) { return r.world[id]; }).map(function (id) { return 'works(' + E(id) + ')'; })
-        .concat(a.outputs.map(function (o) { return 'level(' + N(o) + ',' + LEVEL_NAME[r.levels[o]] + ')'; }));
+        .concat(a.outputs.filter(function (o) { return r.levels[o] !== NEVER; }).map(function (o) { return 'reach(' + N(o) + ')'; }));
     });
     return { facts: lines.join('\n'), rules: ASP_RULES, text: lines.join('\n') + '\n\n' + ASP_RULES + '\n', answers: answers };
   }
 
   var api = {
     INCIDENT: INCIDENT,
-    NEVER: NEVER, SOMETIMES: SOMETIMES, ALWAYS: ALWAYS, LEVEL_NAME: LEVEL_NAME,
+    NEVER: NEVER, CAN: CAN, LEVEL_NAME: LEVEL_NAME, LABEL: LABEL,
     asp: asp, propagate: propagate, flow: flow, sampleRun: sampleRun, analyse: analyse, usage: usage, solved: solved, LEVELS: LEVELS, WARMUP: WARMUP
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

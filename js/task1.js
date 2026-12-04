@@ -122,7 +122,7 @@
       if (n.kind === 'output') {
         var v = a.verdicts[n.id], chip = svg('g', { 'class': 'vchip ' + v });
         chip.appendChild(svg('rect', { x: n.x - 42, y: n.y + NODE_H / 2 + 6, width: 84, height: 21, rx: 10 }));
-        chip.appendChild(svg('text', { x: n.x, y: n.y + NODE_H / 2 + 17 }, v));
+        chip.appendChild(svg('text', { x: n.x, y: n.y + NODE_H / 2 + 17 }, T.LABEL[v]));
         grp.appendChild(chip);
       }
       root.appendChild(grp);
@@ -201,11 +201,10 @@
       var cell = Lab.el('td');
       what.forEach(function (line, i) { if (i) cell.appendChild(document.createElement('br')); cell.appendChild(document.createTextNode(line)); });
       body.appendChild(Lab.el('tr', { 'class': row && row.mask === r.mask ? 'viewed' : '' }, [cell].concat(a.outputs.map(function (o) {
-        var name = T.LEVEL_NAME[r.levels[o]];
-        return Lab.el('td', { 'class': name, text: name });
+        return Lab.el('td', { 'class': r.levels[o] === T.NEVER ? 'never' : 'always', text: r.levels[o] === T.NEVER ? 'cannot' : 'can' });
       }))));
     });
-    body.appendChild(Lab.el('tr', { 'class': 'verdict' }, [Lab.el('td', { text: 'Verdict' })].concat(a.outputs.map(function (o) {
+    body.appendChild(Lab.el('tr', { 'class': 'verdict' }, [Lab.el('td', { text: 'Answer' })].concat(a.outputs.map(function (o) {
       return Lab.el('td', {}, [Lab.el('span', { 'class': 'chip ' + a.verdicts[o], text: a.verdicts[o] })]);
     }))));
     t.appendChild(body);
@@ -225,10 +224,10 @@
     }
     a.outputs.forEach(function (o) {
       var lvl = row.levels[o], k = hits[o], say;
-      if (lvl === T.NEVER) say = 'The analysis says never: this stays at 0 however long you test.';
-      else if (lvl === T.ALWAYS) say = 'The analysis says always, and every run shows it.';
-      else if (k === 0) say = 'Twenty clean runs, and the analysis still says sometimes. The runs did not happen to hit it. No number of clean runs turns this into a guarantee.';
-      else say = 'A test can show "sometimes". It did here.';
+      if (lvl === T.NEVER) say = 'The analysis says the failure cannot reach this output: the count stays at 0 however long you test.';
+      else if (k === 0) say = 'Twenty clean runs, and the analysis still says the failure can reach this output. The runs did not happen to hit it. No number of clean runs shows that a failure cannot arrive.';
+      else if (k === RUNS) say = 'Every run shows it.';
+      else say = 'The test found it. A test can show that a failure can arrive. It cannot show that it cannot.';
       var strip = Lab.el('span', { 'class': 'runs', 'aria-hidden': 'true' });
       strips[o].forEach(function (b) { strip.appendChild(Lab.el('i', { 'class': b ? 'hit' : '' })); });
       out.appendChild(Lab.el('div', { 'class': 'sample' }, [
@@ -279,8 +278,9 @@
     $('t1-rule').hidden = inc; $('t1-cert').hidden = inc; $('t1-remove').hidden = inc;
     $('t1-judge').hidden = inc || !b.judges;
     $('t1-log').hidden = !inc; $('t1-test').hidden = !inc;
-    $('t1-goal').textContent = inc ? 'find out which guards leak. One candidate must be left.' : 'every output is a ';
+    $('t1-goal').textContent = inc ? 'find out which guards leak. One candidate must be left.' : 'the failure ';
     $('t1-goal-chip').hidden = inc;
+    $('t1-goal-tail').hidden = inc;
 
     var parts;
     if (inc) parts = ['Tests ', Lab.el('b', { text: st().tests + ' of ' + b.tests }), '   Incident log ', Lab.el('b', { text: st().seen.length ? 'read' : 'not read' })];
@@ -305,14 +305,14 @@
       (!g ? '. No guard on it.' : g.kind === 'judge' ? '. Learned guard.' : g.certified ? '. Rule guard, certified.' :
         g.known === true ? '. Rule guard, tested: it works.' : g.known === false ? '. Rule guard, tested: it leaks.' : '. Rule guard, unchecked.');
 
-    var done = inc ? a.rows.length === 1 : a.outputs.every(function (o) { return a.verdicts[o] === 'guarantee'; });
+    var done = inc ? a.rows.length === 1 : a.outputs.every(function (o) { return a.verdicts[o] === 'cannot'; });
     var box = $('t1-done');
     box.hidden = !done;
     if (done) {
       clear(box);
       if (inc) incidentDone(box, a);
       else {
-        box.appendChild(document.createTextNode('Every output is a guarantee.'));
+        box.appendChild(document.createTextNode('The failure cannot reach any output.'));
         box.appendChild(Lab.el('p', { text: lvl.done }));
       }
       if (lvl.custom) {
@@ -352,7 +352,7 @@
   function describe(before, after) {
     var out = [];
     Object.keys(after).forEach(function (o) {
-      if (before[o] !== after[o]) out.push(nm(node(o)) + ': ' + before[o] + ' → ' + after[o]);
+      if (before[o] !== after[o]) out.push(nm(node(o)) + ': ' + T.LABEL[before[o]] + ' → ' + T.LABEL[after[o]]);
     });
     return out;
   }
@@ -374,7 +374,7 @@
       if (g) { feedback('This edge already has a guard. Remove it first.'); return; }
       if (u.judges >= b.judges) { feedback('All ' + b.judges + ' learned guards are placed.'); return; }
       guards[selected] = { kind: 'judge' };
-      lead = 'Learned guard placed. It blocks only sometimes, and nobody can certify that it never lets a failure through.';
+      lead = 'Learned guard placed. It can miss, and nobody can certify that it never lets a failure through.';
     } else if (kind === 'cert') {
       if (!g) { feedback('There is no guard on this edge to certify.'); return; }
       if (g.kind === 'judge') { feedback('A learned guard cannot be certified: no proof or test shows that an LLM never fails.'); return; }
@@ -388,13 +388,19 @@
       lead = 'Guard removed.';
     }
 
-    var after = analysis().verdicts, changes = describe(before, after);
+    var now = analysis(), after = now.verdicts, changes = describe(before, after);
+    // does this rule guard make a difference in any world: compare each world with its twin in which only this guard is flipped
+    var bit = now.dims.indexOf(selected), matters = bit >= 0 && now.all.some(function (w) {
+      var twin = now.all[w.mask ^ (1 << bit)];
+      return now.outputs.some(function (o) { return w.levels[o] !== twin.levels[o]; });
+    });
     var tail;
     if (changes.length) tail = ' ' + changes.join('; ') + '.';
-    else if (kind === 'remove') tail = ' No verdict changed.';
-    else if (kind === 'rule') tail = ' No verdict changed: working or leaking, the failure reaches every output as before. Look at what lies between this edge and the outputs.';
-    else if (kind === 'judge') tail = ' No verdict changed: behind it the failure still gets through sometimes.';
-    else tail = ' No verdict changed. Look at what lies between this edge and the outputs.';
+    else if (kind === 'remove') tail = ' Nothing changed for the outputs.';
+    else if (kind === 'rule' && matters) tail = ' In the worlds where it works, the failure is stopped here. In the worlds where it leaks, it gets through, so the answer has not changed yet. A certificate rules those worlds out.';
+    else if (kind === 'rule') tail = ' Working or leaking, the failure reaches every output as before. Look at what lies between this edge and the outputs.';
+    else if (kind === 'judge') tail = ' Nothing changed: behind a guard that can miss, the failure can still get through.';
+    else tail = ' Nothing changed for the outputs: the failure still has a way to each of them. Look at what lies between this edge and the outputs.';
     clearSample();
     render();
     feedback(lead + tail);
