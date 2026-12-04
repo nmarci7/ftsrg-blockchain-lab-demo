@@ -27,7 +27,8 @@ if (process.argv[2] === '--cases') { console.log(JSON.stringify(cases(Number(pro
 
 const a0 = T1.asp(T1.LEVELS[0].graph, {}, []);
 ok('no guards: one answer set', a0.answers.length === 1);
-ok('no guards: levels as the engine says', a0.answers[0].join(' ') === 'level(pay,sometimes) level(mail,always)');
+ok('no guards: the failure reaches both outputs', a0.answers[0].join(' ') === 'reach(pay) reach(mail)');
+ok('solved level 1: one answer set, and no output in it', T1.asp(T1.LEVELS[0].graph, { 'llm-pay': { kind: 'rule', certified: true }, 'tool-mail': { kind: 'rule', certified: true } }, []).answers.map(a => a.join(' ')).join('|') === 'works(llm_pay) works(tool_mail)');
 const a1 = T1.asp(T1.LEVELS[0].graph, { 'llm-pay': { kind: 'rule', certified: false }, 'tool-mail': { kind: 'judge' } }, []);
 ok('one open rule guard: two answer sets', a1.answers.length === 2);
 ok('facts name the guards', /rule_guard\(llm_pay\)\./.test(a1.facts) && /learned_guard\(tool_mail\)\./.test(a1.facts));

@@ -7,22 +7,24 @@ const L = (i, re) => re ? T1.LEVELS[i].graphRedesigned : T1.LEVELS[i].graph;
 const V = (g, guards) => T1.analyse(g, guards).verdicts;
 
 // ---- task 1, hand-checked
-eq('L1 no guards', V(L(0), {}), { pay: 'hope', mail: 'exposed' });
-eq('L1 guard before the LLM changes nothing', V(L(0), { 'in-llm': R(1) }), { pay: 'hope', mail: 'exposed' });
-eq('L1 uncertified guard after the LLM: unchecked', V(L(0), { 'llm-pay': R(0) }), { pay: 'unchecked', mail: 'exposed' });
-eq('L1 certified guard after the LLM: guarantee', V(L(0), { 'llm-pay': R(1) }), { pay: 'guarantee', mail: 'exposed' });
-eq('L1 guard on the draft only: quoted path still exposed', V(L(0), { 'llm-tool': R(1) }), { pay: 'hope', mail: 'exposed' });
-eq('L1 guard on the quote only: draft path leaves hope', V(L(0), { 'in-tool': R(1) }), { pay: 'hope', mail: 'hope' });
-eq('L1 solution', V(L(0), { 'llm-pay': R(1), 'tool-mail': R(1) }), { pay: 'guarantee', mail: 'guarantee' });
-eq('L1 judge lowers exposed to hope, never to guarantee', V(L(0), { 'tool-mail': J }), { pay: 'hope', mail: 'hope' });
+eq('L1 no guards', V(L(0), {}), { pay: 'can', mail: 'can' });
+eq('L1 guard before the LLM changes nothing', V(L(0), { 'in-llm': R(1) }), { pay: 'can', mail: 'can' });
+eq('L1 uncertified guard after the LLM: the leaking candidate still lets it through', V(L(0), { 'llm-pay': R(0) }), { pay: 'can', mail: 'can' });
+eq('L1 certified guard after the LLM: cannot reach the payment', V(L(0), { 'llm-pay': R(1) }), { pay: 'cannot', mail: 'can' });
+eq('L1 guard on the draft only: the quoted path is still open', V(L(0), { 'llm-tool': R(1) }), { pay: 'can', mail: 'can' });
+eq('L1 guard on the quote only: the draft path is still open', V(L(0), { 'in-tool': R(1) }), { pay: 'can', mail: 'can' });
+eq('L1 solution', V(L(0), { 'llm-pay': R(1), 'tool-mail': R(1) }), { pay: 'cannot', mail: 'cannot' });
+eq('L1 a learned guard changes nothing', V(L(0), { 'tool-mail': J }), { pay: 'can', mail: 'can' });
 eq('L1 candidates with two open guards', T1.analyse(L(0), { 'llm-pay': R(0), 'tool-mail': R(0) }).rows.length, 4);
-eq('L1 leaking candidate on the quote path is always', T1.analyse(L(0), { 'tool-mail': R(0) }).rows.map(r => r.levels.mail).sort(), [0, 2]);
-eq('L2 no guards', V(L(1), {}), { pay: 'hope', mail: 'hope', file: 'hope' });
-eq('L2 gateway guard alone leaves the backup path', V(L(1), { 'a2-gw': R(1) }), { pay: 'guarantee', mail: 'guarantee', file: 'hope' });
-eq('L2 judge at the gateway: still hope', V(L(1), { 'a2-gw': J }), { pay: 'hope', mail: 'hope', file: 'hope' });
-eq('L2 guards before the planner do nothing', V(L(1), { 'a1-a2': R(1), 'mem-a2': R(1) }), { pay: 'hope', mail: 'hope', file: 'hope' });
-eq('L3 free text: rule on refund, judge on reply', V(L(2), { 'llm-pay': R(1), 'llm-mail': J }), { pay: 'guarantee', mail: 'hope' });
-eq('L3 redesigned, solved', V(L(2, true), { 'llm-pay': R(1), 'tpl-mail': R(1) }), { pay: 'guarantee', mail: 'guarantee' });
+eq('L1 one open guard: one candidate blocks, one lets it through', T1.analyse(L(0), { 'tool-mail': R(0) }).rows.map(r => r.levels.mail).sort(), [0, 1]);
+eq('L2 no guards', V(L(1), {}), { pay: 'can', mail: 'can', file: 'can' });
+eq('L2 gateway guard alone leaves the backup path', V(L(1), { 'a2-gw': R(1) }), { pay: 'cannot', mail: 'cannot', file: 'can' });
+eq('L2 learned guard at the gateway: no change', V(L(1), { 'a2-gw': J }), { pay: 'can', mail: 'can', file: 'can' });
+eq('L2 guards before the planner do nothing', V(L(1), { 'a1-a2': R(1), 'mem-a2': R(1) }), { pay: 'can', mail: 'can', file: 'can' });
+eq('L3 free text: rule on refund, learned guard on reply', V(L(2), { 'llm-pay': R(1), 'llm-mail': J }), { pay: 'cannot', mail: 'can' });
+eq('L3 redesigned, solved', V(L(2, true), { 'llm-pay': R(1), 'tpl-mail': R(1) }), { pay: 'cannot', mail: 'cannot' });
+eq('incident: the log removes the world in which all three guards work', T1.analyse(T1.INCIDENT.graph, { 'bil-pay': R(0), 'ref-pay': R(0), 'sal-pay': R(0) }, ['pay']).rows.length, 7);
+eq('no candidate left is a conflict', T1.analyse(T1.WARMUP.graph, { 'par-pay': R(1) }, ['pay']).verdicts.pay, 'conflict');
 
 // ---- task 1, exhaustive: which sets of certified rule guards within budget solve each level
 function solutions(graph, budget) {

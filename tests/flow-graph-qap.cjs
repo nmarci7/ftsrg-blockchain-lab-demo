@@ -9,14 +9,14 @@ for (let mask = 1; mask < 8; mask++) {
   const hidden = {}; L.fixed.forEach((id, i) => hidden[id] = !(mask & (1 << i)));
   const g = {}; L.fixed.forEach(id => g[id] = { kind: 'rule', certified: false });
   let a = T1.analyse(L.graph, g, ['pay']);
-  ok(a.rows.length === 7 && a.verdicts.pay === 'exposed', 'log leaves 7 worlds, exposed');
+  ok(a.rows.length === 7 && a.verdicts.pay === 'can', 'log leaves 7 worlds, and the failure can reach the payment');
   let tests = 0;
   for (const id of L.fixed) { if (T1.analyse(L.graph, g, ['pay']).rows.length === 1) break; g[id].known = hidden[id]; tests++; }
   a = T1.analyse(L.graph, g, ['pay']);
   ok(a.rows.length === 1 && L.fixed.every(id => a.rows[0].world[id] === hidden[id]), 'ends in the hidden world ' + mask);
   ok(tests === 3 || (tests === 2 && hidden[L.fixed[0]] && hidden[L.fixed[1]]), 'two tests suffice exactly when the first two work');
 }
-// task 1: sampled runs agree with the levels (never -> 0 hits, always -> all hits) in every level and world
+// task 1: sampled runs agree with the analysis in every level and world: where it says "cannot reach", no run ever hits
 let rng = (() => { let s = 12345; return () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648; })();
 [T1.WARMUP, ...T1.LEVELS, T1.INCIDENT].forEach(lvl => {
   const edges = lvl.graph.edges.map(e => e.id);
@@ -25,7 +25,7 @@ let rng = (() => { let s = 12345; return () => (s = (s * 1103515245 + 12345) % 2
     edges.forEach(id => { const r = rng(); if (r < 0.25) g[id] = { kind: 'rule', certified: rng() < 0.3 }; else if (r < 0.35) g[id] = { kind: 'judge' }; });
     T1.analyse(lvl.graph, g).all.filter(w => w.alive).forEach(w => {
       const hits = {}; for (let i = 0; i < 60; i++) { const bad = T1.sampleRun(lvl.graph, g, w.world, 0.3, rng); Object.keys(w.levels).forEach(o => hits[o] = (hits[o] || 0) + (bad[o] ? 1 : 0)); }
-      Object.keys(w.levels).forEach(o => { if (w.levels[o] === 0) ok(hits[o] === 0, 'never means no hit'); if (w.levels[o] === 2) ok(hits[o] === 60, 'always means every run'); });
+      Object.keys(w.levels).forEach(o => { if (w.levels[o] === 0) ok(hits[o] === 0, 'cannot reach means no hit'); });
     });
   }
 });
