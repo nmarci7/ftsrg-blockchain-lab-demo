@@ -22,3 +22,24 @@ for (const actual of [1,2,3,4,5,6,7]) {
   ok(W.commonKnowledge(W.announce(W.ALL), p).includes(actual), 'common knowledge after');
 }
 console.log(fails ? fails + ' FAILED' : 'all worlds checks passed');
+
+// ---- formulas
+{
+  const W = require('../js/worlds.js');
+  let bad = 0;
+  const t = (name, got, want) => { const ok = got === want; if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok ? '' : '  got ' + got)); };
+  const p = W.FACTS[0], at = (alive, ops, f, w) => W.holdsIn(alive, ops, f).indexOf(w) >= 0;
+  const all = W.ALL.slice(), said = W.announce(all);
+  t('two muddy: Anna knows p', at(all, [0], p, 3), true);
+  t('two muddy: Anna does not know that Bence knows p', at(all, [0, 1], p, 3), false);
+  t('two muddy, after the sentence: she does', at(said, [0, 1], p, 3), true);
+  t('three muddy: E E p holds', at(all, ['E', 'E'], p, 7), true);
+  t('three muddy: K_A K_B K_C p fails', at(all, [0, 1, 2], p, 7), false);
+  t('three muddy: C p fails before the sentence', at(all, ['C'], p, 7), false);
+  t('three muddy: C p holds after it', at(said, ['C'], p, 7), true);
+  t('Anna does not know her own forehead', at(said, ['not', 0], W.FACTS[1], 3), true);
+  t('after one silent round she does', at(W.ask(said, 3).alive, [0], W.FACTS[1], 3), true);
+  t('E agrees with the conjunction of the three K', JSON.stringify(W.holdsIn(said, ['E'], p)) === JSON.stringify(said.filter(w => [0, 1, 2].every(i => at(said, [i], p, w)))), true);
+  t('words', W.inWords([0, 'not', 1], p), 'Anna knows that it is not true that Bence knows that at least one child is muddy.');
+  if (bad) process.exit(1);
+}

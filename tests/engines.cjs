@@ -50,5 +50,6 @@ eq('atomic, both check first: one holder', acc('atomic', 'ABAB'), 'A');
 const rs = T2.check('reserve'); console.log('     reserve:', rs.broken, 'of', rs.total, 'example', rs.example && rs.example.join(''));
 eq('reserve example gives it twice', T2.run('reserve', rs.example).double, true);
 eq('reserve AABBAB (A done before B reserves? no): trace', acc('reserve', 'ABABAB'), 'B');
-for (const v of Object.keys(T2.VARIANTS)) eq(v + ': some agent always gets the place', T2.check(v).nobody, 0);
+// 'flags' is the repair that is safe and not live: in 12 of its 20 orders both apps give up
+for (const v of Object.keys(T2.VARIANTS)) eq(v + ': orders in which nobody gets the place', T2.check(v).nobody, v === 'flags' ? 12 : 0);
 console.log(fails ? fails + ' FAILED' : 'all engine checks passed');
