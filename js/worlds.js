@@ -280,7 +280,7 @@
       finished = true;
       text += ' Everyone knows.';
       var muddy = [0, 1, 2].filter(function (i) { return actual & (1 << i); }).length;
-      if (said && muddy >= 2) { Lab.save('t1.worlds', true); if (root.LabTask1UI) root.LabTask1UI.refreshSteps(); }
+      if (said && muddy >= 2) Lab.save('t1.worlds', true);
     }
     log.push(text);
     render();

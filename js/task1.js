@@ -11,12 +11,15 @@
 
   var solvedLevels = Lab.load('t1.solved', {});
   var per = {};                       // per-level working state
-  var cur = 0, selected = null;
-  var ALL = [T.WARMUP].concat(T.LEVELS, [T.INCIDENT]);   // 0: warm-up of part B; 1 to 4: practice; after that: models built in part D
-  var FIXED = ALL.length, PRACTICE = ALL.slice(1);
-  var step = 'a', rate = 0.1;
+  var selected = null, rate = 0.1;
+  // the levels of the three blocks of the arc that have given models; a model built in the block "model" is a level too
+  var SETS = { classic: T.CLASSIC, llm: T.LEVELS, evidence: T.EVIDENCE };
+  var AFTER = { classic: ['llm', 'Next: a language model joins'], llm: ['children', 'Next: muddy children'], evidence: ['model', 'Next: build the system yourself'] };
+  var block = 'classic', at = { classic: 0, llm: 0, evidence: 0 };
+  var curLevel = T.CLASSIC[0];
 
-  function L() { return ALL[cur]; }
+  function L() { return curLevel; }
+  function sure() { return !!L().sure; }
   function incident() { return L().mode === 'incident'; }
   function newHidden(lvl) {
     var mask = 1 + Math.floor(Math.random() * 7), h = {};      // at least one guard leaks
@@ -275,7 +278,17 @@
     (lvl.guide || []).forEach(function (g) { guide.appendChild(Lab.el('li', { text: g })); });
     $('t1-redesign-row').hidden = !lvl.redesign;
     if (lvl.redesign) { $('t1-redesign-label').textContent = lvl.redesign.label; $('t1-redesign').checked = st().redesigned; }
-    $('t1-rule').hidden = inc; $('t1-cert').hidden = inc; $('t1-remove').hidden = inc;
+    var certain = sure();
+    $('t1-rule').hidden = inc; $('t1-cert').hidden = inc || certain; $('t1-remove').hidden = inc;
+    $('t1-rule').textContent = certain && !b.judges ? 'Place guard' : 'Place rule guard';
+    $('t1-shown-note').hidden = certain;
+    var marks = $('t1-marks');
+    clear(marks);
+    (certain ? [['✓', 'rule guard']] : [['?', 'rule guard, unchecked'], ['✓', 'rule guard, known to work'], ['✗', 'rule guard, known to leak']])
+      .concat(b.judges ? [['~', 'learned guard']] : []).forEach(function (m, i) {
+        if (!i) marks.appendChild(Lab.el('span', { text: 'Marks on an edge:' }));
+        marks.appendChild(Lab.el('span', {}, [Lab.el('b', { text: m[0] }), ' ' + m[1]]));
+      });
     $('t1-judge').hidden = inc || !b.judges;
     $('t1-log').hidden = !inc; $('t1-test').hidden = !inc;
     $('t1-goal').textContent = inc ? 'find out which guards leak. One candidate must be left.' : 'the failure ';
@@ -285,7 +298,8 @@
     var parts;
     if (inc) parts = ['Tests ', Lab.el('b', { text: st().tests + ' of ' + b.tests }), '   Incident log ', Lab.el('b', { text: st().seen.length ? 'read' : 'not read' })];
     else {
-      parts = ['Rule guards ', Lab.el('b', { text: u.rules + ' of ' + b.rules }), '   Certificates ', Lab.el('b', { text: u.certs + ' of ' + b.certs })];
+      parts = [certain && !b.judges ? 'Guards ' : 'Rule guards ', Lab.el('b', { text: u.rules + ' of ' + b.rules })];
+      if (!certain) parts.push('   Certificates ', Lab.el('b', { text: u.certs + ' of ' + b.certs }));
       if (b.judges) parts.push('   Learned guards ', Lab.el('b', { text: u.judges + ' of ' + b.judges }));
     }
     var bud = $('t1-budget');
@@ -302,7 +316,7 @@
     var sel = selected && edge(selected), g = sel && st().guards[selected];
     $('t1-selected').textContent = !sel ? 'Tap an edge to select it.' :
       'Selected: ' + edgeName(sel) + (sel.judgeOnly ? ' (free text: only a learned guard fits)' : '') +
-      (!g ? '. No guard on it.' : g.kind === 'judge' ? '. Learned guard.' : g.certified ? '. Rule guard, certified.' :
+      (!g ? '. No guard on it.' : g.kind === 'judge' ? '. Learned guard.' : g.certified ? (certain ? '. A guard is on it.' : '. Rule guard, certified.') :
         g.known === true ? '. Rule guard, tested: it works.' : g.known === false ? '. Rule guard, tested: it leaks.' : '. Rule guard, unchecked.');
 
     var done = inc ? a.rows.length === 1 : a.outputs.every(function (o) { return a.verdicts[o] === 'cannot'; });
@@ -318,18 +332,15 @@
       if (lvl.custom) {
         box.appendChild(Lab.el('p', { 'class': 'small', text: 'Rule guards used: ' + u.rules + '. A deterministic part that several flows pass is a place where one guard covers them all: how you draw the model decides where a guard can stand.' }));
         if (lvl.next) box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: lvl.nextLabel, onclick: lvl.next })]));
-      } else if (cur === 0) {
-        box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next: guarding a whole system', onclick: function () { Lab.arc.go('design', 'guards', true); } })]));
-      } else if (cur < FIXED - 1) {
-        box.appendChild(Lab.el('p', { 'class': 'small', text: 'The panel "Why not just test it?" further down runs this design twenty times, as a test would.' }));
-        box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: cur === FIXED - 2 ? 'Next: after an incident' : 'Next level', onclick: function () { go(cur + 1); toTabs(); } })]));
+      } else {
+        var set = SETS[block] || [], k = set.indexOf(lvl);
+        if (block === 'llm') box.appendChild(Lab.el('p', { 'class': 'small', text: 'The panel "Why not just test it?" further down runs this design twenty times, as a test would.' }));
+        if (k >= 0 && k < set.length - 1) box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next: ' + set[k + 1].tab.toLowerCase(), onclick: function () { go(k + 1); toTabs(); } })]));
+        else if (AFTER[block]) box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', 'class': 'primary', text: AFTER[block][1], onclick: function () { Lab.arc.go('design', AFTER[block][0], true); } })]));
       }
       if (!solvedLevels[lvl.id]) {
         solvedLevels[lvl.id] = true;
         Lab.save('t1.solved', solvedLevels);
-        if (PRACTICE.every(function (x) { return solvedLevels[x.id]; })) Lab.markDone('t1');
-        tabs();
-        refreshSteps();
         if (lvl.custom && lvl.onSolved) lvl.onSolved();
       }
     }
@@ -346,7 +357,7 @@
       box.appendChild(Lab.el('p', { text: 'Here every guard had to be tested. When two tested guards turn out to work, the log alone settles the third.' }));
     }
     box.appendChild(Lab.el('p', {}, [Lab.el('button', { type: 'button', text: 'Another incident', onclick: function () { per[L().id] = null; selected = null; feedback(''); clearSample(); render(); } }),
-      ' ', Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next: without a given model', onclick: function () { Lab.arc.go('design', 'model', true); } })]));
+      ' ', Lab.el('button', { type: 'button', 'class': 'primary', text: 'Next: build the system yourself', onclick: function () { Lab.arc.go('design', 'model', true); } })]));
   }
 
   function describe(before, after) {
@@ -368,8 +379,8 @@
       if (g) { feedback('This edge already has a guard. Remove it first.'); return; }
       if (e.judgeOnly) { feedback('This edge carries free text. No rule can decide whether a free text is acceptable, so only a learned guard fits here.'); return; }
       if (u.rules >= b.rules) { feedback('All ' + b.rules + ' rule guards are placed. Remove one to move it.'); return; }
-      guards[selected] = { kind: 'rule', certified: false };
-      lead = 'Rule guard placed, not yet checked. It either works or leaks: the worlds double.';
+      guards[selected] = { kind: 'rule', certified: sure() };
+      lead = sure() ? 'Guard placed.' : 'Rule guard placed, not yet checked. It either works or leaks: the worlds double.';
     } else if (kind === 'judge') {
       if (g) { feedback('This edge already has a guard. Remove it first.'); return; }
       if (u.judges >= b.judges) { feedback('All ' + b.judges + ' learned guards are placed.'); return; }
@@ -398,6 +409,7 @@
     if (changes.length) tail = ' ' + changes.join('; ') + '.';
     else if (kind === 'remove') tail = ' Nothing changed for the outputs.';
     else if (kind === 'rule' && matters) tail = ' In the worlds where it works, the failure is stopped here. In the worlds where it leaks, it gets through, so the answer has not changed yet. A certificate rules those worlds out.';
+    else if (kind === 'rule' && sure()) tail = ' Nothing changed: the failure reaches every output as before. Look at what lies between this edge and the outputs, and at the other paths.';
     else if (kind === 'rule') tail = ' Working or leaking, the failure reaches every output as before. Look at what lies between this edge and the outputs.';
     else if (kind === 'judge') tail = ' Nothing changed: behind a guard that can miss, the failure can still get through.';
     else tail = ' Nothing changed for the outputs: the failure still has a way to each of them. Look at what lies between this edge and the outputs.';
@@ -433,22 +445,18 @@
   }
 
   function tabs() {
-    var box = $('t1-levels');
+    var box = $('t1-levels'), set = SETS[block] || [];
     clear(box);
-    box.hidden = step !== 'c';
-    if (step !== 'c') return;
-    PRACTICE.forEach(function (lvl, i) {
-      box.appendChild(Lab.el('button', {
-        type: 'button', 'aria-pressed': i + 1 === cur ? 'true' : 'false',
-        text: (lvl.mode === 'incident' ? 'Incident' : 'Level ' + (i + 1)) + (solvedLevels[lvl.id] ? ' ✓' : ''),
-        onclick: function () { go(i + 1); }
-      }));
+    set.forEach(function (lvl, i) {
+      box.appendChild(Lab.el('button', { type: 'button', 'aria-pressed': String(lvl === curLevel), text: lvl.tab, onclick: function () { go(i); } }));
     });
   }
 
   function toTabs() { try { $('t1-levels').scrollIntoView({ block: 'start' }); } catch (e) { /* older browsers */ } }
   function go(i) {
-    cur = i; selected = null;
+    at[block] = i;
+    curLevel = SETS[block][i];
+    selected = null;
     feedback('');
     clearSample();
     tabs();
@@ -473,81 +481,40 @@
     feedback(L().redesign.note);
   });
 
-  // ---- the three parts: A possible worlds, B introduction and warm-up, C practice ----
-  function refreshSteps() {
-    var doneOf = {
-      a: Lab.load('t1.worlds', false),
-      b: !!solvedLevels[T.WARMUP.id],
-      c: PRACTICE.every(function (x) { return solvedLevels[x.id]; }),
-      d: M.CASES.every(function (c) { return solvedLevels['m-' + c.id]; })
-    };
-    document.querySelectorAll('#t1-steps button').forEach(function (b) {
-      var s = b.getAttribute('data-step');
-      b.setAttribute('aria-pressed', s === step ? 'true' : 'false');
-      if (!b.getAttribute('data-label')) b.setAttribute('data-label', b.textContent);
-      b.textContent = b.getAttribute('data-label') + (doneOf[s] ? ' ✓' : '');
-    });
-    Lab.arc.refresh('design');
+  // ---- the arc of the section: each block puts the game into the state it needs ----
+  function enter(id) {
+    block = id;
+    $('t1-game').hidden = false;
+    tabs();
+    if (SETS[id]) go(at[id]);
+    else if (id === 'model' && window.LabBuild) window.LabBuild.enter();
   }
-  function setStep(s, keepScroll) {
-    step = s;
-    Lab.save('t1.step', s);
-    $('t1-a').hidden = s !== 'a';
-    $('t1-b').hidden = s !== 'b';
-    $('t1-d').hidden = s !== 'd';
-    $('t1-game').hidden = s === 'a' || s === 'd';       // in part D the builder shows it once a model is accepted
-    $('t1-c-depth').hidden = s !== 'c';
-    refreshSteps();
-    if (s === 'b') go(0);
-    else if (s === 'c') go(cur >= 1 && cur < FIXED ? cur : 1);
-    else if (s === 'd' && window.LabBuild) window.LabBuild.enter();
-    if (!keepScroll) { try { $('t1-steps').scrollIntoView({ block: 'start' }); } catch (e) { /* older browsers */ } }
-  }
-  document.querySelectorAll('#t1-steps button').forEach(function (b) {
-    b.addEventListener('click', function () { setStep(b.getAttribute('data-step')); });
-  });
-  document.querySelectorAll('#view-design [data-goto]').forEach(function (b) {
-    b.addEventListener('click', function () { setStep(b.getAttribute('data-goto')); });
-  });
+  Lab.arc.hooks.design = { enter: enter };
 
-  // ---- part D: a model the player built becomes a level of its own ----
+  // ---- block "model": a model the player built becomes a level of its own ----
   function showCustom(level, fresh) {
     if (!level) { $('t1-game').hidden = true; return; }
-    var i = -1;
-    ALL.forEach(function (l, k) { if (l.id === level.id) i = k; });
-    if (i < 0) { ALL.push(level); i = ALL.length - 1; } else ALL[i] = level;
     if (fresh) per[level.id] = null;
     $('t1-game').hidden = false;
-    go(i);
+    curLevel = level;
+    selected = null;
+    feedback('');
+    clearSample();
+    render();
   }
-
-  // ---- the arc of the section: each step puts the widgets above into the state it needs ----
-  Lab.arc.hooks.design = {
-    enter: function (id) {
-      if (id === 'children') setStep('a', true);
-      else if (id === 'systems') setStep('b', true);
-      else if (id === 'model') setStep('d', true);
-      else setStep('c', true);
-    },
-    done: function (id) {
-      if (id === 'children') return Lab.load('t1.worlds', false);
-      if (id === 'systems') return !!solvedLevels[T.WARMUP.id];
-      if (id === 'guards') return PRACTICE.every(function (l) { return solvedLevels[l.id]; });
-      if (id === 'model') return M.CASES.every(function (c) { return solvedLevels['m-' + c.id]; });
-      return false;
-    }
-  };
 
   // test hook: lets an automated check drive the page without synthesising taps on SVG
   window.LabTask1UI = {
-    setStep: setStep, refreshSteps: refreshSteps, go: go, act: act, showCustom: showCustom,
-    step: function () { return step; }, solved: function (id) { return !!solvedLevels[id]; },
+    setStep: function (id) { Lab.arc.go('design', id, false); }, go: go, act: act, showCustom: showCustom,
+    refreshSteps: function () {},
+    step: function () { return block; }, solved: function (id) { return !!solvedLevels[id]; },
     select: function (id) { selected = id; render(); },
     view: function (mask) { st().view = mask; clearSample(); render(); },
     log: readLog, test: testGuard, sample: sample,
     setHidden: function (h) { per[L().id] = freshState(L()); per[L().id].hidden = h; render(); },
-    state: function () { var a = analysis(); return { level: cur, guards: st().guards, verdicts: a.verdicts, worlds: a.all.length, left: a.rows.length, view: st().view }; }
+    state: function () { var a = analysis(); return { block: block, level: L().id, guards: st().guards, verdicts: a.verdicts, worlds: a.all.length, left: a.rows.length, view: st().view }; }
   };
 
-  setStep(Lab.load('t1.step', 'a'), true);
+  tabs();
+  render();
 })();

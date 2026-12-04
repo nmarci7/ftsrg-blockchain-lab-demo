@@ -138,11 +138,12 @@
   // ---- levels ---------------------------------------------------------------
   // Coordinates are node centres in a 340-wide drawing; the flow runs top to bottom.
 
-  // Part B: the smallest model, played with three prompts
+  // Part 4 (evidence): the smallest model, with a guard nobody has checked, played with three prompts
   var WARMUP = {
     id: 'l0',
-    title: 'One path, one guard',
-    story: 'A message from outside goes through a parser straight into a payment. Nothing stands in the way.',
+    tab: 'One guard',
+    title: 'One guard, two candidates',
+    story: 'The first system of this section again: a message from outside, a parser, a payment. This time nobody has checked the guard you place.',
     guide: [
       'Read the answer under Payment and the single row of the table below.',
       'Tap an edge and place a rule guard. Nobody has checked it yet: count the candidates.',
@@ -168,8 +169,8 @@
 
   var LEVELS = [
     {
-      id: 'l1',
-      title: 'Level 1 · One agent, two outputs',
+      id: 'l1', sure: true, tab: 'One agent',
+      title: 'One agent, two outputs',
       story: 'An agent reads an incoming message. It can order a payment, and it can answer by e-mail. ' +
              'The mail tool quotes the original message under every reply.',
       budget: { rules: 2, certs: 2, judges: 0 },
@@ -190,12 +191,12 @@
           { id: 'tool-mail', from: 'tool', to: 'mail' }
         ]
       },
-      done: 'Two guards after the decision, both certified. A guard on the input edge would not have changed ' +
+      done: 'Two guards after the decision. A guard on the input edge, the classical place, would not have changed ' +
             'anything: the agent is taken at its worst case, so it can produce a wrong output whatever it receives.'
     },
     {
-      id: 'l2',
-      title: 'Level 2 · Two agents, three outputs',
+      id: 'l2', sure: true, tab: 'Two agents',
+      title: 'Two agents, three outputs',
       story: 'A reader agent summarises web pages and keeps notes in a memory. A planner agent acts through a tool gateway. ' +
              'The memory is backed up to the file store every night. You also have learned guards (an LLM judging an LLM).',
       budget: { rules: 2, certs: 2, judges: 3 },
@@ -228,8 +229,8 @@
             'nobody can certify that an LLM never lets a failure through, so behind it the failure can still reach the output.'
     },
     {
-      id: 'l3',
-      title: 'Level 3 · When no guard is enough',
+      id: 'l3', sure: true, tab: 'Free text',
+      title: 'When no guard is enough',
       story: 'A support agent can issue a refund and writes a free-text reply. A refund order has fields a rule can check. ' +
              'Free text has none, so only a learned guard fits on that edge.',
       budget: { rules: 2, certs: 2, judges: 2 },
@@ -276,6 +277,7 @@
   // and the evidence is a log and up to three tests. The goal is to be left with one candidate.
   var INCIDENT = {
     id: 'l4',
+    tab: 'Incident',
     mode: 'incident',
     title: 'After an incident',
     story: 'Three services can each order a payment. In front of each stands a rule guard, written by a different team. ' +
@@ -379,7 +381,64 @@
     return { facts: lines.join('\n'), rules: ASP_RULES, text: lines.join('\n') + '\n\n' + ASP_RULES + '\n', answers: answers };
   }
 
+  // Part 1 (classical systems): no language model, and every guard is taken to work
+  var CLASSIC = [
+    {
+      id: 'c1', sure: true, tab: 'One path',
+      title: 'One path',
+      story: 'A message from outside goes through a parser straight into a payment. Nothing stands in the way.',
+      guide: [
+        'Read the answer under Payment.',
+        'Tap an edge, then place a guard on it.'
+      ],
+      budget: { rules: 1, certs: 0, judges: 0 },
+      graph: WARMUP.graph,
+      done: 'One path, and a guard on it. Either of the two edges would do: the parser only passes on what it gets.'
+    },
+    {
+      id: 'c2', sure: true, tab: 'A web shop',
+      title: 'A web shop: two outputs, three paths',
+      story: 'A shop with no AI in it. An order goes from the form to the order service, and from there to billing and to the warehouse. ' +
+             'The coupon code on the form is handed to billing directly. You have two guards.',
+      budget: { rules: 2, certs: 0, judges: 0 },
+      graph: {
+        height: 350,
+        nodes: [
+          { id: 'in', kind: 'source', label: 'Order form', x: 170, y: 34 },
+          { id: 'svc', kind: 'det', label: 'Order service', x: 92, y: 126 },
+          { id: 'wh', kind: 'det', label: 'Warehouse', x: 70, y: 216 },
+          { id: 'bil', kind: 'det', label: 'Billing', x: 240, y: 216 },
+          { id: 'ship', kind: 'output', label: 'Shipment', x: 70, y: 306 },
+          { id: 'pay', kind: 'output', label: 'Payment', x: 240, y: 306 }
+        ],
+        edges: [
+          { id: 'in-svc', from: 'in', to: 'svc' },
+          { id: 'svc-wh', from: 'svc', to: 'wh' },
+          { id: 'svc-bil', from: 'svc', to: 'bil' },
+          { id: 'in-bil', from: 'in', to: 'bil', note: 'coupon' },
+          { id: 'wh-ship', from: 'wh', to: 'ship' },
+          { id: 'bil-pay', from: 'bil', to: 'pay' }
+        ]
+      },
+      done: 'Every path from the form to an output has a guard on it. Checking what comes in, at the entry, is the classical answer: ' +
+            'the parts behind a guard only pass on what they get, so one guard there covers everything behind it. Keep that in mind for the next part.'
+    }
+  ];
+
+  // Part 4 (evidence): the agent of part 2 once more, with guards that nobody has checked
+  var TWO_GUARDS = {
+    id: 'e2', tab: 'Two guards',
+    title: 'Two guards, four candidates',
+    story: 'The agent of part 2 again: it can order a payment and answer by e-mail. Nobody has checked the guards you place, ' +
+           'so each of them works or leaks.',
+    budget: { rules: 2, certs: 2, judges: 0 },
+    graph: LEVELS[0].graph,
+    done: 'Two unchecked guards gave four candidates, and only one of them keeps the failure from both outputs. Two certificates removed the other three.'
+  };
+  var EVIDENCE = [WARMUP, TWO_GUARDS, INCIDENT];
+
   var api = {
+    CLASSIC: CLASSIC, EVIDENCE: EVIDENCE,
     INCIDENT: INCIDENT,
     NEVER: NEVER, CAN: CAN, LEVEL_NAME: LEVEL_NAME, LABEL: LABEL,
     asp: asp, propagate: propagate, flow: flow, sampleRun: sampleRun, analyse: analyse, usage: usage, solved: solved, LEVELS: LEVELS, WARMUP: WARMUP

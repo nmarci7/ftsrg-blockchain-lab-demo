@@ -463,7 +463,7 @@
     var box = $('zc-lessons');
     clear(box);
     LESSONS.forEach(function (l, i) {
-      box.appendChild(Lab.el('button', { type: 'button', 'aria-pressed': String(i === cur), text: l.tab + (passed[l.id] ? ' ✓' : ''), onclick: function () { go(i); } }));
+      box.appendChild(Lab.el('button', { type: 'button', 'aria-pressed': String(i === cur), text: l.tab, onclick: function () { go(i); } }));
     });
   }
   function go(i) {

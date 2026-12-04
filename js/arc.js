@@ -3,7 +3,8 @@
  * In the page, a section with `data-arc` lists its steps in <ol class="arc-def"> (id, title, one sentence that
  * says why this step comes now). Any element of the section with data-ch="id1 id2" is shown only in those steps.
  * The section's own script can register Lab.arc.hooks[name] = { enter(id), done(id) }: `enter` puts its widgets
- * into the state the step needs, `done` says whether the step's task is solved (a tick on the rail).
+ * into the state the step needs. The rail shows where the reader is; it does not mark parts as done, because
+ * the same page is opened by many people and a tick from an earlier visit would say nothing about this one.
  *
  * This script is loaded last, after the scripts of the sections.
  */
@@ -48,12 +49,9 @@
   function refresh(name) {
     var arc = arcs[name];
     if (!arc) return;
-    var h = hook(name);
     arc.steps.forEach(function (s, i) {
-      var done = false;
-      try { done = !!(h.done && h.done(s.id)); } catch (e) { /* a section script that is not ready yet */ }
-      s.button.textContent = done ? '✓' : String(i + 1);
-      s.button.className = (i === arc.cur ? 'cur' : '') + (done ? ' done' : '');
+      s.button.textContent = String(i + 1);
+      s.button.className = i === arc.cur ? 'cur' : '';
       if (i === arc.cur) s.button.setAttribute('aria-current', 'step'); else s.button.removeAttribute('aria-current');
     });
   }
