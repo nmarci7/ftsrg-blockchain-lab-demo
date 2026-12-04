@@ -41,6 +41,14 @@ eq('L3 as given: no solution', solutions(L(2), 2), []);
 eq('L3 redesigned: solutions', solutions(L(2, true), 2), ['llm-pay+llm-tpl', 'llm-pay+tpl-mail']);
 eq('judges never solve anything (L2, all edges judged)', T1.solved(L(1), Object.fromEntries(L(1).edges.map(e => [e.id, J]))), false);
 
+// ---- task 1, the classical systems of the first block (every guard is taken to work)
+eq('web shop, no guard', V(T1.CLASSIC[1].graph, {}), { ship: 'can', pay: 'can' });
+eq('web shop, guard at the entry leaves the coupon path', V(T1.CLASSIC[1].graph, { 'in-svc': R(1) }), { ship: 'cannot', pay: 'can' });
+eq('web shop: the four ways to cut every path with two guards', solutions(T1.CLASSIC[1].graph, 2).filter(x => x.split('+').length === 2),
+   ['in-svc+bil-pay', 'in-svc+in-bil', 'svc-wh+bil-pay', 'wh-ship+bil-pay']);
+eq('one path: either edge will do', solutions(T1.CLASSIC[0].graph, 1), ['in-par', 'par-pay']);
+eq('evidence block starts with the unchecked warm-up and ends with the incident', T1.EVIDENCE.map(l => l.id), ['l0', 'e2', 'l4']);
+
 // ---- task 2, hand-checked
 const acc = (v, o) => T2.run(v, o.split('')).accepted.join('');
 eq('two-step, sequential: only A', acc('twoStep', 'AABB'), 'A');
