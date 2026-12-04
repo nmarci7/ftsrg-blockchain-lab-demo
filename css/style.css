@@ -161,8 +161,6 @@ label { font-size: 13px; font-weight: 600; }
 .seg button .tick { font-weight: 700; }
 .seg.even { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .seg.even button { padding: 8px 4px; font-size: 13px; }
-#t1-levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#t1-levels[hidden] { display: none; }
 .seg.tight { flex-wrap: nowrap; }
 .seg.tight button { padding: 8px 6px; font-size: 13px; white-space: nowrap; min-width: 0; }
 
@@ -508,7 +506,6 @@ footer.foot { max-width: 760px; margin: 0 auto; padding: 0 16px 40px; color: var
   pre { font-size: 11.5px; padding: 10px; }
 }
 @media (min-width: 620px) {
-  #t1-levels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   h1 { font-size: 34px; }
   h2 { font-size: 28px; }
   .cards { grid-template-columns: repeat(3, 1fr); }
@@ -643,3 +640,60 @@ ol.transcript { list-style: none; margin: 0; padding: 0; display: flex; flex-dir
 ol.transcript li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 5px 10px; border: 1px solid var(--line); border-radius: 5px; }
 ol.transcript li.bad { border-color: var(--bad); background: var(--bad-bg); }
 ol.transcript .idx { color: var(--muted); min-width: 1.6em; }
+
+/* ---- the canvas of the model builder: a palette, parts that can be dragged, arrows drawn from a handle ---- */
+.palette { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.chipnode { flex-direction: column; gap: 1px; padding: 6px 8px; min-height: 42px; border: 1.2px solid var(--muted); background: var(--card); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.chipnode .tag { font-size: 9px; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.chipnode.source { border-style: dashed; }
+.chipnode.llm { background: var(--tint); }
+.chipnode.output { border: 2.2px solid var(--ink); }
+.ghost { position: fixed; z-index: 50; transform: translate(-50%, -50%); pointer-events: none; opacity: 0.92; border-radius: 5px; font-family: var(--font); font-size: 13px; font-weight: 600; color: var(--ink); display: flex; align-items: center; justify-content: center; padding: 8px 12px; min-height: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+.diagram.build { background: var(--paper); border: 1.5px dashed var(--soft); border-radius: 8px; touch-action: pan-y; }
+.diagram.build.over { border-color: var(--sec); border-style: solid; }
+.diagram.build .node { cursor: grab; touch-action: none; }
+.diagram.build .node.target rect { stroke: var(--ok); stroke-width: 3; stroke-dasharray: none; }
+.diagram.build .port { cursor: crosshair; touch-action: none; }
+.diagram.build .port circle { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; }
+.diagram.build .port circle.reach { fill: transparent; stroke: none; }
+.diagram.build .port:hover circle:not(.reach) { fill: var(--ink); }
+.diagram.build .rubber { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; pointer-events: none; }
+
+/* ---- the animated introductions ---- */
+.stage { position: relative; height: 270px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); overflow: hidden; font-size: 12px; }
+.stage > * { position: absolute; transition: left 0.8s ease, top 0.8s ease, opacity 0.6s ease, transform 0.8s ease; }
+.caption { min-height: 84px; font-size: 15px; }
+.stagenav { display: grid; grid-template-columns: 44px auto 1fr auto; gap: 8px; align-items: center; }
+.st-label { left: 5%; top: 9%; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.st-entry { width: 42%; padding: 6px 8px; border-radius: 5px; border: 1.2px solid var(--sec); background: var(--sec-bg); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-block { left: 24%; top: 7%; width: 52%; height: 86%; border: 2px solid var(--ink); border-radius: 8px; background: var(--card); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.st-block b { font-size: 14px; }
+.st-block .st-room { flex: 1; }
+.st-block .st-line { color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+.st-block code { color: var(--ink); font-weight: 700; }
+.st-block .st-fp { border-top: 1px solid var(--line); padding-top: 5px; }
+.st-block.sealed .st-fp code { background: var(--sec-bg); color: var(--sec); padding: 0 4px; border-radius: 3px; }
+.st-row { left: 3%; width: 94%; height: 27%; display: flex; align-items: center; gap: 4px; }
+.st-node { width: 56px; flex: none; font-weight: 700; font-size: 11px; line-height: 1.2; transition: opacity 0.6s ease; }
+.st-mini { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 5px 2px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--card); }
+.st-mini b { font-size: 11px; }
+.st-mini code { font-size: 10.5px; color: var(--muted); }
+.st-mini.forged { border-color: var(--bad); background: var(--bad-bg); }
+.st-mini.forged code { color: var(--bad); font-weight: 700; }
+.st-link { flex: none; width: 14px; text-align: center; color: var(--muted); font-weight: 700; }
+.st-link.broken { color: var(--bad); }
+.stage.zk { height: 310px; }
+.st-side { top: 6%; width: 44%; height: 88%; border-radius: 8px; border: 1.5px solid var(--line); background: var(--card); padding: 8px 10px; display: flex; flex-direction: column; gap: 1px; }
+.st-side b { font-size: 13px; }
+.st-side > span { color: var(--muted); }
+.st-side.prover { left: 3%; }
+.st-side.verifier { left: 53%; }
+.st-holds { margin-top: auto; padding: 6px 8px; border-radius: 5px; background: var(--tint); font-weight: 600; min-height: 46px; transition: background 0.4s; }
+.st-holds.much { background: var(--bad-bg); color: var(--bad); }
+.st-holds.little { background: var(--ok-bg); color: var(--ok); }
+.st-card { top: 22%; width: 38%; padding: 6px 8px; border-radius: 6px; border: 1.5px solid var(--ink); background: var(--sec-bg); display: flex; flex-direction: column; gap: 1px; font-size: 10.5px; z-index: 2; }
+.st-card b { font-size: 11.5px; }
+.st-card .sig { color: var(--sec); font-weight: 700; }
+.st-token { top: 30%; padding: 5px 12px; border-radius: 999px; background: var(--sec); color: var(--sec-ink); font-weight: 700; z-index: 3; }
+dl.words dt { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .stage > * { transition: none; } }
