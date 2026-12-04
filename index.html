@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=18">
+<link rel="stylesheet" href="css/style.css?v=23">
 </head>
 <body>
 
@@ -41,21 +41,18 @@
     <a href="#design">
       <span class="num">1</span>
       <span class="name">Design-time modelling and analysis</span>
-      <span class="state" data-done="t1" hidden>Done</span>
     </a>
     <a href="#distributed">
       <span class="num">2</span>
       <span class="name">Blockchain</span>
-      <span class="state" data-done="t2" hidden>Done</span>
     </a>
     <a href="#zk">
       <span class="num">3</span>
       <span class="name">Zero-knowledge proofs</span>
-      <span class="state" data-done="t3" hidden>Done</span>
     </a>
   </nav>
 
-  <p class="note">The demos are independent of each other. Everything runs in the browser, no data is transmitted, and progress is stored locally. The last part of each demo lists the literature.</p>
+  <p class="note">The demos are independent of each other. Everything runs in the browser and no data is transmitted. The last part of each demo lists the literature.</p>
 </section>
 
 <!-- ============================== SECTION 1 ============================== -->
@@ -67,12 +64,48 @@
   <p class="lead">An LLM inside a system will sometimes be wrong. Whether a wrong answer can reach a payment is a question about the design, and it can be answered before anything is built.</p>
 
   <ol class="arc-def" hidden>
-    <li data-id="children" data-title="Muddy children and possible worlds">An old puzzle about what people know. Drawing every way things could be shows how a child can find out. Then you ask the picture questions of your own. The rest of the section uses the same idea on system designs.</li>
-    <li data-id="systems" data-title="From children to systems">Replace "who is muddy" by "which guards really work", and the puzzle becomes an analysis of a system design. The first system is the smallest there is: one path, and one place for a guard.</li>
-    <li data-id="guards" data-title="Guarding a whole system">Three systems with an LLM in them. In each, place guards until the failure cannot reach any output. Then the same models as a test sees them, and as they are read backwards after an incident.</li>
-    <li data-id="model" data-title="Without a given model">Until now the model was on the screen. Here there is only a description, and the model is your job.</li>
+    <li data-id="classic" data-title="Classical systems: where can a failure travel?">A system is a set of parts that hand data to each other. If one of them delivers something wrong, where can that end up? Error propagation analysis answers this on a drawing of the system, before anything is built.</li>
+    <li data-id="llm" data-title="A language model joins the system">A classical part passes on what it gets. A language model can turn a correct input into a wrong output. That one difference decides where a guard is of any use.</li>
+    <li data-id="children" data-title="Muddy children and possible worlds">So far every guard was taken to work. Do we know that it does? An old puzzle about what people know gives the vocabulary for the question: possible worlds, and evidence that removes them.</li>
+    <li data-id="evidence" data-title="What do we know about the guards?">Replace "who is muddy" by "which guards really work". A guard that nobody has checked gives two candidate systems. A certificate, a test or a log removes candidates.</li>
+    <li data-id="model" data-title="Build the system yourself">Until now the model was on the screen. Here there is only a description: drag the parts onto a canvas, connect them, and guard what you built.</li>
     <li data-id="deeper" data-title="What the full method adds">More than one way to fail, the analysis as formulas, what this demo leaves out, and what to read.</li>
   </ol>
+
+  <!-- ---------- block 1: classical systems ---------- -->
+  <div class="stack gap" data-ch="classic">
+    <div class="panel">
+      <h3>Error propagation analysis</h3>
+      <p>Engineers have asked this question about aircraft, railway interlockings and power plants for decades: one part fails, so <b>what else is affected?</b> The system is drawn as parts and the edges on which data flows between them. Then the failure is followed along the edges, and at every part one asks what that part does with a failure it receives.</p>
+      <p>The question is asked about the drawing, at design time. Nothing is running yet, so nothing has to go wrong first.</p>
+      <p class="small"><b>Terminology.</b> In the taxonomy of Avižienis, Laprie, Randell and Landwehr [8], a <i>fault</i> is the cause, an <i>error</i> is the part of the system state that may lead to a failure, and a <i>failure</i> is the event in which the delivered service deviates from the correct one. The failure of one part is a fault for every part that uses its output; following this chain through a system is error propagation. This page uses the single word "failure" for the deviation carried on an edge.</p>
+    </div>
+    <div class="panel">
+      <h3>The rules, for classical parts</h3>
+      <ul class="plain">
+        <li><b>Untrusted input</b> comes from outside and is assumed hostile: the failure can be on every edge that leaves it. An order form on the web is the standard example.</li>
+        <li><b>A deterministic part</b> is an ordinary program. It passes on what it receives: it does not invent a failure, and it does not remove one.</li>
+        <li><b>A guard</b> on an edge checks every message against a fixed rule and blocks the ones that break it. In this part and the next, a guard is taken to work.</li>
+        <li><b>An output</b> is what must not go wrong: a payment, a shipment.</li>
+      </ul>
+      <p>For every output the analysis gives one answer: the failure <span class="chip can">can reach</span> it, or it <span class="chip cannot">cannot reach</span> it.</p>
+    </div>
+  </div>
+
+  <!-- ---------- block 2: a language model ---------- -->
+  <div class="stack gap" data-ch="llm">
+    <div class="panel">
+      <h3>What a language model changes</h3>
+      <p>Put a large language model (LLM) into the drawing: an agent that reads a message and decides what to do. Two things are new.</p>
+      <ul class="plain">
+        <li><b>It can be wrong whatever it received.</b> A text it reads may contain instructions, and it may follow them. It may also simply get something wrong. The analysis takes it at its worst case: the failure can be on every edge that leaves an LLM, even if nothing wrong went in.</li>
+        <li><b>What it writes is often free text.</b> A payment order has fields that a rule can check. A reply to a customer has none.</li>
+      </ul>
+      <p>And there is a new kind of guard: a <b>learned guard</b>, an LLM that judges the output of another LLM. It can miss, and nobody can show that it never does, so the analysis does not count on it.</p>
+      <p>Three systems follow. In the first, try the classical answer first: a guard at the entry.</p>
+    </div>
+  </div>
+
 
   <!-- ---------- part A: muddy children ---------- -->
   <div class="stack gap" id="t1-a">
@@ -167,7 +200,7 @@
         <dt><b>Knowing</b></dt><dd>True in every world you still consider possible. Logicians write □p: p holds in all of them. ◇p: p holds in at least one.</dd>
         <dt><b>Evidence</b></dt><dd>Something that removes worlds. Nothing else makes you know more.</dd>
       </dl>
-      <p>This is modal logic. The rest of the section uses these three ideas on system designs.</p>
+      <p>This is modal logic. The next part uses these three ideas on the guards of a system.</p>
       <details open>
         <summary>The model behind the picture</summary>
         <p>A Kripke model is a set of worlds, one relation R<sub>a</sub> between worlds for every agent a, and for every world the list of basic facts true in it. In the picture the worlds are the dot groups, the relations are the three kinds of lines, and the facts are "Anna is muddy", "Bence is muddy", "Csilla is muddy".</p>
@@ -183,15 +216,8 @@
     </div>
   </div>
 
-  <!-- ---------- part B: introduction ---------- -->
-  <div class="stack gap" id="t1-b" hidden data-ch="systems">
-    <div class="panel">
-      <h3>Error propagation analysis</h3>
-      <p>A system is drawn as components and the edges between them. One component fails: here, an input that somebody wrote in order to mislead the system. Error propagation analysis asks <b>where that failure can travel</b>. It follows the edges and, for every component, asks what it does with a failure it receives: pass it on, block it, or produce one of its own.</p>
-      <p>The question is asked about the model, at design time. Nothing is running yet.</p>
-      <p class="small"><b>Terminology.</b> In the taxonomy of Avižienis, Laprie, Randell and Landwehr [8], a <i>fault</i> is the cause, an <i>error</i> is the part of the system state that may lead to a failure, and a <i>failure</i> is the event in which the delivered service deviates from the correct one. The failure of one component is a fault for every component that uses its output; following this chain through a system is error propagation. This page uses the single word "failure" for the deviation carried on an edge.</p>
-    </div>
-
+  <!-- ---------- block 4: evidence ---------- -->
+  <div class="stack gap" data-ch="evidence">
     <div class="panel">
       <h3>From children to systems</h3>
       <div class="scroll"><table class="map">
@@ -202,18 +228,8 @@
           <tr><td>The father's sentence, a round of silence</td><td>A certificate: a proof or an exhaustive test of a guard</td></tr>
         </tbody>
       </table></div>
-      <p>A system adds a second kind of possibility. Inside one candidate, runs still differ: an LLM is wrong in one run and right in the next. So "the failure <b>can reach</b> the output" means: in some candidate that is left, in some run. Two kinds of possibility at once, candidates and runs, is why the lab's method is called <b>bimodal</b>.</p>
-    </div>
-
-    <div class="panel">
-      <h3>The rules of the model</h3>
-      <ul class="plain">
-        <li><b>Untrusted input</b> is assumed hostile: the failure can be on every edge that leaves it.</li>
-        <li><b>A deterministic component</b> passes on what it receives.</li>
-        <li><b>An LLM component</b> is taken at its worst case: its output can be wrong, whatever it received.</li>
-        <li><b>A rule guard</b> on an edge blocks the failure if it works. Until somebody has checked it, it either works or leaks: two candidate systems. A certificate removes the leaking candidate.</li>
-        <li><b>A learned guard</b> is an LLM judging an LLM. It can miss, and it cannot be certified, so the analysis does not count on it.</li>
-      </ul>
+      <p>In parts 1 and 2 a guard simply worked. In practice somebody wrote it, and until somebody has checked it, it either works or leaks. That is two candidate systems for every unchecked guard, and nobody knows which one is running.</p>
+      <p>A system also has a second kind of possibility. Inside one candidate, runs still differ: an LLM is wrong in one run and right in the next. So "the failure <b>can reach</b> the output" means: in some candidate that is left, in some run. Two kinds of possibility at once, candidates and runs, is why the lab's method is called <b>bimodal</b>.</p>
       <h3>The answer for each output</h3>
       <dl class="defs">
         <dt><span class="chip cannot">cannot reach</span></dt><dd>In every candidate that is left, no run carries the failure to this output.</dd>
@@ -223,10 +239,10 @@
   </div>
 
   <!-- ---------- part D: build the model from a description ---------- -->
-  <div class="stack gap" id="t1-d" hidden data-ch="model">
+  <div class="stack gap" id="t1-d" data-ch="model">
     <div class="panel">
       <h3>From a description to a model</h3>
-      <p>In the earlier steps the model was given. In practice the model is the result of a step of its own: components and data flows have to be identified from documentation. The analysis holds only for the flows that the model contains, so a flow that is missing from the model is not covered by the analysis.</p>
+      <p>In the earlier parts the model was given. In practice the model is the result of a step of its own: components and data flows have to be identified from documentation. The analysis holds only for the flows that the model contains, so a flow that is missing from the model is not covered by the analysis.</p>
       <p>Each case below is a textual description of a system. The task is to build its model, to have it compared with a reference, and to place guards on the accepted model.</p>
       <dl class="defs kinds">
         <dt>Outside input</dt><dd>Written by somebody outside the organisation. Assumed hostile.</dd>
@@ -249,30 +265,32 @@
     <div class="panel">
       <h3>Your model</h3>
       <div class="builder" id="t1d-builder">
-        <label class="small" for="t1d-name">1 · Name a part, then choose its kind to add it</label>
-        <input type="text" id="t1d-name" maxlength="18" autocomplete="off" autocapitalize="sentences" placeholder="Name of the part">
-        <div class="g2" id="t1d-kinds"></div>
-        <p class="small">2 · Tap a part, then a second part: an arrow is drawn from the first to the second. Tap an arrow to turn it round or remove it.</p>
+        <p class="small"><b>1.</b> Drag a part onto the canvas, or tap it. <b>2.</b> Drag a part to move it. <b>3.</b> Drag from the dot under a part onto another part to draw an arrow. The frame of a part shows its kind, as in the row below.</p>
+        <div class="palette" id="t1d-palette"></div>
       </div>
-      <svg class="diagram build" id="t1d-svg" role="group" aria-label="Your model. Select a part, then another part, to draw an arrow."></svg>
+      <svg class="diagram build" id="t1d-svg" viewBox="0 0 340 440" role="group" aria-label="The canvas of your model."></svg>
       <p class="small" id="t1d-selected" aria-live="polite"></p>
+      <div class="stack" id="t1d-edit" hidden>
+        <label class="small" for="t1d-name">Name of the selected part</label>
+        <input type="text" id="t1d-name" maxlength="24" autocomplete="off" autocapitalize="sentences" placeholder="Name of the part">
+        <div class="seg two" id="t1d-kind-row" role="group" aria-label="Kind of the selected part"></div>
+      </div>
       <div class="actions" id="t1d-actions">
         <button type="button" id="t1d-reverse">Turn arrow round</button>
         <button type="button" id="t1d-remove">Remove</button>
         <button type="button" class="quiet" id="t1d-undo">Undo</button>
         <button type="button" class="quiet" id="t1d-clear">Start again</button>
       </div>
-      <div class="seg" id="t1d-kind-row" role="group" aria-label="Kind of the selected part" hidden></div>
       <button type="button" class="primary" id="t1d-check">Check my model</button>
       <div class="stack" id="t1d-out" aria-live="polite"></div>
     </div>
   </div>
 
   <!-- ---------- parts B, C and D: the model ---------- -->
-  <div class="stack gap" id="t1-game" hidden data-ch="systems guards model deeper">
-    <div class="seg" id="t1-levels" role="group" aria-label="Level" data-ch="guards"></div>
+  <div class="stack gap" id="t1-game" data-ch="classic llm evidence model deeper">
+    <div class="seg even" id="t1-levels" role="group" aria-label="System" data-ch="classic llm evidence"></div>
 
-    <div class="panel" data-ch="systems guards model">
+    <div class="panel" data-ch="classic llm evidence model">
       <h3 id="t1-title"></h3>
       <p id="t1-story"></p>
       <ol class="plain" id="t1-guide" hidden></ol>
@@ -286,7 +304,7 @@
         <span><svg class="key flow1" viewBox="0 0 34 8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4"/></svg> the failure can be here</span>
         <span><svg class="key flow0" viewBox="0 0 34 8" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4"/></svg> it cannot</span>
       </div>
-      <p class="small">The lines show one candidate: the world marked "shown" in the picture below.</p>
+      <p class="small" id="t1-shown-note">The lines show one candidate: the world marked "shown" in the picture below.</p>
       <p class="small" id="t1-selected">Tap an edge to select it.</p>
       <div class="actions">
         <button type="button" id="t1-rule">Place rule guard</button>
@@ -298,16 +316,10 @@
       </div>
       <p class="feedback" id="t1-feedback" aria-live="polite"></p>
       <div class="result good" id="t1-done" hidden></div>
-      <div class="legend-marks">
-        <span>Marks on an edge:</span>
-        <span><b>?</b> rule guard, unchecked</span>
-        <span><b>✓</b> rule guard, known to work</span>
-        <span><b>✗</b> rule guard, known to leak</span>
-        <span><b>~</b> learned guard</span>
-      </div>
+      <div class="legend-marks" id="t1-marks"></div>
     </div>
 
-    <div class="panel" data-ch="systems guards model">
+    <div class="panel" data-ch="evidence model">
       <h3>Every candidate the evidence leaves</h3>
       <p class="small">The worlds of this model, drawn like the children's. Every rule guard doubles them: it works or it leaks. Evidence strikes worlds out.</p>
       <svg class="cube" id="t1-worlds" role="group" aria-label="The candidate systems as worlds. Select one to show it in the model."></svg>
@@ -334,9 +346,9 @@
       </details>
     </div>
 
-    <div class="panel" data-ch="guards">
+    <div class="panel" data-ch="llm">
       <h3>Why not just test it?</h3>
-      <p>A test runs the system and looks at what happened. Run the candidate shown above twenty times, on any of the levels. For the experiment, assume the LLM is wrong, and a learned guard misses, in:</p>
+      <p>A test runs the system and looks at what happened. Run the design shown above twenty times, with or without guards, on any of the three systems. For the experiment, assume the LLM is wrong, and a learned guard misses, in:</p>
       <div class="seg even" id="t1-rate" role="group" aria-label="Assumed failure rate">
         <button type="button" data-rate="0.5" aria-pressed="false">1 run in 2</button>
         <button type="button" data-rate="0.1" aria-pressed="true">1 in 10</button>
@@ -347,7 +359,7 @@
       <p class="small">The rate is invented. For a real LLM nobody knows it, and somebody who writes the input on purpose can raise it. The analysis does not need the number: it asks what can happen, not how often it did.</p>
     </div>
 
-    <div class="stack gap" id="t1-c-depth" hidden data-ch="deeper">
+    <div class="stack gap" id="t1-c-depth" data-ch="deeper">
       <div class="panel">
         <h3>More than one way to fail</h3>
         <p>Until now a message was either right or wrong. Dependability engineering sorts failures into <b>modes</b>, and the classic ones are: a message that is <b>wrong</b>, one that is <b>missing</b>, one that should not exist, one that comes too early, and one that comes too <b>late</b> [13]. A component reacts to each mode in its own way, and so does a guard.</p>
@@ -381,7 +393,7 @@
             <li><b>Finer answers.</b> This page asks one thing: can the failure reach the output? The full method also keeps apart a failure that arrives in some runs from one that arrives in all, and candidates that agree from candidates that disagree.</li>
             <li><b>More candidates.</b> A row whose frequency nobody has established may apply never, sometimes or always. Every such choice is a candidate, not only "the guard works" and "the guard leaks". A row of an LLM component can be sometimes or always, and no evidence can make it never.</li>
             <li><b>Firing orders.</b> Components run in different orders in different runs, and two messages that meet in one order may miss each other in another. A model checker explores every order, as section 2 does for two booking apps. This page has no orders.</li>
-            <li><b>Solvers instead of lists.</b> Twenty open choices are a million candidates. The logic program under "Every candidate the evidence leaves" shows the idea on one failure mode: the candidates are the answer sets, and nobody lists them by hand.</li>
+            <li><b>Solvers instead of lists.</b> Twenty open choices are a million candidates. The logic program under "Every candidate the evidence leaves" in part 4 shows the idea on one failure mode: the candidates are the answer sets, and nobody lists them by hand.</li>
             <li><b>Evidence with a scope.</b> A certificate names a version and the use cases it was established for, and a log line is evidence too. Evidence that leaves no candidate is reported as a conflict.</li>
           </ul>
         </details>
@@ -389,6 +401,25 @@
     </div>
 
     <p class="note" data-ch="deeper">This section is a simplified version of the lab's analysis, bimodal error propagation analysis.</p>
+  </div>
+
+  <div class="panel tinted" data-ch="classic">
+    <h3>What to keep</h3>
+    <ul class="plain">
+      <li>A failure travels along every path that the drawing allows. An output is safe only when every path to it is cut.</li>
+      <li>A classical part does not start a failure. So a guard at the entry covers everything behind it.</li>
+      <li>The analysis needed no running system and no test data: only the drawing.</li>
+    </ul>
+  </div>
+
+  <div class="panel tinted" data-ch="llm">
+    <h3>What to keep</h3>
+    <ul class="plain">
+      <li>A guard at the entry no longer helps: a language model can start a failure of its own. The guard belongs behind it, on what it orders.</li>
+      <li>Where the output is free text, no rule fits and a learned guard can miss. Then the design has to change.</li>
+      <li>Twenty clean test runs do not show that a failure cannot arrive. The analysis asks what can happen, not what did.</li>
+      <li>All of this took the guards on trust. The next two parts ask what we really know about them.</li>
+    </ul>
   </div>
 
   <div class="panel refs" data-ch="deeper">
@@ -424,11 +455,66 @@
   <p class="lead">A blockchain is a record that no single party can rewrite. That makes the record trustworthy. It does not make the program that writes to it correct.</p>
 
   <ol class="arc-def" hidden>
-    <li data-id="ledger" data-title="A record that nobody owns">One free place in a kindergarten, and a list of who signed up for it. First the list is kept in a notebook that somebody owns, then as a chain in which a change to the past cannot go unnoticed. Last, the vote by which the nodes agree on the next block.</li>
+    <li data-id="intro" data-title="What is a blockchain?">A list of entries that many parties keep together, and that none of them can change afterwards without the others noticing. This part shows the ideas it is built from. The rest of the section works with one small example.</li>
+    <li data-id="ledger" data-title="A record that nobody owns">Now with your own hands: the kindergarten's list, first in a notebook that somebody owns, then as a chain that you can add to and try to forge. Last, the vote by which the nodes agree on the next block.</li>
     <li data-id="race" data-title="Two families, one place">The record is trustworthy now. Its entries become calls to a program, and the question changes: is the booking protocol that writes to the record correct?</li>
     <li data-id="fix" data-title="Four repairs, and how far checking goes">Change the contract or the app, then check the change in every order: first with two honest apps, then with a caller that keeps to no program. Six or twenty orders can be listed. Real protocols cannot, and this is where the research starts.</li>
     <li data-id="run" data-title="On a real chain">The same two contracts in Solidity, and the literature.</li>
   </ol>
+
+  <!-- ---------- introduction ---------- -->
+  <div class="stack gap" data-ch="intro">
+    <div class="panel">
+      <h3>The problem it solves</h3>
+      <p>Several parties need one record that all of them rely on: who paid whom, who owns what, who signed up first. The usual answer is that one of them keeps it, a bank or a registry or a company, and the others trust the keeper.</p>
+      <p>A blockchain is a way to keep such a record <b>together</b>. Every party holds a copy, new entries are added by a rule that all of them follow, and an entry that is in cannot be changed later without the others noticing. Nobody has to be trusted as the keeper.</p>
+    </div>
+
+    <div class="panel">
+      <h3>How it works, in six pictures</h3>
+      <div class="stage" id="bi-stage" aria-hidden="true"></div>
+      <p class="caption" id="bi-caption" aria-live="polite"></p>
+      <div class="stagenav">
+        <button type="button" class="quiet" id="bi-prev" aria-label="Previous picture">←</button>
+        <span class="small" id="bi-count"></span>
+        <button type="button" class="primary" id="bi-next">Next picture</button>
+        <button type="button" id="bi-play">Play</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>The words you will meet</h3>
+      <dl class="defs words">
+        <dt><b>Entry</b></dt><dd>One thing to be recorded: a payment, a sign-up, a call to a program. Also called a transaction.</dd>
+        <dt><b>Block</b></dt><dd>A batch of entries that is added to the record in one piece.</dd>
+        <dt><b>Fingerprint</b></dt><dd>A short number computed from a content, a hash. The same content always gives the same number, and nobody can find another content that gives it too.</dd>
+        <dt><b>Node</b></dt><dd>A computer that keeps a copy of the whole chain and checks every new block.</dd>
+        <dt><b>Consensus</b></dt><dd>The rule by which the nodes agree which block comes next.</dd>
+        <dt><b>Smart contract</b></dt><dd>A program stored on the chain. Its entries are calls to it, and every node runs them in the same order.</dd>
+      </dl>
+    </div>
+
+    <div class="panel tinted">
+      <h3>What it gives, and what it does not</h3>
+      <ul class="plain">
+        <li><b>It gives</b> one order of entries that everybody sees, a history that cannot be rewritten quietly, and no keeper whom all the others must trust.</li>
+        <li><b>It does not</b> make an entry true. It records what was sent, and somebody can send nonsense.</li>
+        <li><b>It does not</b> make a program that writes to it correct. This is the question of this section.</li>
+        <li><b>It costs.</b> Many copies and a vote on every block are slower than one database. It is worth it where the parties have no keeper they all accept.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3>The example of this section</h3>
+      <p>A kindergarten has <b>one free place</b>, and families sign up for it. The list of sign-ups decides who gets it, so the list must be one that no family and no secretary can quietly change.</p>
+      <ol class="plain">
+        <li>Part 2: keep that list yourself, in a notebook and then as a chain, and try to forge it.</li>
+        <li>Part 3: the list becomes a program on the chain, and two families use it at the same moment.</li>
+        <li>Part 4: repair the program, and check the repair in every possible order of events.</li>
+        <li>Part 5: the same program on a real chain.</li>
+      </ol>
+    </div>
+  </div>
 
   <!-- ---------- part A: the ledger ---------- -->
   <div class="stack gap" id="t2-a">
@@ -446,8 +532,8 @@
 
     <div class="panel" data-ch="ledger">
       <h3>The same list as a chain</h3>
-      <p>Two things are different. Entries are collected into <b>blocks</b>, and every block carries the <b>fingerprint</b> of the block before it. And not one notebook exists but many copies, one on each <b>node</b>; a node accepts a new block only if the fingerprints fit.</p>
-      <p class="small">A fingerprint is a hash: a short number computed from the content. Change one letter of the content and the number is a different one. Here it is SHA-256 of the previous fingerprint and the entries, shortened to eight digits.</p>
+      <p>The notebook's list, kept the way the introduction showed: entries in <b>blocks</b>, every block with the <b>fingerprint</b> of the one before it, and a copy on each of three <b>nodes</b>. This copy is yours.</p>
+      <p class="small">The fingerprints are real: SHA-256 of the previous fingerprint and the entries, shortened to eight digits.</p>
 
       <div class="chain" id="bc-chain" tabindex="0" role="group" aria-label="Your copy of the chain. Scroll sideways to see all blocks."></div>
       <div class="nodes" id="bc-nodes" aria-live="polite"></div>
@@ -704,12 +790,61 @@ rule Claim:
   <p class="lead">A zero-knowledge proof convinces somebody that you know a solution, and shows them nothing of it.</p>
 
   <ol class="arc-def" hidden>
-    <li data-id="goal" data-title="A solution you will not show">The goal of this section: prove that you solved a puzzle, to somebody who never sees your solution. First a proof small enough to watch: a conversation after which the verifier is convinced and has learned nothing.</li>
+    <li data-id="intro" data-title="What is a zero-knowledge proof?">A way to convince somebody that a statement is true without handing over the reason why. This part says who takes part, what it is good for and what it costs. The rest of the section builds one, step by step.</li>
+    <li data-id="goal" data-title="A solution you will not show">The task of this section: prove that you solved a puzzle, to somebody who never sees your solution. First a proof small enough to watch: a conversation after which the verifier is convinced and has learned nothing.</li>
     <li data-id="circuits" data-title="Five small circuits">A proof system cannot read "no two queens attack each other". It reads equations, and only of one shape. Each lesson asks for a circuit, as code or as a picture, and the last one hides a bug that no honest test finds.</li>
     <li data-id="proof" data-title="From your circuit to a proof">A proof does not check your equations one by one. They are folded into a single equation between polynomials, and set-up, proof and verification work on that one equation.</li>
     <li data-id="board" data-title="Back to the board">The same three steps on a circuit of 297 equations: make a proof for your board, then check a proof that somebody else made. Their board never reaches you.</li>
     <li data-id="deeper" data-title="What a proof does and does not promise">Soundness, zero knowledge, the set-up, the cost, and what to read.</li>
   </ol>
+
+  <!-- ---------- introduction ---------- -->
+  <div class="stack gap" data-ch="intro">
+    <div class="panel">
+      <h3>The setting</h3>
+      <p>There are two parties. The <b>prover</b> knows something and makes a claim about it. The <b>verifier</b> wants to be sure that the claim is true. The ordinary way to convince somebody is to show them: the document, the password, the data. Then they are convinced, and they also have what you showed.</p>
+      <p>A zero-knowledge proof separates the two. Try both ways on one small claim: <b>"I am over 18."</b></p>
+      <div class="seg even" id="zi-mode" role="group" aria-label="How to convince the shop">
+        <button type="button" data-mode="show" aria-pressed="false">Show the ID card</button>
+        <button type="button" data-mode="proof" aria-pressed="false">Send a proof</button>
+      </div>
+      <div class="stage zk" id="zi-stage" aria-hidden="true"></div>
+      <p class="caption" id="zi-caption" aria-live="polite"></p>
+    </div>
+
+    <div class="panel">
+      <h3>Where it is used</h3>
+      <ul class="plain">
+        <li><b>Identity.</b> Prove one property of a signed document, such as an age, a citizenship or a diploma, without showing the document.</li>
+        <li><b>Payments on a public chain.</b> Everybody can read a blockchain. A proof can show that a transfer is valid, with enough money behind it and nothing spent twice, while the amount and the parties stay hidden.</li>
+        <li><b>Checking somebody else's computation.</b> An operator runs thousands of transactions and publishes a short proof that it ran them correctly. Checking the proof is far cheaper than running everything again. Here the short proof matters more than the secrecy.</li>
+        <li><b>Processes between companies.</b> Show that an internal decision followed the agreed rules without publishing the data it was based on. This is where the lab's work is [1, 2].</li>
+      </ul>
+    </div>
+
+    <div class="panel tinted">
+      <h3>What it promises, and what it costs</h3>
+      <ul class="plain">
+        <li><b>A true claim is accepted.</b> An honest prover always convinces the verifier.</li>
+        <li><b>A false claim is rejected</b>, except with a chance so small that it does not count.</li>
+        <li><b>Nothing else gets out.</b> The verifier learns that the claim is true, and no more.</li>
+        <li><b>The price:</b> the claim has to be written as a list of equations, making the proof is far more work than the computation itself, and some proof systems need keys that were set up beforehand. Checking a proof is cheap.</li>
+      </ul>
+      <p>It is the right tool when the verifier must not see the data, or cannot afford to repeat the computation. Where the data may simply be shown, showing it is easier.</p>
+    </div>
+
+    <div class="panel">
+      <h3>The example of this section</h3>
+      <p>The claim here is: <b>"I have solved this chess puzzle."</b> Nobody needs to keep a chess puzzle secret, but it is small enough to see through, and it has everything that the larger uses have.</p>
+      <ol class="plain">
+        <li>Part 2: a proof you can watch, as a conversation between prover and verifier.</li>
+        <li>Part 3: write claims as equations, the form a proof system reads.</li>
+        <li>Part 4: turn your equations into a real proof.</li>
+        <li>Part 5: prove your solution of the puzzle, and check somebody else's proof.</li>
+        <li>Part 6: what exactly such a proof promises.</li>
+      </ol>
+    </div>
+  </div>
 
   <div class="panel" id="zk-queens-intro" data-ch="goal">
     <h3>The puzzle</h3>
@@ -967,7 +1102,7 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
     <h3>Behind the three steps</h3>
     <details open>
       <summary>What a zero-knowledge proof promises</summary>
-      <p>The same three properties as in the colouring conversation of the first part, now for one message.</p>
+      <p>The same three properties as in the colouring conversation of part 2, now for one message.</p>
       <ul class="plain">
         <li><b>Completeness.</b> If the statement is true and both sides follow the rules, the verifier accepts.</li>
         <li><b>Soundness.</b> If the prover knows no witness, the verifier rejects, except with a negligible probability. In the conversation that probability was (8/9)<sup>k</sup> and fell with every round. Here it is fixed by the size of the numbers. For a SNARK it holds against provers with realistic computing power, which is why the last letters stand for "argument of knowledge" and not for "proof".</li>
@@ -1045,7 +1180,7 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
     <h4>Background</h4>
     <ol class="refs" start="3">
       <li>S. Goldwasser, S. Micali, C. Rackoff: <i>The Knowledge Complexity of Interactive Proof Systems.</i> STOC 1985, pp. 291–304. <a href="https://doi.org/10.1145/22145.22178" target="_blank" rel="noopener">doi:10.1145/22145.22178</a>. Journal version: SIAM Journal on Computing 18(1), 1989. <a href="https://doi.org/10.1137/0218012" target="_blank" rel="noopener">doi:10.1137/0218012</a>. The definition of zero knowledge.</li>
-      <li>O. Goldreich, S. Micali, A. Wigderson: <i>Proofs that Yield Nothing But Their Validity or All Languages in NP Have Zero-Knowledge Proof Systems.</i> Journal of the ACM 38(3), 1991, pp. 690–728. <a href="https://doi.org/10.1145/116825.116852" target="_blank" rel="noopener">doi:10.1145/116825.116852</a>. The colouring protocol of the first part.</li>
+      <li>O. Goldreich, S. Micali, A. Wigderson: <i>Proofs that Yield Nothing But Their Validity or All Languages in NP Have Zero-Knowledge Proof Systems.</i> Journal of the ACM 38(3), 1991, pp. 690–728. <a href="https://doi.org/10.1145/116825.116852" target="_blank" rel="noopener">doi:10.1145/116825.116852</a>. The colouring protocol of part 2.</li>
       <li>A. Fiat, A. Shamir: <i>How To Prove Yourself: Practical Solutions to Identification and Signature Problems.</i> CRYPTO '86, LNCS 263, Springer, 1987, pp. 186–194. <a href="https://doi.org/10.1007/3-540-47721-7_12" target="_blank" rel="noopener">doi:10.1007/3-540-47721-7_12</a>. The challenge as a hash.</li>
       <li>R. Gennaro, C. Gentry, B. Parno, M. Raykova: <i>Quadratic Span Programs and Succinct NIZKs without PCPs.</i> EUROCRYPT 2013, pp. 626–645. <a href="https://doi.org/10.1007/978-3-642-38348-9_37" target="_blank" rel="noopener">doi:10.1007/978-3-642-38348-9_37</a>. From constraints to one polynomial equation.</li>
       <li>J. Groth: <i>On the Size of Pairing-Based Non-interactive Arguments.</i> EUROCRYPT 2016, pp. 305–326. <a href="https://doi.org/10.1007/978-3-662-49896-5_11" target="_blank" rel="noopener">doi:10.1007/978-3-662-49896-5_11</a>. The proof system used in this section.</li>
@@ -1063,26 +1198,27 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
   <span>Third-party code: snarkjs (GPL-3.0), qrcode-generator (MIT). No data leaves this page.</span>
 </footer>
 
-<script src="js/config.js?v=18"></script>
-<script src="js/sources.js?v=18"></script>
-<script src="js/sha256.js?v=18"></script>
-<script src="js/task1-engine.js?v=18"></script>
-<script src="js/task1-model.js?v=18"></script>
-<script src="js/task2-engine.js?v=18"></script>
-<script src="vendor/qrcode.js?v=18"></script>
-<script src="js/app.js?v=18"></script>
-<script src="js/task1.js?v=18"></script>
-<script src="js/task1-build.js?v=18"></script>
-<script src="js/worlds.js?v=18"></script>
-<script src="js/modes.js?v=18"></script>
-<script src="js/chain.js?v=18"></script>
-<script src="js/quorum.js?v=18"></script>
-<script src="js/task2.js?v=18"></script>
-<script src="js/circuit-engine.js?v=18"></script>
-<script src="js/zklib.js?v=18"></script>
-<script src="js/task3.js?v=18"></script>
-<script src="js/task3-course.js?v=18"></script>
-<script src="js/zk-colour.js?v=18"></script>
-<script src="js/arc.js?v=18"></script>
+<script src="js/config.js?v=23"></script>
+<script src="js/sources.js?v=23"></script>
+<script src="js/sha256.js?v=23"></script>
+<script src="js/task1-engine.js?v=23"></script>
+<script src="js/task1-model.js?v=23"></script>
+<script src="js/task2-engine.js?v=23"></script>
+<script src="vendor/qrcode.js?v=23"></script>
+<script src="js/app.js?v=23"></script>
+<script src="js/task1.js?v=23"></script>
+<script src="js/task1-build.js?v=23"></script>
+<script src="js/worlds.js?v=23"></script>
+<script src="js/modes.js?v=23"></script>
+<script src="js/chain.js?v=23"></script>
+<script src="js/intro.js?v=23"></script>
+<script src="js/quorum.js?v=23"></script>
+<script src="js/task2.js?v=23"></script>
+<script src="js/circuit-engine.js?v=23"></script>
+<script src="js/zklib.js?v=23"></script>
+<script src="js/task3.js?v=23"></script>
+<script src="js/task3-course.js?v=23"></script>
+<script src="js/zk-colour.js?v=23"></script>
+<script src="js/arc.js?v=23"></script>
 </body>
 </html>

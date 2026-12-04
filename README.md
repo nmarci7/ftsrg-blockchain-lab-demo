@@ -12,9 +12,9 @@ Every section is one arc: a short sequence of blocks, one block on the screen at
 
 | | Section | Question | The blocks |
 |---|---|---|---|
-| 1 | Design-time modelling and analysis | Can a failure reach the output? | Muddy children and possible worlds (the puzzle, the Kripke model, formulas of your own evaluated on it); from worlds to candidate systems, with a first guard and the same analysis as a logic program (ASP); guarding three agent systems, testing against analysis, reasoning backwards from an incident; building the model from a written description; several failure modes and what the full method adds. |
-| 2 | Blockchain | Can the last place be given twice? | A record that nobody owns (a notebook, the same list as a hash chain with real SHA-256, and the quorum arithmetic of consensus); a contract and two honest booking apps racing for one place, with the state graph of every order; four repairs checked over every order, for safety and for liveness, then against a caller that keeps to no program, and from enumeration to proof; the contracts on a real chain. |
-| 3 | Zero-knowledge proofs | Can you prove it without showing it? | The goal (a queens board you will not show) and a zero-knowledge proof by conversation, with an honest prover, a cheating one and a simulator; statements as equations, five small circuits and a missing-constraint hunt; from constraints to one polynomial equation and a real Groth16 proof of your own circuit; the proof for the board and the verifier's side; what a proof promises, knowledge extraction, and the verifier's equation. |
+| 1 | Design-time modelling and analysis | Can a failure reach the output? | Classical systems and error propagation analysis (two systems without AI); a language model joins (three agent systems, and testing against analysis); muddy children and possible worlds (the puzzle, the Kripke model, formulas of your own); what we know about the guards (candidates, certificates, the same analysis as a logic program, reasoning backwards from an incident); building the model from a written description on a drag-and-drop canvas; several failure modes and what the full method adds. |
+| 2 | Blockchain | Can the last place be given twice? | What a blockchain is, with an animated walk from entries to a chain; a record that nobody owns (a notebook, the same list as a hash chain with real SHA-256, and the quorum arithmetic of consensus); a contract and two honest booking apps racing for one place, with the state graph of every order; four repairs checked over every order, for safety and for liveness, then against a caller that keeps to no program, and from enumeration to proof; the contracts on a real chain. |
+| 3 | Zero-knowledge proofs | Can you prove it without showing it? | What a zero-knowledge proof is, who takes part and where it is used; the task (a queens board you will not show) and a zero-knowledge proof by conversation, with an honest prover, a cheating one and a simulator; statements as equations, five small circuits and a missing-constraint hunt; from constraints to one polynomial equation and a real Groth16 proof of your own circuit; the proof for the board and the verifier's side; what a proof promises, knowledge extraction, and the verifier's equation. |
 
 The last block of each section lists the literature, the research group's papers first.
 
@@ -33,11 +33,12 @@ index.html            the whole page; one <section> per view
 css/style.css         all styles; light and dark palette
 js/app.js             helpers and the hash router
 js/arc.js             the arc of each section, block by block
+js/intro.js           the animated introductions of sections 2 and 3
 js/worlds.js          section 1: muddy children
 js/task1-engine.js    section 1: failure propagation, candidates, the answer per output, levels
 js/task1-model.js     section 1: the modelling cases, model comparison, layout
 js/task1.js           section 1: the guard game
-js/task1-build.js     section 1: the model builder
+js/task1-build.js     section 1: the model builder, a canvas with a palette (drag to add, move and connect)
 js/modes.js           section 1: the table of three failure modes
 js/chain.js           section 2: notebook and hash chain
 js/quorum.js          section 2: quorum sizes for stopping and lying nodes
@@ -67,6 +68,7 @@ for f in tests/*.cjs; do node "$f"; done
 ## Changing things
 
 - `index.html` loads every script and the stylesheet with `?v=N`. Raise the number when you change one of them, so that browsers do not keep the old copy.
+- The rail of a section shows where the reader is. It does not mark parts as done: the page is opened by many people, and a tick from an earlier visit would say nothing about this one.
 - The blocks of a section are listed in its `<ol class="arc-def">` in `index.html`; an element with `data-ch="id1 id2"` is shown only in those blocks.
 - A new case for the modelling step of section 1 goes into `CASES` in `js/task1-model.js`: the sentences, a reference model whose arrows name the sentence that states them, one hint per flow, and a guard budget. `tests/model.cjs` checks that the reference is consistent and the budget is enough.
 - After hosting the page somewhere else, the address can be put into `js/config.js` as `LAB_SITE_URL`; proof QR codes then point there. Left empty, they use the address the page was opened from.
