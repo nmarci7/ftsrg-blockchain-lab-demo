@@ -1,4 +1,4 @@
-/* Section 2, part A: a notebook that can be rewritten, and the same list as a hash chain.
+/* Section 2, part A: a treasurer's list that can be rewritten, and the same list as a hash chain.
  *
  * A block is { prev, entries }. Its fingerprint is SHA-256 of prev and the entries; the next block
  * stores that fingerprint as its own prev. "Your copy" can be tampered with; two other nodes keep
@@ -42,9 +42,9 @@
   function copy(chain) { return chain.map(function (b) { return { prev: b.prev, entries: b.entries.slice() }; }); }
   function start() {
     var c = [];
-    append(c, ['The list is opened']);
-    append(c, ['Kovács family signs up', 'Nagy family signs up']);
-    append(c, ['Szabó family signs up']);
+    append(c, ['The treasury is opened']);
+    append(c, ['Kata pays in 300', 'Máté pays in 200']);
+    append(c, ['Pay 120 for hosting']);
     return c;
   }
 
@@ -58,15 +58,15 @@
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
 
   // ---- the notebook ----
-  var NOTEBOOK = ['Monday 08:02 · Kovács family', 'Monday 08:05 · Nagy family', 'Monday 09:30 · Szabó family'];
-  var REWRITTEN = ['Monday 08:02 · Szabó family', 'Monday 08:05 · Kovács family', 'Monday 09:30 · Nagy family'];
+  var NOTEBOOK = ['Monday 08:02 · Kata paid in 300', 'Monday 08:05 · Máté paid in 200', 'Monday 09:30 · 120 paid out for hosting'];
+  var REWRITTEN = ['Monday 08:02 · Kata paid in 300', 'Monday 08:05 · Máté paid in 200', 'Monday 09:30 · 420 paid out for hosting'];
   var rewritten = false;
   function notebook() {
     var box = $('bc-notebook');
     clear(box);
     (rewritten ? REWRITTEN : NOTEBOOK).forEach(function (t) { box.appendChild(Lab.el('li', { text: t })); });
     $('bc-nb-note').textContent = rewritten ?
-      'The Szabó family is first now. Look at the page: nothing on it shows that it used to say something else. Only somebody who remembers the old page could object, and it would be their word against the notebook.' : '';
+      'The list now says that 420 went out, not 120. Look at it: nothing shows that it used to say something else. Only somebody who remembers the old list could object, and it would be their word against the treasurer\'s.' : '';
     $('bc-nb-swap').disabled = rewritten;
     $('bc-nb-reset').disabled = !rewritten;
   }
@@ -74,8 +74,8 @@
   $('bc-nb-reset').addEventListener('click', function () { rewritten = false; notebook(); });
 
   // ---- the chain ----
-  var FAMILIES = ['Tóth', 'Varga', 'Kiss', 'Molnár', 'Balogh', 'Papp', 'Juhász', 'Vass', 'Fehér', 'Simon'];
-  var mine = start(), honest = start(), waiting = [], nextFamily = 0;
+  var ENTRIES = ['Lili pays in 150', 'Pay 80 for the domain', 'Zsófi pays in 100', 'Pay 60 for stickers', 'Áron pays in 250', 'Pay 200 for the audit', 'Emma pays in 120', 'Pay 90 for the meetup', 'Dani pays in 180', 'Pay 40 for printing'];
+  var mine = start(), honest = start(), waiting = [], nextEntry = 0;
   var seen = Lab.load('t2.ledger', {});            // which experiments were done: swapped, rewritten, compared
 
   function mark(what) {
@@ -150,13 +150,13 @@
   }
 
   function rewrite(i) {
-    mine[i].entries[0] = 'Lakatos family signs up';
+    mine[i].entries[0] = 'Pay 900 to an unknown address';
     mark('rewritten');
     render();
   }
   var swapped = false;
   $('bc-add').addEventListener('click', function () {
-    waiting.push(FAMILIES[nextFamily++ % FAMILIES.length] + ' family signs up');
+    waiting.push(ENTRIES[nextEntry++ % ENTRIES.length]);
     render();
   });
   $('bc-swap').addEventListener('click', function () { waiting.reverse(); swapped = true; render(); });

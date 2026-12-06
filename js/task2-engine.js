@@ -1,7 +1,7 @@
-/* Task 2 engine: two agents race for the last place in a registry.
+/* Task 2 engine: two payment agents of a DAO and one invoice that its treasury owes.
  *
  * Each agent runs a short fixed program of calls. The order in which the calls of the two
- * agents reach the registry is not theirs to choose. A variant is safe if no ordering lets
+ * agents reach the treasury is not theirs to choose. A variant is safe if no ordering lets
  * both agents accept.
  */
 (function (root) {
@@ -12,79 +12,79 @@
   var VARIANTS = {
     twoStep: {
       id: 'twoStep',
-      name: 'Two registry steps',
+      name: 'Two treasury steps',
       init: function () { return { active: true }; },
-      show: function (st) { return 'active = ' + st.active; },
+      show: function (st) { return 'open = ' + st.active; },
       steps: [
-        { id: 'check', label: 'check()', kind: 'read',
-          run: function (st, me) { me.saw = st.active; if (!me.saw) me.stopped = true; return me.saw ? 'returns true: the place is free' : 'returns false: the place is taken'; } },
-        { id: 'revoke', label: 'revoke()', kind: 'tx',
-          run: function (st, me) { st.active = false; me.accepted = true; return 'sets active = false; the family is told that the place is theirs'; } }
+        { id: 'check', label: 'isOpen()', kind: 'read',
+          run: function (st, me) { me.saw = st.active; if (!me.saw) me.stopped = true; return me.saw ? 'returns true: the invoice is open' : 'returns false: the invoice is paid'; } },
+        { id: 'revoke', label: 'pay()', kind: 'tx',
+          run: function (st, me) { st.active = false; me.accepted = true; return 'sets open = false; the payment goes out'; } }
       ]
     },
     recheck: {
       id: 'recheck',
-      name: 'Check again just before revoking',
+      name: 'Ask again just before paying',
       init: function () { return { active: true }; },
-      show: function (st) { return 'active = ' + st.active; },
+      show: function (st) { return 'open = ' + st.active; },
       steps: [
-        { id: 'check', label: 'check()', kind: 'read',
-          run: function (st, me) { if (!st.active) me.stopped = true; return st.active ? 'returns true' : 'returns false: the app gives up'; } },
-        { id: 'check2', label: 'check() again', kind: 'read',
-          run: function (st, me) { if (!st.active) me.stopped = true; return st.active ? 'returns true' : 'returns false: the app gives up'; } },
-        { id: 'revoke', label: 'revoke()', kind: 'tx',
-          run: function (st, me) { st.active = false; me.accepted = true; return 'sets active = false; the family is told that the place is theirs'; } }
+        { id: 'check', label: 'isOpen()', kind: 'read',
+          run: function (st, me) { if (!st.active) me.stopped = true; return st.active ? 'returns true' : 'returns false: the agent stops'; } },
+        { id: 'check2', label: 'isOpen() again', kind: 'read',
+          run: function (st, me) { if (!st.active) me.stopped = true; return st.active ? 'returns true' : 'returns false: the agent stops'; } },
+        { id: 'revoke', label: 'pay()', kind: 'tx',
+          run: function (st, me) { st.active = false; me.accepted = true; return 'sets open = false; the payment goes out'; } }
       ]
     },
     reserve: {
       id: 'reserve',
-      name: 'Reserve first, then revoke',
+      name: 'Reserve first, then pay',
       init: function () { return { active: true, reservedBy: null }; },
-      show: function (st) { return 'active = ' + st.active + ', reservedBy = ' + (st.reservedBy || 'nobody'); },
+      show: function (st) { return 'open = ' + st.active + ', reservedBy = ' + (st.reservedBy || 'nobody'); },
       steps: [
-        { id: 'check', label: 'check()', kind: 'read',
-          run: function (st, me) { if (!st.active) me.stopped = true; return st.active ? 'returns true' : 'returns false: the app gives up'; } },
+        { id: 'check', label: 'isOpen()', kind: 'read',
+          run: function (st, me) { if (!st.active) me.stopped = true; return st.active ? 'returns true' : 'returns false: the agent stops'; } },
         { id: 'reserve', label: 'reserve()', kind: 'tx',
           run: function (st, me, who) { st.reservedBy = who; return 'sets reservedBy = ' + who; } },
-        { id: 'revoke', label: 'revoke()', kind: 'tx',
+        { id: 'revoke', label: 'pay()', kind: 'tx',
           run: function (st, me, who) {
             if (st.reservedBy !== who) { me.stopped = true; return 'reverts: reserved by ' + st.reservedBy; }
-            st.active = false; me.accepted = true; return 'sets active = false; the family is told that the place is theirs';
+            st.active = false; me.accepted = true; return 'sets open = false; the payment goes out';
           } }
       ]
     },
-    // safe, and often useless: each app announces its interest first and gives up when it sees another one
+    // safe, and often useless: each agent announces that it is about to pay and stops when it sees another one
     flags: {
       id: 'flags',
       name: 'Announce first, then look',
       init: function () { return { active: true, interested: [] }; },
-      show: function (st) { return 'active = ' + st.active + ', interested = ' + (st.interested.length ? st.interested.join(' and ') : 'nobody'); },
+      show: function (st) { return 'open = ' + st.active + ', announced = ' + (st.interested.length ? st.interested.join(' and ') : 'nobody'); },
       steps: [
         { id: 'announce', label: 'announce()', kind: 'tx',
-          run: function (st, me, who) { if (st.interested.indexOf(who) < 0) { st.interested.push(who); st.interested.sort(); } return 'adds ' + who + ' to the list of interested families'; } },
+          run: function (st, me, who) { if (st.interested.indexOf(who) < 0) { st.interested.push(who); st.interested.sort(); } return 'adds ' + who + ' to the list of agents about to pay'; } },
         { id: 'others', label: 'others()', kind: 'read',
           run: function (st, me, who) {
             var rest = st.interested.filter(function (x) { return x !== who; });
             if (rest.length) me.stopped = true;
-            return rest.length ? 'returns ' + rest.join(', ') + ': the app gives up' : 'returns nobody else';
+            return rest.length ? 'returns ' + rest.join(', ') + ': the agent stops' : 'returns nobody else';
           } },
-        { id: 'revoke', label: 'revoke()', kind: 'tx',
-          run: function (st, me) { st.active = false; me.accepted = true; return 'sets active = false; the family is told that the place is theirs'; } }
+        { id: 'revoke', label: 'pay()', kind: 'tx',
+          run: function (st, me) { st.active = false; me.accepted = true; return 'sets open = false; the payment goes out'; } }
       ]
     },
     atomic: {
       id: 'atomic',
       name: 'One atomic test-and-set',
       init: function () { return { active: true, holder: null }; },
-      show: function (st) { return 'active = ' + st.active + ', holder = ' + (st.holder || 'nobody'); },
+      show: function (st) { return 'open = ' + st.active + ', paidBy = ' + (st.holder || 'nobody'); },
       steps: [
-        { id: 'check', label: 'check()', kind: 'read',
-          run: function (st, me) { if (!st.active) me.stopped = true; return st.active ? 'returns true' : 'returns false: the app gives up'; } },
-        { id: 'claim', label: 'claim()', kind: 'tx',
+        { id: 'check', label: 'isOpen()', kind: 'read',
+          run: function (st, me) { if (!st.active) me.stopped = true; return st.active ? 'returns true' : 'returns false: the agent stops'; } },
+        { id: 'claim', label: 'payIfOpen()', kind: 'tx',
           run: function (st, me, who) {
-            if (!st.active) { me.stopped = true; return 'reverts: already taken'; }
+            if (!st.active) { me.stopped = true; return 'reverts: already paid'; }
             st.active = false; st.holder = who; me.accepted = true;
-            return 'tests and sets in one step: holder = ' + who;
+            return 'tests and sets in one step: paidBy = ' + who + '; the payment goes out';
           } }
       ]
     }
@@ -135,7 +135,7 @@
   }
 
   // The state graph: every state some ordering can reach, and the calls that lead from one to the next.
-  // Two orderings that leave the registry and both agents in the same condition meet in one node.
+  // Two orderings that leave the treasury and both agents in the same condition meet in one node.
   function stateKey(variantId, order) {
     var r = run(variantId, order);
     var a = order.filter(function (w) { return w === 'A'; }).length;
@@ -170,13 +170,13 @@
   }
 
   // ---- a caller that keeps to no program ------------------------------------------
-  // Family A's app stays honest. The other caller may send any transaction the contract offers, in any
-  // order, `limit` of them. It "took the place" when one of its transactions did what the honest app
-  // would have told its family about. Questions are left out: they change nothing.
+  // Agent A stays honest. The other caller may send any transaction the contract offers, in any
+  // order, `limit` of them. It "paid" when one of its transactions did what the honest agent
+  // would have reported as a payment. Questions are left out: they change nothing.
   function openCalls(variantId) {
     return VARIANTS[variantId].steps.filter(function (s) { return s.kind === 'tx'; });
   }
-  // seq: 'A' for the honest app's next step, or the id of a transaction sent by the other caller
+  // seq: 'A' for the honest agent's next step, or the id of a transaction sent by the other caller
   function runOpen(variantId, seq) {
     var v = VARIANTS[variantId], st = v.init(), a = { pc: 0 }, took = false, trace = [];
     seq.forEach(function (x) {
@@ -188,7 +188,7 @@
         who = 'B'; step = v.steps.filter(function (s) { return s.id === x; })[0];
         var m = {};
         text = step.run(st, m, 'B');
-        if (m.accepted) { took = true; text = text.replace('the family is told that the place is theirs', 'the transaction went through'); }
+        if (m.accepted) { took = true; text = text.replace('the payment goes out', 'the transaction went through'); }
       }
       trace.push({ who: who, step: step.id, label: step.label, kind: step.kind, text: text, skipped: skipped, state: v.show(st) });
     });

@@ -1,7 +1,7 @@
 /* One arc per section: the section is a sequence of steps, and one step is on the screen at a time.
  *
  * In the page, a section with `data-arc` lists its steps in <ol class="arc-def"> (id, title, one sentence that
- * says why this step comes now). Any element of the section with data-ch="id1 id2" is shown only in those steps.
+ * says why this step comes now; an optional data-strand names the field the step belongs to and is shown beside the count). Any element of the section with data-ch="id1 id2" is shown only in those steps.
  * The section's own script can register Lab.arc.hooks[name] = { enter(id), done(id) }: `enter` puts its widgets
  * into the state the step needs. The rail shows where the reader is; it does not mark parts as done, because
  * the same page is opened by many people and a tick from an earlier visit would say nothing about this one.
@@ -16,7 +16,7 @@
   function build(view) {
     var name = view.id.replace('view-', ''), def = view.querySelector('.arc-def');
     var steps = [].map.call(def.querySelectorAll('li'), function (li) {
-      return { id: li.getAttribute('data-id'), title: li.getAttribute('data-title'), lead: li.textContent.trim() };
+      return { id: li.getAttribute('data-id'), title: li.getAttribute('data-title'), strand: li.getAttribute('data-strand'), lead: li.textContent.trim() };
     });
     var rail = Lab.el('ol', { 'class': 'arc-rail', 'aria-label': 'Parts of this section' });
     var count = Lab.el('span', { 'class': 'arc-count' });
@@ -69,7 +69,7 @@
       n.classList.toggle('arc-off', !on);
     });
     var s = arc.steps[i];
-    arc.count.textContent = 'Part ' + (i + 1) + ' of ' + arc.steps.length;
+    arc.count.textContent = 'Part ' + (i + 1) + ' of ' + arc.steps.length + (s.strand ? ' · ' + s.strand : '');
     arc.title.textContent = s.title;
     arc.lead.textContent = s.lead;
     arc.back.hidden = i === 0;

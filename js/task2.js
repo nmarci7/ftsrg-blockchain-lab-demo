@@ -1,4 +1,4 @@
-/* Section 2, parts B and C: let the calls of two booking apps arrive in an order of your choice, then check
+/* Section 2, parts B and C: let the calls of two payment agents arrive in an order of your choice, then check
    a fix over every order. Both parts draw the state graph of the protocol: every snapshot some order can
    reach. An order is a path through it from the top to the bottom row. Part A (the ledger) is in chain.js. */
 (function () {
@@ -53,7 +53,7 @@
       var cls = 'ledge ' + e.who + (pathEdges[e.id] ? ' on' : '') + (opts.showBad && e.bad ? ' bad' : '') + (next ? ' next' : '');
       root.appendChild(svg('line', { 'class': cls, x1: p.x, y1: p.y, x2: q.x, y2: q.y }));
       if (next) {
-        var label = 'Let the next call of family ' + e.who + ' arrive';
+        var label = 'Let the next call of agent ' + e.who + ' arrive';
         var hit = svg('line', { 'class': 'lhit', x1: p.x, y1: p.y, x2: q.x, y2: q.y, tabindex: 0, role: 'button', 'aria-label': label });
         hit.addEventListener('click', function () { opts.onMove(e.who); });
         hit.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); opts.onMove(e.who); } });
@@ -64,7 +64,7 @@
     g.nodes.forEach(function (nd) {
       var p = pos[nd.key], cls = 'lnode' + (onPath[nd.key] ? ' on' : '') + (nd.key === here ? ' here' : '');
       var grp = svg('g', { 'class': cls + (nd.end ? ' end ' + (nd.double ? 'bad' : nd.accepted.length ? 'ok' : 'none') : '') });
-      var said = nd.end ? (nd.double ? 'both families got the place' : nd.accepted.length ? 'only family ' + nd.accepted[0] + ' got the place' : 'nobody got the place') : nd.a + ' calls of A and ' + nd.b + ' of B have arrived';
+      var said = nd.end ? (nd.double ? 'both agents paid' : nd.accepted.length ? 'only agent ' + nd.accepted[0] + ' paid' : 'nobody paid') : nd.a + ' calls of A and ' + nd.b + ' of B have arrived';
       grp.appendChild(svg('title', {}, said + '; ' + nd.show));
       if (nd.end) {
         grp.appendChild(svg('rect', { x: p.x - 17, y: p.y - 11, width: 34, height: 22, rx: 11 }));
@@ -85,7 +85,7 @@
     clear(table);
     if (!result.trace.length) return;
     table.className = 'trace';
-    table.appendChild(Lab.el('thead', {}, [Lab.el('tr', {}, ['Call', 'What happens, and the registry afterwards'].map(function (h) { return Lab.el('th', { text: h }); }))]));
+    table.appendChild(Lab.el('thead', {}, [Lab.el('tr', {}, ['Call', 'What happens, and the treasury afterwards'].map(function (h) { return Lab.el('th', { text: h }); }))]));
     var body = Lab.el('tbody');
     result.trace.forEach(function (t, i) {
       body.appendChild(Lab.el('tr', {}, [
@@ -112,7 +112,7 @@
     renderStep1(true);
   }
 
-  // the scene: the contract's variable, the blocks so far, and what each family's app has done and remembers
+  // the scene: the contract's variable, the blocks so far, and what each payment agent has done and remembers
   function renderStep1(fresh) {
     var v = T.VARIANTS.twoStep, box = $('t2-agents'), total = 2 * v.steps.length;
     var r = T.run('twoStep', order);
@@ -121,9 +121,9 @@
     r.trace.forEach(function (t, i) { if (t.kind === 'tx' && !t.skipped) { blocks.push(t); blockOf[i] = blocks.length; } });
     var con = $('t2-contract');
     clear(con);
-    con.appendChild(Lab.el('span', { 'class': 'cap', text: 'Registry contract' }));
+    con.appendChild(Lab.el('span', { 'class': 'cap', text: 'Treasury contract' }));
     con.appendChild(Lab.el('span', { 'class': 'var' + (fresh && blocks.length && r.trace[r.trace.length - 1].kind === 'tx' ? ' flash' : '') }, [
-      Lab.el('code', { text: 'active = ' }), Lab.el('b', { 'class': String(r.st.active), text: String(r.st.active) })
+      Lab.el('code', { text: 'open = ' }), Lab.el('b', { 'class': String(r.st.active), text: String(r.st.active) })
     ]));
     var strip = $('t2-strip');
     clear(strip);
@@ -139,10 +139,10 @@
     T.AGENTS.forEach(function (who) {
       var own = [];
       r.trace.forEach(function (t, i) { if (t.who === who) own.push({ t: t, i: i }); });
-      var col = Lab.el('div', { 'class': 'agent ' + who }, [Lab.el('h4', {}, [Lab.el('span', { 'class': 'who ' + who, text: who }), ' Family ' + who + '\'s app'])]);
+      var col = Lab.el('div', { 'class': 'agent ' + who }, [Lab.el('h4', {}, [Lab.el('span', { 'class': 'who ' + who, text: who }), ' Payment agent ' + who])]);
       v.steps.forEach(function (s, k) {
         if (k < own.length) {
-          var t = own[k].t, say = t.skipped ? 'not sent' : t.kind === 'read' ? (r.me[who].saw ? 'answer: free' : 'answer: taken') : 'in block ' + blockOf[own[k].i];
+          var t = own[k].t, say = t.skipped ? 'not sent' : t.kind === 'read' ? (r.me[who].saw ? 'answer: open' : 'answer: paid') : 'in block ' + blockOf[own[k].i];
           col.appendChild(Lab.el('div', { 'class': 'did' + (t.skipped ? ' skipped' : '') }, [Lab.el('code', { text: (k + 1) + ' ' + s.label }), Lab.el('span', { text: say })]));
         } else {
           col.appendChild(Lab.el('button', {
@@ -158,8 +158,8 @@
       });
       var told = own.length === v.steps.length;
       col.appendChild(Lab.el('div', { 'class': 'told' + (told ? (r.me[who].accepted ? ' yes' : ' no') : '') ,
-        text: told ? (r.me[who].accepted ? '"The place is yours."' : 'The app gave up.') :
-              own.length ? (r.me[who].saw ? 'Remembers: the place is free.' : 'Remembers: the place is taken.') : 'Remembers nothing yet.' }));
+        text: told ? (r.me[who].accepted ? 'Reports: paid 500 tokens.' : 'The agent stopped.') :
+              own.length ? (r.me[who].saw ? 'Remembers: the invoice is open.' : 'Remembers: the invoice is paid.') : 'Remembers nothing yet.' }));
       box.appendChild(col);
     });
 
@@ -174,11 +174,11 @@
       out.appendChild(document.createTextNode(order.length ? order.length + ' of ' + total + ' calls have arrived.' : 'No call has arrived yet.'));
     } else if (r.double) {
       out.className = 'result bad';
-      out.appendChild(document.createTextNode('Both families were told that the place is theirs.'));
-      out.appendChild(Lab.el('p', { text: 'Each check() was answered correctly: the place was free at that moment. Both questions were asked before either revoke() arrived. The fault is in the order of the calls, not in any single call, and the chain recorded all of it faithfully.' }));
+      out.appendChild(document.createTextNode('Both agents paid: 1000 tokens left the treasury for one invoice of 500.'));
+      out.appendChild(Lab.el('p', { text: 'Each isOpen() was answered correctly: the invoice was open at that moment. Both questions were asked before either pay() arrived. The fault is in the order of the calls, not in any single call, and the chain recorded all of it faithfully.' }));
       if (!Lab.load('t2.found', false)) { Lab.save('t2.found', true); refreshSteps(); }
     } else {
-      out.appendChild(document.createTextNode('Only family ' + r.accepted[0] + ' was told that the place is theirs. This order is safe.'));
+      out.appendChild(document.createTextNode('Only agent ' + r.accepted[0] + ' paid, and the other one stopped. This order is safe.'));
       out.appendChild(Lab.el('p', { text: 'Start again and let the calls arrive in another order.' }));
     }
     $('t2-undo').disabled = !order.length;
@@ -190,14 +190,14 @@
 
   // ---------------------------------------------------------------- step 2
   var FIXES = [
-    { id: 'recheck', title: 'Check again just before revoking',
-      code: '// contract unchanged\n\n// the booking app:\n//   if (registry.check()\n//       && registry.check()) {\n//       registry.revoke();\n//       tell the family\n//   }' },
+    { id: 'recheck', title: 'Ask again just before paying',
+      code: '// contract unchanged\n\n// the payment agent:\n//   if (treasury.isOpen()\n//       && treasury.isOpen()) {\n//       treasury.pay();\n//       report the payment\n//   }' },
     { id: 'flags', title: 'Announce first, then look',
-      code: 'address[] public interested;\n\nfunction announce() external {\n    interested.push(msg.sender);\n}\n\nfunction others() external view\n    returns (address[] memory) {\n    // everybody on the list but the caller\n}\n\n// the booking app:\n//   announce();\n//   if (others() is empty) {\n//       revoke();\n//       tell the family\n//   }' },
+      code: 'address[] public announced;\n\nfunction announce() external {\n    announced.push(msg.sender);\n}\n\nfunction others() external view\n    returns (address[] memory) {\n    // everybody on the list but the caller\n}\n\n// the payment agent:\n//   announce();\n//   if (others() is empty) {\n//       pay();\n//       report the payment\n//   }' },
     { id: 'atomic', title: 'Test and set in one call',
-      code: 'function claim() external {\n    require(active, "already taken");\n    active = false;\n    holder = msg.sender;\n}\n\n// the booking app: check(); claim();\n//   tell the family if claim()\n//   did not revert' },
-    { id: 'reserve', title: 'Reserve first, then revoke',
-      code: 'address public reservedBy;\n\nfunction reserve() external {\n    reservedBy = msg.sender;\n}\n\nfunction revoke() external {\n    require(reservedBy == msg.sender,\n            "not yours");\n    active = false;\n}\n\n// the booking app:\n//   check(); reserve(); revoke();\n//   tell the family if revoke()\n//   did not revert' }
+      code: 'function payIfOpen() external {\n    require(open, "already paid");\n    open = false;\n    paidBy = msg.sender;\n}\n\n// the payment agent:\n//   isOpen(); payIfOpen();\n//   report the payment if\n//   payIfOpen() did not revert' },
+    { id: 'reserve', title: 'Reserve first, then pay',
+      code: 'address public reservedBy;\n\nfunction reserve() external {\n    reservedBy = msg.sender;\n}\n\nfunction pay() external {\n    require(reservedBy == msg.sender,\n            "not yours");\n    open = false;\n}\n\n// the payment agent:\n//   isOpen(); reserve(); pay();\n//   report the payment if pay()\n//   did not revert' }
   ];
   var chosen = null, timer = null;
 
@@ -235,10 +235,10 @@
     var out = $('t2-check-out'), c = T.check(chosen), g = graphOf(chosen);
     clear(out);
     drawMap($('t2-map2'), chosen, { showBad: true, counts: true });
-    $('t2-walk').textContent = c.total + ' orders followed, through ' + g.nodes.length + ' snapshots.' + (c.broken ? ' Red: from here some order still gives the place twice.' : '');
+    $('t2-walk').textContent = c.total + ' orders followed, through ' + g.nodes.length + ' snapshots.' + (c.broken ? ' Red: from here some order still pays the invoice twice.' : '');
     var box = Lab.el('div', { 'class': 'result ' + (c.broken ? 'bad' : c.nobody ? 'warn' : 'good') }, [
       Lab.el('div', { 'class': 'count', text: c.broken + ' of ' + c.total }),
-      document.createTextNode(c.broken ? 'orders give the place to both families.' : 'orders give the place twice.')
+      document.createTextNode('orders pay the invoice twice.')
     ]);
     if (c.broken) {
       box.appendChild(Lab.el('p', { text: 'The window between the test and the update is still there; it only moved. One of the orders that breaks it:' }));
@@ -247,11 +247,11 @@
       traceTable(table, T.run(chosen, c.example));
       out.appendChild(Lab.el('div', { 'class': 'scroll', style: 'margin-top:10px' }, [table]));
     } else if (c.nobody) {
-      box.appendChild(Lab.el('p', { text: 'Safe: no order gives the place twice. But in ' + c.nobody + ' of the ' + c.total + ' orders nobody gets it. Both apps announced before either of them looked, each saw the other, and both gave up. The bottom row of the picture shows these orders as "–".' }));
-      box.appendChild(Lab.el('p', { text: 'A protocol that never does anything wrong and often does nothing is not a repair. "Never twice" was only half of what the kindergarten wants.' }));
+      box.appendChild(Lab.el('p', { text: 'Safe: no order pays the invoice twice. But in ' + c.nobody + ' of the ' + c.total + ' orders nobody pays it. Both agents announced before either of them looked, each saw the other, and both stopped. The bottom row of the picture shows these orders as "–".' }));
+      box.appendChild(Lab.el('p', { text: 'A protocol that never does anything wrong and often does nothing is not a repair. "Never twice" was only half of what the DAO wants: the supplier is still waiting for the money.' }));
       out.appendChild(box);
     } else {
-      box.appendChild(Lab.el('p', { text: 'In this model the property holds in every run, not only in the ones somebody happened to try. The test and the update are one transaction, and a transaction runs to its end before the next one starts. In all ' + c.total + ' orders somebody does get the place.' }));
+      box.appendChild(Lab.el('p', { text: 'In this model the property holds in every run, not only in the ones somebody happened to try. The test and the update are one transaction, and a transaction runs to its end before the next one starts. In all ' + c.total + ' orders the invoice does get paid.' }));
       out.appendChild(box);
       Lab.markDone('t2');
       refreshSteps();
@@ -266,11 +266,11 @@
     var c = T.checkOpen(chosen, 2);
     var box = Lab.el('div', { 'class': 'result ' + (c.broken ? 'bad' : 'good') }, [
       Lab.el('div', { 'class': 'count', text: c.broken + ' of ' + c.total }),
-      document.createTextNode('orders end with family A told that the place is theirs and a transaction of the other caller taking it too.')
+      document.createTextNode('orders end with agent A having paid and a transaction of the other caller paying too.')
     ]);
     box.appendChild(Lab.el('p', { 'class': 'small', text: 'The other caller chose among: ' + c.calls.join(', ') + '.' }));
     if (c.broken) {
-      box.appendChild(Lab.el('p', { text: (T.check(chosen).broken ? 'This repair already failed with two honest apps. ' : 'Among honest apps this repair never gave the place twice. Its test lives in the app, and this caller does not run the app. ') + 'The shortest way to show it:' }));
+      box.appendChild(Lab.el('p', { text: (T.check(chosen).broken ? 'This repair already failed with two honest agents. ' : 'Among honest agents this repair never paid twice. Its test lives in the agent\'s program, and this caller does not run that program. ') + 'The shortest way to show it:' }));
       out.appendChild(box);
       var table = Lab.el('table');
       traceTable(table, T.runOpen(chosen, c.example));
@@ -296,7 +296,7 @@
       var o = all[i++], r = T.run(chosen, o);
       if (r.double) bad++;
       drawMap($('t2-map2'), chosen, { path: o });
-      $('t2-walk').textContent = 'Order ' + i + ' of ' + all.length + ': ' + o.join(' ') + ' → ' + (r.double ? 'both get the place' : r.nobody ? 'nobody gets it' : 'only ' + r.accepted[0] + ' gets it') + '. Broken so far: ' + bad + '.';
+      $('t2-walk').textContent = 'Order ' + i + ' of ' + all.length + ': ' + o.join(' ') + ' → ' + (r.double ? 'both pay' : r.nobody ? 'nobody pays' : 'only ' + r.accepted[0] + ' pays') + '. Broken so far: ' + bad + '.';
     }
     tick();
     timer = setInterval(tick, all.length > 10 ? 170 : 420);
@@ -308,14 +308,14 @@
     var k = Number($('t2-k').value), n = Number($('t2-n').value);
     var s = T.orderingCount(k, n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     $('t2-count').textContent = s;
-    $('t2-count-note').textContent = k + ' apps with ' + n + (n === 1 ? ' call' : ' calls') + ' each.';
+    $('t2-count-note').textContent = k + ' agents with ' + n + (n === 1 ? ' call' : ' calls') + ' each.';
   }
   $('t2-k').addEventListener('input', count);
   $('t2-n').addEventListener('input', count);
   count();
 
   // ---------------------------------------------------------------- laptop part
-  var source = window.LabSources.lastPlace;
+  var source = window.LabSources.treasury;
   $('t2-source').textContent = source;
   $('t2-copy').addEventListener('click', function () { Lab.copy(source, $('t2-copy-state')); });
   try { $('t2-remix').href = 'https://remix.ethereum.org/#code=' + btoa(source) + '&lang=en&optimize=false&runs=200&evmVersion=null'; } catch (e) { /* keep the plain link */ }

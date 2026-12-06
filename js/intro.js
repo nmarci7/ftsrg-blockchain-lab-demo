@@ -10,16 +10,16 @@
   (function () {
     var stage = $('bi-stage');
     if (!stage || !Chain) return;
-    var chain = Chain.start().slice(0, 2);                       // "The list is opened", then Kovács and Nagy
-    var NEW = ['Szabó family signs up', 'Tóth family signs up'];
+    var chain = Chain.start().slice(0, 2);                       // "The treasury is opened", then two members pay in
+    var NEW = ['Lili pays in 150', 'Pay 80 for the domain'];
     var full = Chain.append(Chain.copy(chain), NEW);
     var forged = Chain.copy(full);
-    forged[1].entries[0] = 'Szabó family signs up';              // somebody moves another family to the front
+    forged[1].entries[0] = 'Kata pays in 30';                    // somebody makes an old payment smaller
     var fp = full.map(function (b) { return Chain.short(Chain.fingerprint(b)); });
     var fpForged = Chain.short(Chain.fingerprint(forged[1]));
 
     var CAPTIONS = [
-      'People send entries. Here two families sign up for a kindergarten place. Nothing is recorded yet: the entries wait.',
+      'Parties send entries. Here a member pays into a shared treasury, and a bill is to be paid from it. Nothing is recorded yet: the entries wait.',
       'A node collects the waiting entries into a block. The block also writes down the fingerprint of the block before it.',
       'Then the fingerprint of the new block is computed, from everything in it: the entries and the previous fingerprint. Change one letter, and the number is a different one.',
       'The block is added at the end. Every block points back to the one before it through that fingerprint. This is the chain.',
@@ -29,7 +29,7 @@
     var step = 0, timer = null;
 
     var label = Lab.el('div', { 'class': 'st-label', text: 'New entries' });
-    var entries = NEW.map(function (t) { return Lab.el('div', { 'class': 'st-entry', text: t.replace(' family', ''), title: t }); });
+    var entries = NEW.map(function (t) { return Lab.el('div', { 'class': 'st-entry', text: t, title: t }); });
     var fpNew = Lab.el('code', { text: '········' });
     var big = Lab.el('div', { 'class': 'st-block' }, [
       Lab.el('b', { text: 'Block 2' }),

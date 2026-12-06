@@ -1,7 +1,7 @@
 /* The start page: one small task per section, each a cut-down piece of what the section does.
  *
  *   1  one language model, one guard, two wires: the answer comes from the same engine as section 1
- *   2  two booking apps and one place: every tap is a step of the two-step registry of section 2
+ *   2  two payment agents and one invoice: every tap is a step of the two-step treasury of section 2
  *   3  four queens on a 4 by 4 board, which is then covered
  *
  * The logic is at the top and is tested in Node (tests/teaser.cjs); the rest draws it.
@@ -30,8 +30,8 @@
     };
   }
 
-  // ---- 2: two apps, one place ----
-  // order: the taps so far, e.g. ['A', 'B', 'B']; each tap is that app's next step
+  // ---- 2: two payment agents, one invoice ----
+  // order: the taps so far, e.g. ['A', 'B', 'B']; each tap is that agent's next step
   function race(order) {
     var r = T2.run('twoStep', order), apps = {};
     T2.AGENTS.forEach(function (a) {
@@ -184,11 +184,11 @@
     T2.AGENTS.forEach(function (who, k) {
       var said = el('span', { 'class': 'said' });
       var btn = el('button', { type: 'button', onclick: function () { tap(who); } });
-      var box = el('div', { 'class': 'tz-app ' + who }, [el('b', { text: 'Family ' + who }), said, btn]);
+      var box = el('div', { 'class': 'tz-app ' + who }, [el('b', { text: 'Agent ' + who }), said, btn]);
       ui[who] = { box: box, said: said, btn: btn, x: k === 0 ? 17 : 83 };
     });
-    var num = el('span', { 'class': 'n', text: '1' }), unit = el('span', { text: 'place left' }), told = el('span', { 'class': 'told' });
-    var reg = el('div', { 'class': 'tz-reg' }, [el('b', { text: 'Registry' }), num, unit, told]);
+    var num = el('span', { 'class': 'n', text: '1000' }), unit = el('span', { text: 'tokens' }), told = el('span', { 'class': 'told' });
+    var reg = el('div', { 'class': 'tz-reg' }, [el('b', { text: 'Treasury' }), num, unit, told]);
     var msg = el('div', { 'class': 'tz-msg' });
     [ui.A.box, reg, ui.B.box, msg].forEach(function (n) { stage.appendChild(n); });
 
@@ -196,24 +196,23 @@
       var s = race(order);
       T2.AGENTS.forEach(function (who) {
         var a = s.apps[who], u = ui[who];
-        u.said.textContent = a.accepted ? 'The place is ours.' : a.stopped ? 'It is taken.' : a.pc === 1 ? 'It is free.' : 'has not asked yet';
+        u.said.textContent = a.accepted ? 'Paid 500.' : a.stopped ? 'It is paid.' : a.pc === 1 ? 'It is open.' : 'has not asked yet';
         u.said.className = 'said' + (a.accepted ? ' got' : a.stopped ? ' lost' : '');
-        u.btn.textContent = a.pc === 0 ? 'Is it free?' : 'Book it';
+        u.btn.textContent = a.pc === 0 ? 'Is it open?' : 'Pay it';
         u.btn.style.visibility = a.done ? 'hidden' : '';
         u.btn.disabled = a.done || busy;
         u.btn.classList.toggle('idle', !a.done && !busy);
         if (fresh === who) pulse(u.said, 'new');
       });
-      num.textContent = s.free ? '1' : '0';
-      unit.textContent = s.free ? 'place left' : 'places left';
-      told.textContent = s.accepted.length ? s.accepted.length + (s.accepted.length === 1 ? ' family' : ' families') + ' told yes' : '';
+      num.textContent = String(1000 - 500 * s.accepted.length);
+      told.textContent = s.double ? 'invoice paid twice' : s.accepted.length ? 'invoice paid' : 'invoice open';
       reg.classList.toggle('bad', s.double);
       if (fresh && s.double) pulse(reg, 'alarm');
       again.hidden = !order.length;
       out.textContent = !order.length ? 'Nobody has asked yet.'
-        : !s.over ? 'The registry answers every message as it arrives. Both apps still have steps to do.'
-        : s.double ? 'One place, two families. Each app asked first and booked second; the order of the four messages decided. The demo checks every order and repairs the contract.'
-        : 'Family ' + s.accepted[0] + ' has the place and the other family was told that it is taken. This order was safe. Try another one.';
+        : !s.over ? 'The treasury answers every message as it arrives. The agents still have steps to do.'
+        : s.double ? 'One invoice, paid twice. Each agent asked first and paid second; the order of the four messages decided. The demo checks every order and repairs the contract.'
+        : 'Agent ' + s.accepted[0] + ' paid, and the other agent was told that the invoice is paid. This order was safe. Try another one.';
     }
 
     function tap(who) {
