@@ -842,3 +842,17 @@ dl.words dt { white-space: nowrap; }
 @keyframes line-check { from { stroke-dasharray: 2 200; } to { stroke-dasharray: 200 0; } }
 @keyframes flow-in { to { stroke-dashoffset: -22; } }
 @keyframes node-in { from { opacity: 0.25; } to { opacity: 1; } }
+
+/* ---- section 2: three nested fields, and the line that says which one a part belongs to ---- */
+.nest { max-width: 440px; margin: 0 auto; width: 100%; }
+.nest-box { border: 1.6px solid var(--sec); border-radius: 12px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; background: var(--card); }
+.nest-box > b { font-size: 14px; }
+.nest-box > span { font-size: 12.5px; color: var(--muted); }
+.nest-box .nest-box { margin-top: 10px; }
+.nest-box.n2 { background: var(--sec-bg); }
+.nest-box.n3 { background: var(--sec); border-color: var(--sec); color: var(--sec-ink); }
+.nest-box.n3 > span { color: var(--sec-ink); opacity: 0.85; }
+p.strand { border-left: 4px solid var(--sec); padding: 4px 0 4px 12px; font-size: 14px; }
+p.strand b { color: var(--sec); }
+.tz-reg .n { font-size: 30px; }
+@media (max-width: 560px) { dl.defs.tall { display: block; } dl.defs.tall dt { margin-top: 10px; } dl.defs.tall dd { margin: 2px 0 0; } }
