@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blockchain Lab · ftsrg</title>
-<meta name="description" content="Three demos from the ftsrg Blockchain Laboratory at BME: design-time modelling and analysis, blockchain, and zero-knowledge proofs.">
+<meta name="description" content="Three demos from the ftsrg Blockchain Laboratory at BME: design-time modelling and analysis, decentralised and distributed systems, and zero-knowledge proofs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=32">
+<link rel="stylesheet" href="css/style.css?v=34">
 </head>
 <body>
 
@@ -21,7 +21,7 @@
     <nav class="tabs" aria-label="Sections">
       <a href="#start" data-view="start">Start</a>
       <a href="#design" data-view="design">1 · Design</a>
-      <a href="#distributed" data-view="distributed">2 · Blockchain</a>
+      <a href="#distributed" data-view="distributed">2 · Distributed</a>
       <a href="#zk" data-view="zk">3 · ZKP</a>
     </nav>
   </div>
@@ -47,8 +47,8 @@
     </article>
 
     <article class="teaser" data-sec="distributed">
-      <header><span class="num">2</span><h2>Blockchain</h2></header>
-      <p class="tz-task">One kindergarten place is left. Two families use the same app: it asks whether the place is free, then books it. Find an order of taps in which both are told yes.</p>
+      <header><span class="num">2</span><h2>Decentralised and distributed systems</h2></header>
+      <p class="tz-task">A shared treasury owes one invoice of 500. Two payment agents run the same program: ask whether the invoice is open, then pay it. Find an order of taps in which it is paid twice.</p>
       <div class="tz-stage race" id="tz2"></div>
       <p class="tz-out" id="tz2-out" aria-live="polite"></p>
       <div class="tz-go"><a class="btn primary" href="#distributed">Open the demo →</a><button type="button" class="quiet" id="tz2-again" hidden>Start again</button></div>
@@ -460,24 +460,41 @@
 <!-- ============================== SECTION 2 ============================== -->
 <section class="view" id="view-distributed" data-arc hidden>
   <div>
-    <p class="kicker">Section 2 · Blockchain</p>
-    <h2>Can the last place be given twice?</h2>
+    <p class="kicker">Section 2 · Decentralised and distributed systems</p>
+    <h2>Can one invoice be paid twice?</h2>
   </div>
-  <p class="lead">A blockchain is a record that no single party can rewrite. That makes the record trustworthy. It does not make the program that writes to it correct.</p>
+  <p class="lead">Several computers that share one task have to agree on what happened, and in which order. A blockchain adds that no single party can rewrite the record. Neither of the two makes the programs that use the record correct.</p>
 
   <ol class="arc-def" hidden>
-    <li data-id="intro" data-title="What is a blockchain?">A list of entries that many parties keep together, and that none of them can change afterwards without the others noticing. This part shows the ideas it is built from. The rest of the section works with one small example.</li>
-    <li data-id="ledger" data-title="A record that nobody owns">Now with your own hands: the kindergarten's list, first in a notebook that somebody owns, then as a chain that you can add to and try to forge. Last, the vote by which the nodes agree on the next block.</li>
-    <li data-id="race" data-title="Two families, one place">The record is trustworthy now. Its entries become calls to a program, and the question changes: is the booking protocol that writes to the record correct?</li>
-    <li data-id="fix" data-title="Four repairs, and how far checking goes">Change the contract or the app, then check the change in every order: first with two honest apps, then with a caller that keeps to no program. Six or twenty orders can be listed. Real protocols cannot, and this is where the research starts.</li>
-    <li data-id="run" data-title="On a real chain">The same two contracts in Solidity, and the literature.</li>
+    <li data-id="intro" data-strand="Overview" data-title="Distributed, decentralised, blockchain">Three words that are often used as if they were one. This part tells them apart, shows what a blockchain is built from, and introduces the example that the rest of the section works with.</li>
+    <li data-id="ledger" data-strand="Decentralised systems" data-title="A record that nobody owns">Now with your own hands: the list of a shared treasury, first kept by a treasurer, then as a chain that you can add to and try to forge. Last, the vote by which the nodes agree on the next block.</li>
+    <li data-id="race" data-strand="Distributed systems" data-title="Two payment agents, one invoice">The record is trustworthy now. Its entries become calls to a program, and the question changes: two clients use that program at the same moment. Is their protocol correct in every order of their messages?</li>
+    <li data-id="fix" data-strand="Distributed systems" data-title="Four repairs, and how far checking goes">Change the contract or the agent, then check the change in every order: first with two honest agents, then with a caller that keeps to no program. Six or twenty orders can be listed. Real protocols cannot, and this is where the research starts.</li>
+    <li data-id="run" data-strand="Blockchain" data-title="On a real chain">The same two contracts in Solidity, and the literature.</li>
   </ol>
 
   <!-- ---------- introduction ---------- -->
   <div class="stack gap" data-ch="intro">
     <div class="panel">
-      <h3>The problem it solves</h3>
-      <p>Several parties need one record that all of them rely on: who paid whom, who owns what, who signed up first. The usual answer is that one of them keeps it, a bank or a registry or a company, and the others trust the keeper.</p>
+      <h3>Three words, three different things</h3>
+      <div class="nest" role="img" aria-label="Blockchains are one kind of decentralised system, and decentralised systems are one kind of distributed system.">
+        <div class="nest-box n1"><b>Distributed systems</b><span>several computers, one task, messages between them</span>
+          <div class="nest-box n2"><b>Decentralised systems</b><span>no single party is in control</span>
+            <div class="nest-box n3"><b>Blockchains</b><span>a shared record without a keeper</span></div>
+          </div>
+        </div>
+      </div>
+      <dl class="defs words tall">
+        <dt><b>Distributed</b></dt><dd>Several computers work on one task and talk by messages. Messages are delayed and reordered, machines fail, and no computer sees the whole. The system can still have one owner: the servers of a bank in three data centres are a distributed system. Its questions: in which order did things happen, and what if a machine stops?</dd>
+        <dt><b>Decentralised</b></dt><dd>A distributed system in which, in addition, no single party is in control. The computers belong to parties that do not fully trust each other. E-mail between providers is an example. New questions: who may write, and what if a participant lies?</dd>
+        <dt><b>Blockchain</b></dt><dd>One way to build a decentralised system: a record that all parties keep together and none can rewrite. It is the newest of the three, and it stands on results of the other two.</dd>
+      </dl>
+      <p>This section keeps them apart. Each part says at the top which of them it is about.</p>
+    </div>
+
+    <div class="panel">
+      <h3>The problem a blockchain solves</h3>
+      <p>Several parties need one record that all of them rely on: who paid whom, who owns what, what was approved. The usual answer is that one of them keeps it, a bank or a registry or a company, and the others trust the keeper.</p>
       <p>A blockchain is a way to keep such a record <b>together</b>. Every party holds a copy, new entries are added by a rule that all of them follow, and an entry that is in cannot be changed later without the others noticing. Nobody has to be trusted as the keeper.</p>
     </div>
 
@@ -502,6 +519,7 @@
         <dt><b>Node</b></dt><dd>A computer that keeps a copy of the whole chain and checks every new block.</dd>
         <dt><b>Consensus</b></dt><dd>The rule by which the nodes agree which block comes next.</dd>
         <dt><b>Smart contract</b></dt><dd>A program stored on the chain. Its entries are calls to it, and every node runs them in the same order.</dd>
+        <dt><b>DAO</b></dt><dd>A decentralised autonomous organisation: a shared treasury held by a smart contract. The rules for spending are part of the program, and no member holds the money alone.</dd>
       </dl>
     </div>
 
@@ -517,12 +535,12 @@
 
     <div class="panel">
       <h3>The example of this section</h3>
-      <p>A kindergarten has <b>one free place</b>, and families sign up for it. The list of sign-ups decides who gets it, so the list must be one that no family and no secretary can quietly change.</p>
+      <p>A DAO keeps a shared <b>treasury</b>. Its members have approved <b>one invoice</b> of 500 tokens. Payments are carried out by <b>payment agents</b>: programs that members run, and that more and more often contain a language model. Two members run one each, so that a payment does not depend on one machine.</p>
       <ol class="plain">
-        <li>Part 2: keep that list yourself, in a notebook and then as a chain, and try to forge it.</li>
-        <li>Part 3: the list becomes a program on the chain, and two families use it at the same moment.</li>
-        <li>Part 4: repair the program, and check the repair in every possible order of events.</li>
-        <li>Part 5: the same program on a real chain.</li>
+        <li>Part 2 · decentralised: keep the treasury's list yourself, first as a treasurer and then as a chain, and try to forge it.</li>
+        <li>Part 3 · distributed: the treasury becomes a program on the chain, and the two agents use it at the same moment.</li>
+        <li>Part 4 · distributed: repair the program, and check the repair in every possible order of events.</li>
+        <li>Part 5 · blockchain: the same program on a real chain.</li>
       </ol>
     </div>
   </div>
@@ -530,20 +548,20 @@
   <!-- ---------- part A: the ledger ---------- -->
   <div class="stack gap" id="t2-a">
     <div class="panel" data-ch="ledger">
-      <h3>The secretary's notebook</h3>
-      <p>The kindergarten fills its places in the order in which families signed up. The secretary writes every sign-up into a notebook. This is the notebook on Monday evening:</p>
+      <h3>The treasurer's list</h3>
+      <p>A student club collects money from its members and pays its bills from it. The usual way to keep track: one member, the treasurer, keeps the list of what came in and what went out. This is the list on Monday evening:</p>
       <ol class="notebook" id="bc-notebook"></ol>
       <div class="row">
-        <button type="button" id="bc-nb-swap">Let the secretary rewrite it</button>
+        <button type="button" id="bc-nb-swap">Let the treasurer rewrite it</button>
         <button type="button" class="quiet" id="bc-nb-reset">Monday evening again</button>
       </div>
       <p class="feedback" id="bc-nb-note" aria-live="polite"></p>
-      <p>Whoever keeps the record can change it, and the families have to trust that it was not changed. A blockchain is a way to keep the same list <b>without anybody whom everyone has to trust</b>.</p>
+      <p>Whoever keeps the record can change it, and the members have to trust that it was not changed. A blockchain is a way to keep the same list <b>without anybody whom everyone has to trust</b>. A treasury kept this way, with the rules for spending written as programs on the chain, is a DAO.</p>
     </div>
 
     <div class="panel" data-ch="ledger">
       <h3>The same list as a chain</h3>
-      <p>The notebook's list, kept the way the introduction showed: entries in <b>blocks</b>, every block with the <b>fingerprint</b> of the one before it, and a copy on each of three <b>nodes</b>. This copy is yours.</p>
+      <p>The treasurer's list, kept the way the introduction showed: entries in <b>blocks</b>, every block with the <b>fingerprint</b> of the one before it, and a copy on each of three <b>nodes</b>. This copy is yours.</p>
       <p class="small">The fingerprints are real: SHA-256 of the previous fingerprint and the entries, shortened to eight digits.</p>
 
       <div class="chain" id="bc-chain" tabindex="0" role="group" aria-label="Your copy of the chain. Scroll sideways to see all blocks."></div>
@@ -554,7 +572,7 @@
       <p class="small">A new entry is not in the chain yet. It waits until a node builds the next block, and that node decides the order inside the block.</p>
       <ol class="waiting" id="bc-waiting"></ol>
       <div class="actions">
-        <button type="button" id="bc-add">New sign-up</button>
+        <button type="button" id="bc-add">New entry</button>
         <button type="button" id="bc-swap">Swap the order</button>
         <button type="button" class="primary" id="bc-produce">Build the block</button>
         <button type="button" class="quiet" id="bc-restore">Take the honest copy</button>
@@ -565,7 +583,7 @@
     <div class="panel" data-ch="ledger">
       <h3>Three experiments</h3>
       <ol class="plain">
-        <li>Add two sign-ups. Swap them in the waiting room, then build the block. Who comes first in the record was decided by the builder of the block, not by who sent first.</li>
+        <li>Add two entries. Swap them in the waiting room, then build the block. Who comes first in the record was decided by the builder of the block, not by who sent first.</li>
         <li>Press "Rewrite" on block 1. Which blocks are broken now, and why those?</li>
         <li>Recompute the fingerprints, as somebody would who wants to hide the change. Then compare the end of your chain with the other two nodes.</li>
       </ol>
@@ -573,6 +591,7 @@
 
     <div class="panel" data-ch="ledger">
       <h3>Consensus: who decides the next block?</h3>
+      <p class="strand"><b>Distributed systems.</b> This question is older than blockchains: how do several computers agree on one value when some of them fail? A blockchain uses the answer; it did not invent it.</p>
       <p>In the demo above the other two nodes simply held the honest copy. In a real network two nodes can build different blocks at the same moment, and some nodes are broken or dishonest. The rule by which all correct nodes still accept the same block is the <b>consensus protocol</b>.</p>
       <p>Where the members are known, they vote. A block counts once <b>q of the n nodes</b> have voted for it; such a set of nodes is a <b>quorum</b>. Up to <b>f</b> nodes may be faulty. Choose the three numbers.</p>
       <div class="seg even" id="qm-kind" role="group" aria-label="Kind of fault">
@@ -617,20 +636,20 @@
     <div class="panel" data-ch="race">
       <h3>From a list to a program</h3>
       <p>The chain of the previous part stores sentences. The chains the lab works with store <b>calls to a program</b>, a smart contract. The program and its variables exist on every node. Every node executes the calls of each block in the order of the block, so all of them arrive at the same values.</p>
-<pre><code>contract TwoStepRegistry {
-    bool public active = true;   // is the last place free?
+<pre><code>contract TwoStepTreasury {
+    bool public open = true;   // is the invoice unpaid?
 
-    function check() external view
-        returns (bool) { return active; }
+    function isOpen() external view
+        returns (bool) { return open; }
 
-    function revoke() external {
-        active = false;
+    function pay() external {
+        open = false;          // and 500 tokens go out
     }
 }</code></pre>
       <p>There are two kinds of calls, and the task below depends on the difference.</p>
       <ul class="plain">
-        <li><b>A transaction</b> changes a variable. <code>revoke()</code> is one. It waits in the waiting room, goes into a block, and runs from its first line to its last before the next one starts.</li>
-        <li><b>A question</b> changes nothing. <code>check()</code> is one. A single node answers it from its current copy. It goes into no block, it reserves nothing, and the answer can be out of date a moment later.</li>
+        <li><b>A transaction</b> changes a variable. <code>pay()</code> is one. It waits in the waiting room, goes into a block, and runs from its first line to its last before the next transaction starts.</li>
+        <li><b>A question</b> changes nothing. <code>isOpen()</code> is one. A single node answers it from its current copy. It goes into no block, it reserves nothing, and the answer can be out of date a moment later.</li>
       </ul>
     </div>
   </div>
@@ -638,15 +657,16 @@
   <!-- ---------- part B: the race ---------- -->
   <div class="stack gap" id="t2-b">
     <div class="panel" data-ch="race">
-      <h3>The booking app</h3>
-      <p class="small"><b>What the model contains:</b> one contract with one variable, what each family's app remembers, and the order in which the calls arrive. <b>Left out:</b> fees, network delays, consensus, and parties that cheat.</p>
-      <p>The kindergarten now uses this registry contract. Family <span class="who A">A</span> and family <span class="who B">B</span> both want the last place, and both use the same booking app. The app is honest and simple:</p>
-<pre><code>// the booking app, on each family's phone:
-if (registry.check()) {     // 1. ask: is it free?
-    registry.revoke();      // 2. take it
-    tell the family: "The place is yours."
+      <h3>The payment agent</h3>
+      <p class="strand"><b>Distributed systems.</b> From here on the question would be the same with a bank's database in place of the chain: two clients call one service, and neither controls the order in which their calls arrive. The chain adds that everybody sees the same order, and that the program can be read by all.</p>
+      <p class="small"><b>What the model contains:</b> one contract with one variable, what each agent remembers, and the order in which the calls arrive. <b>Left out:</b> fees, network delays, consensus, the transfer of the tokens, and parties that cheat.</p>
+      <p>The DAO's treasury is this contract, and it owes one invoice of 500 tokens. Payment agent <span class="who A">A</span> and payment agent <span class="who B">B</span> each run for one member, and both run the same program. It is honest and simple:</p>
+<pre><code>// the payment agent, one per member:
+if (treasury.isOpen()) {    // 1. ask: is it unpaid?
+    treasury.pay();         // 2. pay it
+    report: "Paid 500 tokens."
 }</code></pre>
-      <p>Every call does exactly what it says, and the registry answers every question correctly. <b>Your task:</b> you are the network. Decide which waiting call arrives next, and find an order in which both families are told that the place is theirs.</p>
+      <p>In section 1 the agent was the part that could be wrong. Here both agents do exactly what the program says, every call does exactly what it says, and the treasury answers every question correctly. <b>Your task:</b> you are the network. Decide which waiting call arrives next, and find an order in which the invoice is paid twice.</p>
     </div>
 
     <div class="panel" data-ch="race">
@@ -665,10 +685,10 @@ if (registry.check()) {     // 1. ask: is it free?
 
     <div class="panel" data-ch="race">
       <h3>The state graph</h3>
-      <p class="small">Each dot is one snapshot of the whole model: the registry's variable and what the two apps remember. A call that arrives moves you one row down, to the left for a call of A and to the right for a call of B. An order of calls is a path from the top to the bottom row.</p>
-      <svg class="lattice" id="t2-map" role="group" aria-label="Every snapshot the two apps and the registry can reach. Your order of calls is a path from the top to the bottom."></svg>
+      <p class="small">Each dot is one snapshot of the whole model: the treasury's variable and what the two agents remember. A call that arrives moves you one row down, to the left for a call of A and to the right for a call of B. An order of calls is a path from the top to the bottom row.</p>
+      <svg class="lattice" id="t2-map" role="group" aria-label="Every snapshot the two agents and the treasury can reach. Your order of calls is a path from the top to the bottom."></svg>
       <div class="legend-marks">
-        <span>Bottom row: who was told that the place is theirs.</span>
+        <span>Bottom row: who paid.</span>
         <span>Dashed: the calls that can arrive next. Tap one.</span>
       </div>
       <p class="small" id="t2-tried" aria-live="polite"></p>
@@ -679,14 +699,14 @@ if (registry.check()) {     // 1. ask: is it free?
   <div class="stack gap" id="t2-c">
     <div class="panel" data-ch="fix">
       <h3>Choose a fix, then try every order</h3>
-      <p>Four ways to change the contract and the app. Pick one. The page then lets the calls arrive in every possible order and asks two things: is the place ever given twice, and does somebody get it at all?</p>
+      <p>Four ways to change the contract and the agent. Pick one. The page then lets the calls arrive in every possible order and asks two things: is the invoice ever paid twice, and is it paid at all?</p>
       <div class="stack" id="t2-fixes"></div>
       <button type="button" class="primary" id="t2-check">Try every order</button>
       <svg class="lattice" id="t2-map2" role="img" aria-label="Every snapshot the chosen protocol can reach" hidden></svg>
       <p class="small" id="t2-walk" aria-live="polite"></p>
       <div id="t2-check-out" aria-live="polite"></div>
-      <h4>The same repair, without the promise that every app is honest</h4>
-      <p class="small">Family A's app stays as it is. In place of family B's app there is a caller that keeps to no program: it sends any transaction the contract offers, in any order, two of them.</p>
+      <h4>The same repair, without the promise that every agent keeps to its program</h4>
+      <p class="small">Agent A stays as it is. In place of agent B there is a caller that keeps to no program: it sends any transaction the contract offers, in any order, two of them. An agent that was taken over, or whose language model was led astray, is such a caller.</p>
       <button type="button" id="t2-open">Try every order with a rule-breaking caller</button>
       <div id="t2-open-out" aria-live="polite"></div>
     </div>
@@ -695,29 +715,30 @@ if (registry.check()) {     // 1. ask: is it free?
       <h3>What this does and does not show</h3>
       <ul class="plain">
         <li>Trying every order is what a model checker does: it does not sample runs, it covers all of them. Here there are a handful. For real protocols, with an adversary taking part and no bound on the runs, the lab uses the Tamarin prover, which returns either a proof or the attack as a trace.</li>
-        <li>A repair in the app holds only as long as every app is the honest one. A repair in the contract holds for every caller. Of the four, only the atomic call survives a caller that breaks the rules.</li>
-        <li>The checks cover two properties in this small model: the place is never given twice, and somebody gets it. The rule-breaking caller still sends real calls only. A party that lies about a step outside the chain is not in the model.</li>
-        <li>In the lab's paper the property is proven on a procurement process. The kindergarten place is an illustration of the same shape.</li>
+        <li>A repair in the agent holds only as long as every agent runs the honest program. A repair in the contract holds for every caller. Of the four, only the atomic call survives a caller that breaks the rules.</li>
+        <li>The checks cover two properties in this small model: the invoice is never paid twice, and it does get paid. The rule-breaking caller still sends real calls only. A party that lies about a step outside the chain is not in the model.</li>
+        <li>In the lab's paper the property is proven on a procurement process. The invoice of this section is an illustration of the same shape.</li>
       </ul>
     </div>
 
     <div class="panel" data-ch="fix">
       <h3>Why it happens, and how far checking goes</h3>
       <details open>
-        <summary>Why the order is not the families' to choose</summary>
+        <summary>Why the order is not the agents' to choose</summary>
         <ul class="plain">
           <li>A call that changes the contract is a <b>transaction</b>. It waits in a pool until a block producer puts it into a block, and the producer decides the order inside the block.</li>
-          <li>One transaction runs from its first instruction to its last before the next one starts. Nothing can happen in the middle of it.</li>
-          <li><code>check()</code> changes nothing, so it is not a transaction at all. One node answers it from its current copy of the state. The answer reserves nothing, and it can be out of date by the time the caller's next transaction is executed.</li>
+          <li>One transaction runs from its first instruction to its last before the next one starts. No other transaction runs in the middle of it.</li>
+          <li><code>isOpen()</code> changes nothing, so it is not a transaction at all. One node answers it from its current copy of the state. The answer reserves nothing, and it can be out of date by the time the caller's next transaction is executed.</li>
         </ul>
-        <p>So a test and an update are safe together only inside one transaction. That is the atomic fix, and it is why checking twice does not help: both checks are still outside.</p>
+        <p>So a test and an update are safe together only inside one transaction. That is the atomic fix, and it is why asking twice does not help: both questions are still outside.</p>
         <p>The same shape of bug has other names: time-of-check to time-of-use in operating systems, double booking in databases, and on Ethereum the well-known race in changing a token allowance, where the spender can use the old allowance and the new one if a transaction lands in between.</p>
+        <p>A contract can also be interrupted inside its own transaction: when it calls another contract, that contract can call back before the first one has updated its variables. This is reentrancy. It is a different bug from the race on this page, with the same root: a test and an update with room for something in between. In 2016 it was used to take about 60 million dollars' worth of ether from the organisation that was called The DAO [16].</p>
       </details>
       <details>
         <summary>How many orders are there?</summary>
-        <p>With k apps that each make n calls there are (k·n)! / (n!)<sup>k</sup> orders.</p>
+        <p>With k agents that each make n calls there are (k·n)! / (n!)<sup>k</sup> orders.</p>
         <div class="inputs">
-          <div class="field"><label for="t2-k">apps</label><input type="range" id="t2-k" min="2" max="8" value="2"></div>
+          <div class="field"><label for="t2-k">agents</label><input type="range" id="t2-k" min="2" max="8" value="2"></div>
           <div class="field"><label for="t2-n">calls each</label><input type="range" id="t2-n" min="1" max="6" value="2"></div>
         </div>
         <p><span class="count" id="t2-count"></span> <span class="small" id="t2-count-note"></span></p>
@@ -725,38 +746,38 @@ if (registry.check()) {     // 1. ask: is it free?
       </details>
       <details>
         <summary>From this page to a proof</summary>
-        <p>The page fixes two apps and a few calls. A proof has to cover any number of participants and runs, and a counterparty who does not follow the protocol. In the Tamarin prover the protocol is written as rules that rewrite a pool of facts, the network is under the control of an adversary who can read, drop and invent messages, and the property is a formula over all possible traces. For this registry it would have this shape:</p>
-<pre><code>lemma place_given_once:
+        <p>The page fixes two agents and a few calls. A proof has to cover any number of participants and runs, and a counterparty who does not follow the protocol. In the Tamarin prover the protocol is written as rules that rewrite a pool of facts, the network is under the control of an adversary who can read, drop and invent messages, and the property is a formula over all possible traces. For this treasury it would have this shape:</p>
+<pre><code>lemma invoice_paid_once:
   "All a b #i #j.
-     Accepted(a) @ #i &amp; Accepted(b) @ #j
-       ==> a = b"</code></pre>
-        <p>The rules for the two registries could look like this. A fact on the left of a rule is used up when the rule fires, and the facts on the right are added.</p>
+     Paid(a) @ #i &amp; Paid(b) @ #j
+       ==> #i = #j"</code></pre>
+        <p>The rules for the two treasuries could look like this. A fact on the left of a rule is used up when the rule fires, and the facts on the right are added.</p>
 <pre><code>rule Deploy:
-  [ ] --[ Deployed() ]-> [ Free() ]
+  [ ] --[ Deployed() ]-> [ Open() ]
 
 // two steps: a question, then a transaction
-rule Check:
-  [ Free() ] --> [ Free(), Saw($A) ]
-rule Revoke:
-  [ Saw($A) ] --[ Accepted($A) ]-> [ ]
+rule IsOpen:
+  [ Open() ] --> [ Open(), Saw($A) ]
+rule Pay:
+  [ Saw($A) ] --[ Paid($A) ]-> [ ]
 
 // one atomic call
-rule Claim:
-  [ Free() ] --[ Accepted($A) ]-> [ Taken($A) ]</code></pre>
-        <p><code>Check</code> puts <code>Free()</code> back, so two families can each hold a <code>Saw</code> fact, and both can fire <code>Revoke</code>. <code>Claim</code> does not put it back: once it has fired, no second <code>Claim</code> can. With the registry deployed once, the prover finds the attack on the first as a short trace, and proves the lemma for the second for any number of families.</p>
+rule PayIfOpen:
+  [ Open() ] --[ Paid($A) ]-> [ Closed($A) ]</code></pre>
+        <p><code>IsOpen</code> puts <code>Open()</code> back, so two agents can each hold a <code>Saw</code> fact, and both can fire <code>Pay</code>. <code>PayIfOpen</code> does not put it back: once it has fired, no second <code>PayIfOpen</code> can. With the treasury deployed once, the prover finds the attack on the first as a short trace, and proves the lemma for the second for any number of agents.</p>
         <p class="small">An illustration of the notation, not the lab's model. The tool answers with a proof, or with a trace that breaks the lemma: the same kind of object as the red path in the picture.</p>
       </details>
       <details>
         <summary>Safety and liveness</summary>
-        <p>"Never given twice" is a <b>safety</b> property: something bad never happens. One finite run can refute it, and the red path in the picture is such a run.</p>
-        <p>"Somebody gets the place" is a <b>liveness</b> property: something good happens in the end. No finite beginning of a run refutes it; only a run that ends, or goes on for ever, without the good thing does.</p>
-        <p>The repair "Announce first, then look" keeps them apart. It is safe in all 20 orders, and in 12 of them both apps see each other and give up. A protocol that gives the place to nobody is perfectly safe. Every property of a system is a combination of one safety and one liveness property [13], and the two are proven by different means.</p>
+        <p>"Never paid twice" is a <b>safety</b> property: something bad never happens. One finite run can refute it, and the red path in the picture is such a run.</p>
+        <p>"The invoice gets paid" is a <b>liveness</b> property: something good happens in the end. No finite beginning of a run refutes it; only a run that ends, or goes on for ever, without the good thing does.</p>
+        <p>The repair "Announce first, then look" keeps them apart. It is safe in all 20 orders, and in 12 of them both agents see each other and stop. A protocol that never pays anything is perfectly safe. Every property of a system is a combination of one safety and one liveness property [13], and the two are proven by different means.</p>
       </details>
     </div>
 
     <div class="panel" data-ch="run">
       <h3>On a laptop · Run it on a chain</h3>
-      <p>Both contracts in one Solidity file. In Remix, deploy <code>TwoStepRegistry</code> to the built-in test chain, call <code>check()</code> from two accounts, then <code>revoke()</code> from both, and read <code>holders</code>. Repeat with <code>AtomicRegistry</code> and <code>claim()</code>: the second call reverts.</p>
+      <p>Both contracts in one Solidity file. In Remix, deploy <code>TwoStepTreasury</code> to the built-in test chain, call <code>isOpen()</code> from two accounts, then <code>pay()</code> from both, and read <code>payments</code>. Repeat with <code>AtomicTreasury</code> and <code>payIfOpen()</code>: the second call reverts.</p>
       <div class="row">
         <a class="btn primary" id="t2-remix" href="https://remix.ethereum.org/" target="_blank" rel="noopener">Open in Remix</a>
         <button type="button" id="t2-copy">Copy the source</button>
@@ -788,6 +809,7 @@ rule Claim:
       <li>B. Alpern, F. B. Schneider: <i>Defining Liveness.</i> Information Processing Letters 21(4), 1985, pp. 181–185. <a href="https://doi.org/10.1016/0020-0190(85)90056-0" target="_blank" rel="noopener">doi:10.1016/0020-0190(85)90056-0</a></li>
       <li>E. M. Clarke, O. Grumberg, D. Peled: <i>Model Checking.</i> MIT Press, 1999.</li>
       <li>L. Lamport: <i>Specifying Systems.</i> Addison-Wesley, 2002. <a href="https://lamport.azurewebsites.net/tla/book.html" target="_blank" rel="noopener">lamport.azurewebsites.net/tla/book.html</a>. States, steps and interleavings in TLA+.</li>
+      <li>N. Atzei, M. Bartoletti, T. Cimoli: <i>A Survey of Attacks on Ethereum Smart Contracts (SoK).</i> Principles of Security and Trust (POST 2017), LNCS 10204, Springer, pp. 164–186. <a href="https://doi.org/10.1007/978-3-662-54455-6_8" target="_blank" rel="noopener">doi:10.1007/978-3-662-54455-6_8</a>. The attack on The DAO, and reentrancy.</li>
     </ol>
   </div>
 </section>
@@ -1209,29 +1231,29 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
   <span>Third-party code: snarkjs (GPL-3.0), qrcode-generator (MIT). No data leaves this page.</span>
 </footer>
 
-<script src="js/config.js?v=32"></script>
-<script src="js/sources.js?v=32"></script>
-<script src="js/sha256.js?v=32"></script>
-<script src="js/task1-engine.js?v=32"></script>
-<script src="js/task1-model.js?v=32"></script>
-<script src="js/task2-engine.js?v=32"></script>
-<script src="vendor/qrcode.js?v=32"></script>
-<script src="js/app.js?v=32"></script>
-<script src="js/motion.js?v=32"></script>
-<script src="js/task1.js?v=32"></script>
-<script src="js/task1-build.js?v=32"></script>
-<script src="js/worlds.js?v=32"></script>
-<script src="js/modes.js?v=32"></script>
-<script src="js/chain.js?v=32"></script>
-<script src="js/intro.js?v=32"></script>
-<script src="js/quorum.js?v=32"></script>
-<script src="js/task2.js?v=32"></script>
-<script src="js/circuit-engine.js?v=32"></script>
-<script src="js/zklib.js?v=32"></script>
-<script src="js/task3.js?v=32"></script>
-<script src="js/task3-course.js?v=32"></script>
-<script src="js/zk-colour.js?v=32"></script>
-<script src="js/teaser.js?v=32"></script>
-<script src="js/arc.js?v=32"></script>
+<script src="js/config.js?v=34"></script>
+<script src="js/sources.js?v=34"></script>
+<script src="js/sha256.js?v=34"></script>
+<script src="js/task1-engine.js?v=34"></script>
+<script src="js/task1-model.js?v=34"></script>
+<script src="js/task2-engine.js?v=34"></script>
+<script src="vendor/qrcode.js?v=34"></script>
+<script src="js/app.js?v=34"></script>
+<script src="js/motion.js?v=34"></script>
+<script src="js/task1.js?v=34"></script>
+<script src="js/task1-build.js?v=34"></script>
+<script src="js/worlds.js?v=34"></script>
+<script src="js/modes.js?v=34"></script>
+<script src="js/chain.js?v=34"></script>
+<script src="js/intro.js?v=34"></script>
+<script src="js/quorum.js?v=34"></script>
+<script src="js/task2.js?v=34"></script>
+<script src="js/circuit-engine.js?v=34"></script>
+<script src="js/zklib.js?v=34"></script>
+<script src="js/task3.js?v=34"></script>
+<script src="js/task3-course.js?v=34"></script>
+<script src="js/zk-colour.js?v=34"></script>
+<script src="js/teaser.js?v=34"></script>
+<script src="js/arc.js?v=34"></script>
 </body>
 </html>

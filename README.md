@@ -2,7 +2,7 @@
 
 Three demos from the Blockchain Laboratory of ftsrg (Fault Tolerant Systems Research Group, Budapest University of Technology and Economics). Each one follows a single question step by step, from a first example to the point where the lab's research starts.
 
-The start page gives one task of half a minute per topic (place one guard; let two booking apps race for one place; put four queens on a small board). Each task is a cut-down piece of its demo and is computed by the same code.
+The start page gives one task of half a minute per topic (place one guard; let two payment agents pay one invoice; put four queens on a small board). Each task is a cut-down piece of its demo and is computed by the same code.
 
 It is a static site: no backend, no accounts, nothing is sent anywhere. It is written for phones first and works on a laptop.
 
@@ -15,7 +15,7 @@ Every section is one arc: a short sequence of blocks, one block on the screen at
 | | Section | Question | The blocks |
 |---|---|---|---|
 | 1 | Design-time modelling and analysis | Can a failure reach the output? | Classical systems and error propagation analysis (two systems without AI); a language model joins (three agent systems, and testing against analysis); muddy children and possible worlds (the puzzle, the Kripke model, formulas of your own); what we know about the guards (candidates, certificates, the same analysis as a logic program, reasoning backwards from an incident); building the model from a written description on a drag-and-drop canvas; several failure modes and what the full method adds. |
-| 2 | Blockchain | Can the last place be given twice? | What a blockchain is, with an animated walk from entries to a chain; a record that nobody owns (a notebook, the same list as a hash chain with real SHA-256, and the quorum arithmetic of consensus); a contract and two honest booking apps racing for one place, with the state graph of every order; four repairs checked over every order, for safety and for liveness, then against a caller that keeps to no program, and from enumeration to proof; the contracts on a real chain. |
+| 2 | Decentralised and distributed systems | Can one invoice be paid twice? | Distributed, decentralised and blockchain told apart, and what a blockchain is, with an animated walk from entries to a chain; a record that nobody owns (a treasurer's list, the same list as a hash chain with real SHA-256, and the quorum arithmetic of consensus); the treasury of a DAO as a contract, and two honest payment agents that pay the same invoice, with the state graph of every order; four repairs checked over every order, for safety and for liveness, then against a caller that keeps to no program, and from enumeration to proof; the contracts on a real chain. Each part names the field it belongs to. |
 | 3 | Zero-knowledge proofs | Can you prove it without showing it? | What a zero-knowledge proof is, who takes part and where it is used; the task (a queens board you will not show) and a zero-knowledge proof by conversation, with an honest prover, a cheating one and a simulator; statements as equations, five small circuits and a missing-constraint hunt; from constraints to one polynomial equation and a real Groth16 proof of your own circuit; the proof for the board and the verifier's side; what a proof promises, knowledge extraction, and the verifier's equation. |
 
 The last block of each section lists the literature, the research group's papers first.
@@ -44,9 +44,9 @@ js/task1-model.js     section 1: the modelling cases, model comparison, layout
 js/task1.js           section 1: the guard game
 js/task1-build.js     section 1: the model builder, a canvas with a palette (drag to add, move and connect)
 js/modes.js           section 1: the table of three failure modes
-js/chain.js           section 2: notebook and hash chain
+js/chain.js           section 2: the treasurer's list and the hash chain
 js/quorum.js          section 2: quorum sizes for stopping and lying nodes
-js/task2-engine.js    section 2: the registry protocols and their state graphs
+js/task2-engine.js    section 2: the treasury protocols and their state graphs
 js/task2.js           section 2: the race, the state graph and the fixes
 js/circuit-engine.js  section 3: the circuit language, R1CS, witness, QAP
 js/zk-colour.js       section 3: the colouring proof by conversation
@@ -83,7 +83,7 @@ for f in tests/*.cjs; do node "$f"; done
 - **Section 1**, the logic program: `T.asp()` in `js/task1-engine.js` writes the model on the screen as a clingo program whose answer sets are the candidates. `node tests/asp.cjs --cases 400` prints random designs with the answer sets the page expects, for comparison with a clingo run. The table of three failure modes in the last block is worked by hand; the engine knows one mode.
 - **Section 1** is a miniature of bimodal error propagation analysis: one answer per output (the failure can reach it, or it cannot), one failure mode, the reaction of a component fixed by its kind, no firing orders, candidates listed one by one. In the modelling step two models count as the same when the same flows connect their outside inputs, language models and effects; deterministic parts in between are the modeller's choice. The failure rate of the "run 20 times" experiment is invented.
 - **Section 2**, the chain: it hashes the previous fingerprint and the entries directly; real chains hash a block header that contains a Merkle root. Consensus is not modelled: two other nodes simply hold the honest copy.
-- **Section 2**, the race and the fixes: they check one property (the place is never given twice) over the interleavings of two honest apps. The rule-breaking caller sends real transactions in any order; a party that claims a step it never did is not modelled.
+- **Section 2**, the race and the fixes: they check one property (the invoice is never paid twice) over the interleavings of two honest payment agents. The rule-breaking caller sends real transactions in any order; a party that claims a step it never did is not modelled.
 - **Section 2**, consensus: the widget is the quorum arithmetic only (two quorums must overlap in a correct node, and a quorum must be reachable without the faulty nodes). No protocol runs.
 - **Section 3**, the colouring proof: commitments are SHA-256 of the colour and an eight-digit random number, shortened to eight digits for display, and the cheating prover always commits to a colouring that is wrong on exactly one line.
 - **Section 3**, the circuit steps: the workbench uses its own small language, not circom. Keys for a student's circuit are derived in the browser from `zk/ptau.js` with no further contribution; the queens board uses keys from a set-up run on one laptop. Both are teaching set-ups, not secure ones.
@@ -102,7 +102,7 @@ npx snarkjs zkey contribute build/q0.zkey build/queens.zkey --name=demo -e="more
 npx snarkjs zkey export verificationkey build/queens.zkey zk/verification_key.json
 ```
 
-`zk/assets.js` holds `build/queens_js/queens.wasm`, `build/queens.zkey` (both base64) and the verification key as `window.LabZkAssets = { wasm, zkey, vkey }`. New keys make earlier proofs invalid. `zk/ptau.js` is a prepared powers-of-tau file of power 6 as base64 (`window.LabPtau`). `js/sources.js` holds the text of `contracts/LastPlace.sol` and `zk/queens.circom` for display; regenerate it when either changes.
+`zk/assets.js` holds `build/queens_js/queens.wasm`, `build/queens.zkey` (both base64) and the verification key as `window.LabZkAssets = { wasm, zkey, vkey }`. New keys make earlier proofs invalid. `zk/ptau.js` is a prepared powers-of-tau file of power 6 as base64 (`window.LabPtau`). `js/sources.js` holds the text of `contracts/Treasury.sol` and `zk/queens.circom` for display; regenerate it when either changes.
 
 ## Third-party code
 
