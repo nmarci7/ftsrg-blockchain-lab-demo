@@ -79,6 +79,7 @@
     var h = hook(name);
     if (h.enter) h.enter(id);
     refresh(name);
+    if (scroll && Lab.motion) Lab.motion.again(arc.view, 'arc-in');
     if (scroll) {
       try { arc.top.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, 0); }
     }

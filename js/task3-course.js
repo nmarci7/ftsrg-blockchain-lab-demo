@@ -198,6 +198,7 @@
     }
     var lay = layout(compiled);
     rootEl.setAttribute('viewBox', '0 0 340 ' + lay.height);
+    rootEl.classList.toggle('live', !!(wit && wit.ready));
     wires(lay).forEach(function (d) { rootEl.appendChild(svg('path', { 'class': 'cwire', d: d })); });
     lay.nodes.forEach(function (n) {
       var state = '';
@@ -206,6 +207,7 @@
       var attrs = { 'class': 'cnode ' + n.kind + state + (isSel ? ' sel' : '') };
       if (pick) { attrs.tabindex = 0; attrs.role = 'button'; attrs['aria-pressed'] = String(isSel); attrs['aria-label'] = n.lines.join(', '); }
       var g = svg('g', attrs);
+      g.style.animationDelay = Math.round(n.y * 1.6) + 'ms';   // rows further down light up later
       g.appendChild(svg('rect', { x: n.x - n.w / 2, y: n.y - 20, width: n.w, height: 40, rx: n.kind === 'check' ? 20 : 5 }));
       g.appendChild(svg('text', { x: n.x, y: n.y - 6, 'class': 'l1' }, n.lines[0]));
       g.appendChild(svg('text', { x: n.x, y: n.y + 10, 'class': 'l2' }, n.lines[1]));

@@ -103,6 +103,8 @@
     table.appendChild(body);
   }
 
+  var flying = false;   // a call is on its way to the contract
+
   function send(who) {
     var v = T.VARIANTS.twoStep;
     if (order.filter(function (x) { return x === who; }).length >= v.steps.length) return;
@@ -146,7 +148,11 @@
           col.appendChild(Lab.el('button', {
             type: 'button', disabled: k !== own.length,
             text: k === own.length ? 'Let ' + s.label + ' arrive' : s.label + ' waits',
-            onclick: function () { send(who); }
+            onclick: function (ev) {
+              if (flying) return;
+              flying = true;
+              Lab.motion.fly(ev.currentTarget, $('t2-contract'), 'fam' + who, function () { flying = false; send(who); });
+            }
           }));
         }
       });

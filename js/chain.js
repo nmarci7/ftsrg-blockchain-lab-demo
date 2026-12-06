@@ -95,6 +95,7 @@
       var fp = fingerprint(b), fpChanged = honest[i] && fp !== fingerprint(honest[i]);
       if (i) box.appendChild(Lab.el('div', { 'class': 'link' + (linkBad ? ' bad' : ''), 'aria-hidden': 'true', text: linkBad ? '✗' : '←' }));
       var card = Lab.el('div', { 'class': 'blk' + (after ? ' broken' : '') + (tampered(i) ? ' forged' : '') });
+      if (after) card.style.animationDelay = ((i - broken) * 140) + 'ms';
       card.appendChild(Lab.el('div', { 'class': 'bh', text: i ? 'Block ' + i : 'First block' }));
       if (i) card.appendChild(Lab.el('div', { 'class': 'fp' + (linkBad ? ' bad' : '') }, [
         Lab.el('span', { text: 'before it' }), Lab.el('code', { text: short(b.prev) })

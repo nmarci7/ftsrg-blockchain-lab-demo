@@ -65,6 +65,18 @@
   }
 
   // ------------------------------------------------------------------ the model, with the failure flowing in one candidate
+  // a dot that keeps travelling along a wire; all dots share the clock of the drawing, so wires further down run later
+  function packet(grp, pts) {
+    if (!Lab.motion || Lab.motion.calm) return;
+    var len = 0, i;
+    for (i = 1; i < pts.length; i++) len += Math.sqrt(Math.pow(pts[i].x - pts[i - 1].x, 2) + Math.pow(pts[i].y - pts[i - 1].y, 2));
+    if (len < 10) return;
+    var d = 'M' + pts.map(function (q) { return q.x.toFixed(1) + ' ' + q.y.toFixed(1); }).join(' L');
+    var dot = svg('circle', { 'class': 'pkt', r: 4.2 });
+    dot.appendChild(svg('animateMotion', { dur: Math.max(0.7, len / 62).toFixed(2) + 's', repeatCount: 'indefinite', path: d, begin: (pts[0].y / 260 - 20).toFixed(2) + 's' }));
+    grp.appendChild(dot);
+  }
+
   function draw(a) {
     var g = graph(), root = $('t1-svg'), row = viewed(a);
     var fl = T.flow(g, st().guards, row ? row.world : {});
@@ -90,6 +102,10 @@
       } else {
         grp.appendChild(poly('wire lv' + f.post, line));
       }
+      // a failure on its way: along the whole wire if it passes, up to the guard if the guard stops it
+      var stopped = guard && f.pre === T.CAN && f.post === T.NEVER;
+      if (f.post === T.CAN) packet(grp, line);
+      else if (stopped) packet(grp, mid.before);
       var bx = p2.x - ux * 9, by = p2.y - uy * 9;
       grp.appendChild(svg('polygon', { 'class': 'arrow lv' + f.post, points: [p2.x, p2.y, bx - uy * 4.5, by + ux * 4.5, bx + uy * 4.5, by - ux * 4.5].join(' ') }));
       if (e.note) {
@@ -105,7 +121,7 @@
         else if (guard.certified || guard.known === true) { cls = 'cert'; glyph = '✓'; }
         else if (guard.known === false) { cls = 'leak'; glyph = '✗'; }
         else { cls = 'open ' + (row && row.world[e.id] ? 'w' : 'l'); glyph = '?'; }
-        var mark = svg('g', { 'class': 'gmark ' + cls });
+        var mark = svg('g', { 'class': 'gmark ' + cls + (stopped ? ' stops' : '') });
         mark.appendChild(svg('circle', { cx: mx, cy: my, r: 11 }));
         mark.appendChild(svg('text', { x: mx, y: my + 0.5 }, glyph));
         grp.appendChild(mark);
@@ -118,7 +134,7 @@
     });
 
     g.nodes.forEach(function (n) {
-      var w = nodeW(n), grp = svg('g', { 'class': 'node ' + n.kind });
+      var w = nodeW(n), grp = svg('g', { 'class': 'node ' + n.kind + (n.kind === 'output' && fl.nodes[n.id] === T.CAN ? ' reached' : '') });
       grp.appendChild(svg('rect', { x: n.x - w / 2, y: n.y - NODE_H / 2, width: w, height: NODE_H, rx: 5 }));
       grp.appendChild(svg('text', { x: n.x, y: n.y + 0.5 }, n.label));
       if (n.name && n.name !== n.label) grp.appendChild(svg('title', {}, n.name));
@@ -232,7 +248,7 @@
       else if (k === RUNS) say = 'Every run shows it.';
       else say = 'The test found it. A test can show that a failure can arrive. It cannot show that it cannot.';
       var strip = Lab.el('span', { 'class': 'runs', 'aria-hidden': 'true' });
-      strips[o].forEach(function (b) { strip.appendChild(Lab.el('i', { 'class': b ? 'hit' : '' })); });
+      strips[o].forEach(function (b, k) { strip.appendChild(Lab.el('i', { 'class': b ? 'hit' : '', style: 'animation-delay:' + (k * 45) + 'ms' })); });
       out.appendChild(Lab.el('div', { 'class': 'sample' }, [
         Lab.el('b', { text: nm(node(o)) + ': the failure arrived in ' + k + ' of ' + RUNS + ' runs.' }), strip, Lab.el('span', { 'class': 'small', text: say })
       ]));
