@@ -29,7 +29,7 @@ let doubles = 0, total = 0;
   }
   ['A', 'B'].forEach(w => { if (!s.apps[w].done) rec(order.concat(w)); });
 })([]);
-assert.ok(doubles > 0 && doubles < total, 'some orders give the place twice, some do not');
+assert.ok(doubles > 0 && doubles < total, 'some orders pay the invoice twice, some do not');
 assert.strictEqual(Z.race(['A', 'B', 'A', 'B']).double, true);
 assert.strictEqual(Z.race(['A', 'A', 'B']).double, false);
 assert.strictEqual(Z.race(['A', 'A', 'B']).apps.B.stopped, true);
@@ -46,4 +46,4 @@ assert.strictEqual(Z.queens([[0, 1], [1, 3], [2, 0]], 4).solved, false);
 const one = Z.queens([[0, 0]], 4);
 assert.strictEqual(Object.keys(one.attacked).length, 9);   // 3 in the row, 3 in the column, 3 on the diagonal
 
-console.log('teaser: ok (' + doubles + ' of ' + total + ' tap orders give the place twice)');
+console.log('teaser: ok (' + doubles + ' of ' + total + ' tap orders pay the invoice twice)');

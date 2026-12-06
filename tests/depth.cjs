@@ -56,12 +56,12 @@ ok('every edge can be the wrong one', C.EDGES.every((e, i) => C.ONE_BAD.some(c =
 // ---- section 2: safety without liveness, and a caller that keeps to no program
 {
   const f = T2.check('flags');
-  ok('announce-then-look never gives the place twice', f.broken === 0 && f.total === 20);
+  ok('announce-then-look never pays the invoice twice', f.broken === 0 && f.total === 20);
   ok('and in 12 of 20 orders nobody gets it', f.nobody === 12);
-  ok('the atomic call gives it to exactly one family in every order', T2.check('atomic').broken === 0 && T2.check('atomic').nobody === 0);
+  ok('with the atomic call exactly one agent pays in every order', T2.check('atomic').broken === 0 && T2.check('atomic').nobody === 0);
   const open = id => T2.checkOpen(id, 2);
   ok('a rule-breaking caller breaks every repair but the atomic one', ['twoStep', 'recheck', 'reserve', 'flags'].every(id => open(id).broken > 0) && open('atomic').broken === 0);
   ok('the examples are real double takes', ['recheck', 'reserve', 'flags'].every(id => T2.runOpen(id, open(id).example).double));
-  ok('with three calls the atomic registry still holds', T2.checkOpen('atomic', 3).broken === 0);
+  ok('with three calls the atomic treasury still holds', T2.checkOpen('atomic', 3).broken === 0);
 }
 process.exit(fails ? 1 : 0);
