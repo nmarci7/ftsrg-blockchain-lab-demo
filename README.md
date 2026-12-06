@@ -2,6 +2,8 @@
 
 Three demos from the Blockchain Laboratory of ftsrg (Fault Tolerant Systems Research Group, Budapest University of Technology and Economics). Each one follows a single question step by step, from a first example to the point where the lab's research starts.
 
+The start page gives one task of half a minute per topic (place one guard; let two booking apps race for one place; put four queens on a small board). Each task is a cut-down piece of its demo and is computed by the same code.
+
 It is a static site: no backend, no accounts, nothing is sent anywhere. It is written for phones first and works on a laptop.
 
 **Live page:** https://nmarci7.github.io/ftsrg-blockchain-lab-demo/
@@ -33,6 +35,8 @@ index.html            the whole page; one <section> per view
 css/style.css         all styles; light and dark palette
 js/app.js             helpers and the hash router
 js/arc.js             the arc of each section, block by block
+js/motion.js          shared motion: panels coming into view, answers that change, a message in flight
+js/teaser.js          the three tasks of the start page
 js/intro.js           the animated introductions of sections 2 and 3
 js/worlds.js          section 1: muddy children
 js/task1-engine.js    section 1: failure propagation, candidates, the answer per output, levels
@@ -68,6 +72,7 @@ for f in tests/*.cjs; do node "$f"; done
 ## Changing things
 
 - `index.html` loads every script and the stylesheet with `?v=N`. Raise the number when you change one of them, so that browsers do not keep the old copy.
+- Motion marks a change of state (a failure travelling along a wire, a call on its way to the contract, a break running down the chain, an answer that has just changed). It is switched off as a whole when the system asks for reduced motion; `js/motion.js` and the last block of `css/style.css` hold it.
 - The rail of a section shows where the reader is. It does not mark parts as done: the page is opened by many people, and a tick from an earlier visit would say nothing about this one.
 - The blocks of a section are listed in its `<ol class="arc-def">` in `index.html`; an element with `data-ch="id1 id2"` is shown only in those blocks.
 - A new case for the modelling step of section 1 goes into `CASES` in `js/task1-model.js`: the sentences, a reference model whose arrows name the sentence that states them, one hint per flow, and a guard budget. `tests/model.cjs` checks that the reference is consistent and the budget is enough.

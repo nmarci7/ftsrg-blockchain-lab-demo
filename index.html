@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=23">
+<link rel="stylesheet" href="css/style.css?v=32">
 </head>
 <body>
 
@@ -35,22 +35,33 @@
     <p class="kicker">ftsrg · Fault Tolerant Systems Research Group · BME</p>
     <h1>Blockchain Laboratory</h1>
   </div>
-  <p class="lead">Three demos from the lab's research topics. Each follows one question step by step, from a first example to the point where the research starts.</p>
+  <p class="lead">Three research topics of the lab, each with a task of half a minute. Behind every task there is a demo that follows the question step by step, to the point where the research starts.</p>
 
-  <nav class="menu" aria-label="Sections">
-    <a href="#design">
-      <span class="num">1</span>
-      <span class="name">Design-time modelling and analysis</span>
-    </a>
-    <a href="#distributed">
-      <span class="num">2</span>
-      <span class="name">Blockchain</span>
-    </a>
-    <a href="#zk">
-      <span class="num">3</span>
-      <span class="name">Zero-knowledge proofs</span>
-    </a>
-  </nav>
+  <div class="teasers">
+    <article class="teaser" data-sec="design">
+      <header><span class="num">1</span><h2>Design-time modelling and analysis</h2></header>
+      <p class="tz-task">A wrong value can come in with the input, and the language model can produce one of its own. You have one guard. Tap a wire to place it.</p>
+      <div class="tz-stage guard" id="tz1"></div>
+      <p class="tz-out" id="tz1-out" aria-live="polite"></p>
+      <div class="tz-go"><a class="btn primary" href="#design">Open the demo →</a></div>
+    </article>
+
+    <article class="teaser" data-sec="distributed">
+      <header><span class="num">2</span><h2>Blockchain</h2></header>
+      <p class="tz-task">One kindergarten place is left. Two families use the same app: it asks whether the place is free, then books it. Find an order of taps in which both are told yes.</p>
+      <div class="tz-stage race" id="tz2"></div>
+      <p class="tz-out" id="tz2-out" aria-live="polite"></p>
+      <div class="tz-go"><a class="btn primary" href="#distributed">Open the demo →</a><button type="button" class="quiet" id="tz2-again" hidden>Start again</button></div>
+    </article>
+
+    <article class="teaser" data-sec="zk">
+      <header><span class="num">3</span><h2>Zero-knowledge proofs</h2></header>
+      <p class="tz-task">Place four queens so that no two share a row, a column or a diagonal.</p>
+      <div class="tz-stage queens" id="tz3"></div>
+      <p class="tz-out" id="tz3-out" aria-live="polite"></p>
+      <div class="tz-go"><a class="btn primary" href="#zk">Open the demo →</a><button type="button" class="quiet" id="tz3-again" hidden>Start again</button></div>
+    </article>
+  </div>
 
   <p class="note">The demos are independent of each other. Everything runs in the browser and no data is transmitted. The last part of each demo lists the literature.</p>
 </section>
@@ -1198,27 +1209,29 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
   <span>Third-party code: snarkjs (GPL-3.0), qrcode-generator (MIT). No data leaves this page.</span>
 </footer>
 
-<script src="js/config.js?v=23"></script>
-<script src="js/sources.js?v=23"></script>
-<script src="js/sha256.js?v=23"></script>
-<script src="js/task1-engine.js?v=23"></script>
-<script src="js/task1-model.js?v=23"></script>
-<script src="js/task2-engine.js?v=23"></script>
-<script src="vendor/qrcode.js?v=23"></script>
-<script src="js/app.js?v=23"></script>
-<script src="js/task1.js?v=23"></script>
-<script src="js/task1-build.js?v=23"></script>
-<script src="js/worlds.js?v=23"></script>
-<script src="js/modes.js?v=23"></script>
-<script src="js/chain.js?v=23"></script>
-<script src="js/intro.js?v=23"></script>
-<script src="js/quorum.js?v=23"></script>
-<script src="js/task2.js?v=23"></script>
-<script src="js/circuit-engine.js?v=23"></script>
-<script src="js/zklib.js?v=23"></script>
-<script src="js/task3.js?v=23"></script>
-<script src="js/task3-course.js?v=23"></script>
-<script src="js/zk-colour.js?v=23"></script>
-<script src="js/arc.js?v=23"></script>
+<script src="js/config.js?v=32"></script>
+<script src="js/sources.js?v=32"></script>
+<script src="js/sha256.js?v=32"></script>
+<script src="js/task1-engine.js?v=32"></script>
+<script src="js/task1-model.js?v=32"></script>
+<script src="js/task2-engine.js?v=32"></script>
+<script src="vendor/qrcode.js?v=32"></script>
+<script src="js/app.js?v=32"></script>
+<script src="js/motion.js?v=32"></script>
+<script src="js/task1.js?v=32"></script>
+<script src="js/task1-build.js?v=32"></script>
+<script src="js/worlds.js?v=32"></script>
+<script src="js/modes.js?v=32"></script>
+<script src="js/chain.js?v=32"></script>
+<script src="js/intro.js?v=32"></script>
+<script src="js/quorum.js?v=32"></script>
+<script src="js/task2.js?v=32"></script>
+<script src="js/circuit-engine.js?v=32"></script>
+<script src="js/zklib.js?v=32"></script>
+<script src="js/task3.js?v=32"></script>
+<script src="js/task3-course.js?v=32"></script>
+<script src="js/zk-colour.js?v=32"></script>
+<script src="js/teaser.js?v=32"></script>
+<script src="js/arc.js?v=32"></script>
 </body>
 </html>
