@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=34">
+<link rel="stylesheet" href="css/style.css?v=41">
 </head>
 <body>
 
@@ -40,7 +40,7 @@
   <div class="teasers">
     <article class="teaser" data-sec="design">
       <header><span class="num">1</span><h2>Design-time modelling and analysis</h2></header>
-      <p class="tz-task">A wrong value can come in with the input, and the language model can produce one of its own. You have one guard. Tap a wire to place it.</p>
+      <p class="tz-task">Planted text can come in with the input, and the agent can make a mistake of its own. You have one guard. Where does it stop both? Tap a dashed shield.</p>
       <div class="tz-stage guard" id="tz1"></div>
       <p class="tz-out" id="tz1-out" aria-live="polite"></p>
       <div class="tz-go"><a class="btn primary" href="#design">Open the demo →</a></div>
@@ -48,7 +48,7 @@
 
     <article class="teaser" data-sec="distributed">
       <header><span class="num">2</span><h2>Decentralised and distributed systems</h2></header>
-      <p class="tz-task">A shared treasury owes one invoice of 500. Two payment agents run the same program: ask whether the invoice is open, then pay it. Find an order of taps in which it is paid twice.</p>
+      <p class="tz-task">A shared treasury owes one invoice of 500. Two payment agents run the same program: ask whether the invoice is open, then pay it. Each tap sends one message. Find an order in which the invoice is paid twice.</p>
       <div class="tz-stage race" id="tz2"></div>
       <p class="tz-out" id="tz2-out" aria-live="polite"></p>
       <div class="tz-go"><a class="btn primary" href="#distributed">Open the demo →</a><button type="button" class="quiet" id="tz2-again" hidden>Start again</button></div>
@@ -79,6 +79,7 @@
     <li data-id="llm" data-title="A language model joins the system">A classical part passes on what it gets. A language model can turn a correct input into a wrong output. That one difference decides where a guard is of any use.</li>
     <li data-id="children" data-title="Muddy children and possible worlds">So far every guard was taken to work. Do we know that it does? An old puzzle about what people know gives the vocabulary for the question: possible worlds, and evidence that removes them.</li>
     <li data-id="evidence" data-title="What do we know about the guards?">Replace "who is muddy" by "which guards really work". A guard that nobody has checked gives two candidate systems. A certificate, a test or a log removes candidates.</li>
+    <li data-id="arch" data-title="How the analysis is built">Before you build a model yourself: what goes into the analysis, what happens inside it, and what comes out. One picture of the whole machine, walked through from the engineer's side and from the reasoner's side.</li>
     <li data-id="model" data-title="Build the system yourself">Until now the model was on the screen. Here there is only a description: drag the parts onto a canvas, connect them, and guard what you built.</li>
     <li data-id="deeper" data-title="What the full method adds">More than one way to fail, the analysis as formulas, what this demo leaves out, and what to read.</li>
   </ol>
@@ -249,6 +250,28 @@
     </div>
   </div>
 
+  <!-- ---------- block 5: the architecture of the analysis ---------- -->
+  <div class="stack gap" data-ch="arch">
+    <div class="panel">
+      <h3>A whiteboard, before anything is built</h3>
+      <p>Picture a design meeting. A team is to build an agent that handles refund requests: it reads a customer's mail, looks the order up, and pays the refund. Nobody has written a line of it yet. On the whiteboard there are four boxes and a few arrows, and somebody asks the question of this section: if one of these boxes goes wrong, where can the failure end up?</p>
+      <p>Parts 1 to 4 answered that question on small drawings, by hand and in your head. The lab answers it with a machine. This part shows the machine before you use it: what an engineer puts in, what the two engines inside do with it, and what comes out. The next part puts you at its input.</p>
+    </div>
+    <div class="panel">
+      <h3>The whole machine on one picture</h3>
+      <p class="small">Choose a route and step through it. The moving dots show what is handed on in that step. Tap a box to read what it is.</p>
+      <div class="arch" data-arch="design"></div>
+    </div>
+    <div class="panel tinted">
+      <h3>What to keep</h3>
+      <ul class="plain">
+        <li>The input is a model of the design: parts, arrows, guards and evidence. Making it is engineering work, and the answer covers only what the model contains.</li>
+        <li>The reasoner works on two levels: which candidate system is running, which the evidence narrows down, and what can happen in a run of that candidate.</li>
+        <li>The output is one answer for each output of the system, with a run that shows how whenever a failure can reach it.</li>
+      </ul>
+    </div>
+  </div>
+
   <!-- ---------- part D: build the model from a description ---------- -->
   <div class="stack gap" id="t1-d" data-ch="model">
     <div class="panel">
@@ -403,7 +426,7 @@
             <li><b>A table for every component.</b> What a component does with each failure it receives is written down row by row: this failure in, that failure out. On this page the reaction is fixed by the kind of the component.</li>
             <li><b>Finer answers.</b> This page asks one thing: can the failure reach the output? The full method also keeps apart a failure that arrives in some runs from one that arrives in all, and candidates that agree from candidates that disagree.</li>
             <li><b>More candidates.</b> A row whose frequency nobody has established may apply never, sometimes or always. Every such choice is a candidate, not only "the guard works" and "the guard leaks". A row of an LLM component can be sometimes or always, and no evidence can make it never.</li>
-            <li><b>Firing orders.</b> Components run in different orders in different runs, and two messages that meet in one order may miss each other in another. A model checker explores every order, as section 2 does for two booking apps. This page has no orders.</li>
+            <li><b>Firing orders.</b> Components run in different orders in different runs, and two messages that meet in one order may miss each other in another. A model checker explores every order, as section 2 does for two payment agents. This page has no orders.</li>
             <li><b>Solvers instead of lists.</b> Twenty open choices are a million candidates. The logic program under "Every candidate the evidence leaves" in part 4 shows the idea on one failure mode: the candidates are the answer sets, and nobody lists them by hand.</li>
             <li><b>Evidence with a scope.</b> A certificate names a version and the use cases it was established for, and a log line is evidence too. Evidence that leaves no candidate is reported as a conflict.</li>
           </ul>
@@ -468,7 +491,8 @@
   <ol class="arc-def" hidden>
     <li data-id="intro" data-strand="Overview" data-title="Distributed, decentralised, blockchain">Three words that are often used as if they were one. This part tells them apart, shows what a blockchain is built from, and introduces the example that the rest of the section works with.</li>
     <li data-id="ledger" data-strand="Decentralised systems" data-title="A record that nobody owns">Now with your own hands: the list of a shared treasury, first kept by a treasurer, then as a chain that you can add to and try to forge. Last, the vote by which the nodes agree on the next block.</li>
-    <li data-id="race" data-strand="Distributed systems" data-title="Two payment agents, one invoice">The record is trustworthy now. Its entries become calls to a program, and the question changes: two clients use that program at the same moment. Is their protocol correct in every order of their messages?</li>
+    <li data-id="arch" data-strand="Blockchain" data-title="From an agent's decision to a block">The record is trustworthy now, and its entries become calls to a program. Before anything goes wrong: the path that a question and a payment take from an agent to the chain, walked through on one picture.</li>
+    <li data-id="race" data-strand="Distributed systems" data-title="Two payment agents, one invoice">The path is known. Now two clients use it at the same moment, and the question changes: is their protocol correct in every order of their messages?</li>
     <li data-id="fix" data-strand="Distributed systems" data-title="Four repairs, and how far checking goes">Change the contract or the agent, then check the change in every order: first with two honest agents, then with a caller that keeps to no program. Six or twenty orders can be listed. Real protocols cannot, and this is where the research starts.</li>
     <li data-id="run" data-strand="Blockchain" data-title="On a real chain">The same two contracts in Solidity, and the literature.</li>
   </ol>
@@ -538,9 +562,10 @@
       <p>A DAO keeps a shared <b>treasury</b>. Its members have approved <b>one invoice</b> of 500 tokens. Payments are carried out by <b>payment agents</b>: programs that members run, and that more and more often contain a language model. Two members run one each, so that a payment does not depend on one machine.</p>
       <ol class="plain">
         <li>Part 2 · decentralised: keep the treasury's list yourself, first as a treasurer and then as a chain, and try to forge it.</li>
-        <li>Part 3 · distributed: the treasury becomes a program on the chain, and the two agents use it at the same moment.</li>
-        <li>Part 4 · distributed: repair the program, and check the repair in every possible order of events.</li>
-        <li>Part 5 · blockchain: the same program on a real chain.</li>
+        <li>Part 3 · blockchain: the treasury becomes a program on the chain; how a payment agent's call gets there.</li>
+        <li>Part 4 · distributed: the two agents use the program at the same moment.</li>
+        <li>Part 5 · distributed: repair the program, and check the repair in every possible order of events.</li>
+        <li>Part 6 · blockchain: the same program on a real chain.</li>
       </ol>
     </div>
   </div>
@@ -633,7 +658,13 @@
       </ul>
     </div>
 
-    <div class="panel" data-ch="race">
+    <div class="panel" data-ch="arch">
+      <h3>An ordinary Tuesday at the DAO</h3>
+      <p>An invoice of 500 tokens arrives for hosting. Two members have each set up a payment agent, and both agents see the invoice. Each agent is a program that holds its member's key; inside it there may be a language model that reads the invoice and decides.</p>
+      <p>Between the moment an agent decides to pay and the moment the tokens have left the treasury, its request passes through several machines that neither member owns. Engineers who build on a chain think along this path, because every stop on it is a place where something else can happen in between. This part walks the path once, slowly. The next part is the race that happens on it.</p>
+    </div>
+
+    <div class="panel" data-ch="arch">
       <h3>From a list to a program</h3>
       <p>The chain of the previous part stores sentences. The chains the lab works with store <b>calls to a program</b>, a smart contract. The program and its variables exist on every node. Every node executes the calls of each block in the order of the block, so all of them arrive at the same values.</p>
 <pre><code>contract TwoStepTreasury {
@@ -650,6 +681,21 @@
       <ul class="plain">
         <li><b>A transaction</b> changes a variable. <code>pay()</code> is one. It waits in the waiting room, goes into a block, and runs from its first line to its last before the next transaction starts.</li>
         <li><b>A question</b> changes nothing. <code>isOpen()</code> is one. A single node answers it from its current copy. It goes into no block, it reserves nothing, and the answer can be out of date a moment later.</li>
+      </ul>
+    </div>
+
+    <div class="panel" data-ch="arch">
+      <h3>The path, on one picture</h3>
+      <p class="small">Choose a route and step through it. Dots in the colour of an agent are that agent's messages. Tap a box to read what it is.</p>
+      <div class="arch" data-arch="distributed"></div>
+    </div>
+
+    <div class="panel tinted" data-ch="arch">
+      <h3>What the next part keeps of this picture</h3>
+      <ul class="plain">
+        <li>Three things only: the contract state, what each agent remembers, and the order in which the calls arrive.</li>
+        <li>Left out: keys, fees, the network, consensus, and the motives of whoever builds the block.</li>
+        <li>An order that breaks the small model can happen on a real chain, because both questions can be answered before either payment is in a block. A small model without a bad order says nothing about what it left out.</li>
       </ul>
     </div>
   </div>
@@ -825,6 +871,7 @@ rule PayIfOpen:
   <ol class="arc-def" hidden>
     <li data-id="intro" data-title="What is a zero-knowledge proof?">A way to convince somebody that a statement is true without handing over the reason why. This part says who takes part, what it is good for and what it costs. The rest of the section builds one, step by step.</li>
     <li data-id="goal" data-title="A solution you will not show">The task of this section: prove that you solved a puzzle, to somebody who never sees your solution. First a proof small enough to watch: a conversation after which the verifier is convinced and has learned nothing.</li>
+    <li data-id="arch" data-title="The machine behind a proof">Before you write code: the parts of a real proof system, who runs which of them, and what crosses from the prover to the verifier. One picture, walked through in three routes; the next parts build its boxes one by one.</li>
     <li data-id="circuits" data-title="Five small circuits">A proof system cannot read "no two queens attack each other". It reads equations, and only of one shape. Each lesson asks for a circuit, as code or as a picture, and the last one hides a bug that no honest test finds.</li>
     <li data-id="proof" data-title="From your circuit to a proof">A proof does not check your equations one by one. They are folded into a single equation between polynomials, and set-up, proof and verification work on that one equation.</li>
     <li data-id="board" data-title="Back to the board">The same three steps on a circuit of 297 equations: make a proof for your board, then check a proof that somebody else made. Their board never reaches you.</li>
@@ -871,10 +918,11 @@ rule PayIfOpen:
       <p>The claim here is: <b>"I have solved this chess puzzle."</b> Nobody needs to keep a chess puzzle secret, but it is small enough to see through, and it has everything that the larger uses have.</p>
       <ol class="plain">
         <li>Part 2: a proof you can watch, as a conversation between prover and verifier.</li>
-        <li>Part 3: write claims as equations, the form a proof system reads.</li>
-        <li>Part 4: turn your equations into a real proof.</li>
-        <li>Part 5: prove your solution of the puzzle, and check somebody else's proof.</li>
-        <li>Part 6: what exactly such a proof promises.</li>
+        <li>Part 3: the machine that real proofs run on, and who runs which part of it.</li>
+        <li>Part 4: write claims as equations, the form a proof system reads.</li>
+        <li>Part 5: turn your equations into a real proof.</li>
+        <li>Part 6: prove your solution of the puzzle, and check somebody else's proof.</li>
+        <li>Part 7: what exactly such a proof promises.</li>
       </ol>
     </div>
   </div>
@@ -937,10 +985,45 @@ rule PayIfOpen:
     </ul>
     <h3>The route from here</h3>
     <ol class="plain">
+      <li>See the machine first: which programs a real proof passes through, who runs each of them, and what crosses from the prover to the verifier.</li>
       <li>Write "I know a solution" as a list of equations. This is the part that takes practice, and it starts with much smaller statements than a chess board.</li>
       <li>See how a list of equations turns into one thing that can be proven, and prove a circuit of your own.</li>
       <li>Come back to the board: make the proof, and check a proof made by somebody else.</li>
     </ol>
+  </div>
+
+  <!-- ---------- part 3: the machine behind a proof ---------- -->
+  <div class="stack gap" data-ch="arch">
+    <div class="panel">
+      <h3>From a conversation to a product</h3>
+      <p>The conversation of part 2 needed a verifier who was present, forty rounds of questions, and a fresh conversation for every new verifier. Now picture where proofs are used. A wallet app on a phone has to convince a web shop that its owner is over 18. A company has to convince a smart contract that a batch of payments was computed correctly. Nobody sits through forty rounds there, and a smart contract cannot ask questions at all.</p>
+      <p>What is used instead is a pipeline of programs: some run once, when the statement is fixed; some run on the prover's device for every proof; one runs wherever a proof is checked. This part shows the pipeline before you build its pieces, so that the circuit you write in the next part has a place to go.</p>
+    </div>
+    <div class="panel">
+      <h3>The machine on one picture</h3>
+      <p class="small">Choose a route and step through it. Amber dots are secret, and they never cross the middle line. Tap a box to read what it is.</p>
+      <div class="arch" data-arch="zk"></div>
+    </div>
+    <div class="panel">
+      <h3>The same machine, elsewhere</h3>
+      <div class="scroll"><table class="map">
+        <thead><tr><th>Use</th><th>The circuit says</th><th>Prover</th><th>Verifier</th></tr></thead>
+        <tbody>
+          <tr><td>Age check</td><td>A credential signed by the issuer gives a birth date at least 18 years ago</td><td>The wallet app on the phone</td><td>The shop's server</td></tr>
+          <tr><td>Private payment</td><td>The coins exist, belong to the sender, and are not spent twice</td><td>The sender's wallet</td><td>Every node of the chain</td></tr>
+          <tr><td>Rollup</td><td>These thousand transactions, run correctly, lead to this new state</td><td>The operator's servers</td><td>A smart contract</td></tr>
+          <tr><td>This section</td><td>Eight queens, no two attacking, two of them given</td><td>Your browser</td><td>Anybody's browser</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="panel tinted">
+      <h3>What to keep</h3>
+      <ul class="plain">
+        <li>The circuit is fixed once and is public; the set-up is tied to it.</li>
+        <li>The secret stays on the prover's device. The witness is computed there, and only the proof leaves.</li>
+        <li>Proving is the expensive step; checking is cheap, whatever the size of the circuit, which is why a smart contract can do it.</li>
+      </ul>
+    </div>
   </div>
 
   <!-- ---------- part A: the circuit workbench ---------- -->
@@ -1231,29 +1314,30 @@ signal i &lt;-- 1 / x;  compute only: no constraint</code></pre>
   <span>Third-party code: snarkjs (GPL-3.0), qrcode-generator (MIT). No data leaves this page.</span>
 </footer>
 
-<script src="js/config.js?v=34"></script>
-<script src="js/sources.js?v=34"></script>
-<script src="js/sha256.js?v=34"></script>
-<script src="js/task1-engine.js?v=34"></script>
-<script src="js/task1-model.js?v=34"></script>
-<script src="js/task2-engine.js?v=34"></script>
-<script src="vendor/qrcode.js?v=34"></script>
-<script src="js/app.js?v=34"></script>
-<script src="js/motion.js?v=34"></script>
-<script src="js/task1.js?v=34"></script>
-<script src="js/task1-build.js?v=34"></script>
-<script src="js/worlds.js?v=34"></script>
-<script src="js/modes.js?v=34"></script>
-<script src="js/chain.js?v=34"></script>
-<script src="js/intro.js?v=34"></script>
-<script src="js/quorum.js?v=34"></script>
-<script src="js/task2.js?v=34"></script>
-<script src="js/circuit-engine.js?v=34"></script>
-<script src="js/zklib.js?v=34"></script>
-<script src="js/task3.js?v=34"></script>
-<script src="js/task3-course.js?v=34"></script>
-<script src="js/zk-colour.js?v=34"></script>
-<script src="js/teaser.js?v=34"></script>
-<script src="js/arc.js?v=34"></script>
+<script src="js/config.js?v=41"></script>
+<script src="js/sources.js?v=41"></script>
+<script src="js/sha256.js?v=41"></script>
+<script src="js/task1-engine.js?v=41"></script>
+<script src="js/task1-model.js?v=41"></script>
+<script src="js/task2-engine.js?v=41"></script>
+<script src="vendor/qrcode.js?v=41"></script>
+<script src="js/app.js?v=41"></script>
+<script src="js/motion.js?v=41"></script>
+<script src="js/task1.js?v=41"></script>
+<script src="js/task1-build.js?v=41"></script>
+<script src="js/worlds.js?v=41"></script>
+<script src="js/modes.js?v=41"></script>
+<script src="js/chain.js?v=41"></script>
+<script src="js/intro.js?v=41"></script>
+<script src="js/quorum.js?v=41"></script>
+<script src="js/task2.js?v=41"></script>
+<script src="js/circuit-engine.js?v=41"></script>
+<script src="js/zklib.js?v=41"></script>
+<script src="js/task3.js?v=41"></script>
+<script src="js/task3-course.js?v=41"></script>
+<script src="js/zk-colour.js?v=41"></script>
+<script src="js/teaser.js?v=41"></script>
+<script src="js/arch.js?v=41"></script>
+<script src="js/arc.js?v=41"></script>
 </body>
 </html>

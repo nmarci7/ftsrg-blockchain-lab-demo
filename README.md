@@ -2,7 +2,9 @@
 
 Three demos from the Blockchain Laboratory of ftsrg (Fault Tolerant Systems Research Group, Budapest University of Technology and Economics). Each one follows a single question step by step, from a first example to the point where the lab's research starts.
 
-The start page gives one task of half a minute per topic (place one guard; let two payment agents pay one invoice; put four queens on a small board). Each task is a cut-down piece of its demo and is computed by the same code.
+The start page gives one task of half a minute per topic (place one guard; let two payment agents pay one invoice; put four queens on a small board). Each task is a cut-down piece of its demo and is computed by the same code. The first two are drawn like the lab's slides: boxes with line icons, and a sequence diagram that grows with every tap.
+
+Every section goes from the story (what it is good for) through an architecture block (how it is built as an engineering system, on one picture walked through in routes) to the hands-on work.
 
 It is a static site: no backend, no accounts, nothing is sent anywhere. It is written for phones first and works on a laptop.
 
@@ -14,9 +16,9 @@ Every section is one arc: a short sequence of blocks, one block on the screen at
 
 | | Section | Question | The blocks |
 |---|---|---|---|
-| 1 | Design-time modelling and analysis | Can a failure reach the output? | Classical systems and error propagation analysis (two systems without AI); a language model joins (three agent systems, and testing against analysis); muddy children and possible worlds (the puzzle, the Kripke model, formulas of your own); what we know about the guards (candidates, certificates, the same analysis as a logic program, reasoning backwards from an incident); building the model from a written description on a drag-and-drop canvas; several failure modes and what the full method adds. |
-| 2 | Decentralised and distributed systems | Can one invoice be paid twice? | Distributed, decentralised and blockchain told apart, and what a blockchain is, with an animated walk from entries to a chain; a record that nobody owns (a treasurer's list, the same list as a hash chain with real SHA-256, and the quorum arithmetic of consensus); the treasury of a DAO as a contract, and two honest payment agents that pay the same invoice, with the state graph of every order; four repairs checked over every order, for safety and for liveness, then against a caller that keeps to no program, and from enumeration to proof; the contracts on a real chain. Each part names the field it belongs to. |
-| 3 | Zero-knowledge proofs | Can you prove it without showing it? | What a zero-knowledge proof is, who takes part and where it is used; the task (a queens board you will not show) and a zero-knowledge proof by conversation, with an honest prover, a cheating one and a simulator; statements as equations, five small circuits and a missing-constraint hunt; from constraints to one polynomial equation and a real Groth16 proof of your own circuit; the proof for the board and the verifier's side; what a proof promises, knowledge extraction, and the verifier's equation. |
+| 1 | Design-time modelling and analysis | Can a failure reach the output? | Classical systems and error propagation analysis (two systems without AI); a language model joins (three agent systems, and testing against analysis); muddy children and possible worlds (the puzzle, the Kripke model, formulas of your own); what we know about the guards (candidates, certificates, the same analysis as a logic program, reasoning backwards from an incident); how the analysis is built (the system as drawn, the model, the two engines of the reasoner, the answer); building the model from a written description on a drag-and-drop canvas; several failure modes and what the full method adds. |
+| 2 | Decentralised and distributed systems | Can one invoice be paid twice? | Distributed, decentralised and blockchain told apart, and what a blockchain is, with an animated walk from entries to a chain; a record that nobody owns (a treasurer's list, the same list as a hash chain with real SHA-256, and the quorum arithmetic of consensus); from an agent's decision to a block (questions and transactions, the waiting room, the block builder, execution on every node); the treasury of a DAO as a contract, and two honest payment agents that pay the same invoice, with the state graph of every order; four repairs checked over every order, for safety and for liveness, then against a caller that keeps to no program, and from enumeration to proof; the contracts on a real chain. Each part names the field it belongs to. |
+| 3 | Zero-knowledge proofs | Can you prove it without showing it? | What a zero-knowledge proof is, who takes part and where it is used; the task (a queens board you will not show) and a zero-knowledge proof by conversation, with an honest prover, a cheating one and a simulator; the machine behind a proof (circuit, compiler, set-up, witness, prover and verifier, and where each runs); statements as equations, five small circuits and a missing-constraint hunt; from constraints to one polynomial equation and a real Groth16 proof of your own circuit; the proof for the board and the verifier's side; what a proof promises, knowledge extraction, and the verifier's equation. |
 
 The last block of each section lists the literature, the research group's papers first.
 
@@ -35,6 +37,7 @@ index.html            the whole page; one <section> per view
 css/style.css         all styles; light and dark palette
 js/app.js             helpers and the hash router
 js/arc.js             the arc of each section, block by block
+js/arch.js            the architecture picture of each section, and its routes
 js/motion.js          shared motion: panels coming into view, answers that change, a message in flight
 js/teaser.js          the three tasks of the start page
 js/intro.js           the animated introductions of sections 2 and 3
