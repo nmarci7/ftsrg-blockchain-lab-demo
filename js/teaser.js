@@ -1,7 +1,9 @@
 /* The start page: one small task per section, each a cut-down piece of what the section does.
  *
- *   1  one language model, one guard, two wires: the answer comes from the same engine as section 1
- *   2  two payment agents and one invoice: every tap is a step of the two-step treasury of section 2
+ *   1  one language model, one guard, two places for it: the answer comes from the same engine as section 1
+ *   2  two payment agents and one invoice, drawn as a sequence diagram: every tap is a step of the two-step
+ *      treasury of section 2
+ * Pictures 1 and 2 are drawn in the style of the lab's slides (boxes with line icons, a sequence diagram).
  *   3  four queens on a 4 by 4 board, which is then covered
  *
  * The logic is at the top and is tested in Node (tests/teaser.cjs); the rest draws it.
@@ -65,97 +67,135 @@
   var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var onStart = false;
 
-  // move an absolutely placed element along the stage; positions in per cent of its width
-  function slide(node, from, to, ms, then) {
-    node.style.left = to + '%';
-    node.style.opacity = 1;
-    if (calm || !node.animate) { setTimeout(then, calm ? 0 : ms); return; }
-    var a = node.animate([{ left: from + '%' }, { left: to + '%' }], { duration: ms, easing: 'linear' });
-    a.onfinish = then;
+  var NS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs, kids) {
+    var n = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (attrs[k] != null) n.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { n.appendChild(c); });
+    return n;
   }
+  function txt(attrs, t) { var n = sv('text', attrs); n.textContent = t; return n; }
   function pulse(node, cls) {
     node.classList.remove(cls);
-    void node.offsetWidth;
+    void node.getBoundingClientRect();
     node.classList.add(cls);
   }
+  // move an SVG element along x (and y) in view-box units, then `then`
+  function glide(node, a, b, ms, then) {
+    node.setAttribute('transform', 'translate(' + b[0] + ' ' + b[1] + ')');
+    if (calm || !node.animate) { setTimeout(then, calm ? 0 : ms); return; }
+    var an = node.animate([{ transform: 'translate(' + a[0] + 'px,' + a[1] + 'px)' }, { transform: 'translate(' + b[0] + 'px,' + b[1] + 'px)' }], { duration: ms, easing: 'linear' });
+    an.onfinish = then;
+  }
+  // the same line icons as the architecture pictures
+  var IC = {
+    mail: 'M3 6h18v12H3z M3 7l9 6 9-6',
+    chip: 'M7 7h10v10H7z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4 M10 10h4v4h-4z',
+    card: 'M2 6h20v12H2z M2 10h20 M5 15h4',
+    shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+    tick: 'M8 12.5l3 3 5-6'
+  };
+  function ic(name, x, y, size) { return sv('path', { 'class': 'ic', d: IC[name], transform: 'translate(' + x + ' ' + y + ') scale(' + (size / 24) + ')' }); }
 
   // ---------------------------------------------------------------- 1: the guard
   (function () {
     var stage = $('tz1'), out = $('tz1-out');
     if (!stage) return;
-    var X = { 'in': 22, a: 30.5, llmIn: 39, llm: 61, b: 69.5, pay: 78 };   // the right edge of a part, a guard, the left edge of a part
+    var Y = 64;                                                     // the wire
+    var X = { 'in': 50, a: 114, llmIn: 136, llm: 180, llmOut: 224, b: 246, pay: 310 };
     var where = null, gen = 0, timer = null;
-    var SHIELD = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.2 14 3.6V8c0 3.4-2.5 6-6 6.9C4.500 14 2 11.400 2 8V3.600Z"/></svg>';
+    var svg = sv('svg', { 'class': 'tzfig', viewBox: '0 0 360 150', role: 'group', 'aria-label': 'An untrusted input goes to a language model agent, and the agent can order a payment. Two places for one guard.' });
+    var gW = sv('g'), gN = sv('g'), gG = sv('g'), gT = sv('g');
+    [gW, gN, gG, gT].forEach(function (g) { svg.appendChild(g); });
 
-    function node(id, cls, label, left) {
-      var n = el('div', { 'class': 'tz-node ' + cls, text: label });
-      n.style.left = left + '%';
-      stage.appendChild(n);
-      return n;
+    function box(cls, x, w, iconName, lines) {
+      var g = sv('g', { 'class': 'tzbox ' + cls });
+      g.appendChild(sv('rect', { x: x, y: 32, width: w, height: 64, rx: 7 }));
+      g.appendChild(ic(iconName, x + w / 2 - 11, 39, 22));
+      lines.forEach(function (l, i) { g.appendChild(txt({ x: x + w / 2, y: 74 + i * 13, 'text-anchor': 'middle' }, l)); });
+      gN.appendChild(g);
+      return g;
     }
-    var nIn = node('in', 'source', 'Input', 0), nLlm = node('llm', 'llm', 'Language model', 39), nPay = node('pay', 'output', 'Payment', 78);
-    var nodes = { 'in': nIn, llm: nLlm, pay: nPay }, guards = {};
-    [['a', 22], ['b', 61]].forEach(function (w) {
-      var wire = el('div', { 'class': 'tz-wire' });
-      wire.style.left = w[1] + '%';
-      stage.appendChild(wire);
-      var b = el('button', { type: 'button', 'class': 'tz-guard', 'aria-pressed': 'false',
-        'aria-label': 'Guard on the wire ' + (w[0] === 'a' ? 'from the input to the language model' : 'from the language model to the payment'),
-        onclick: function () { set(where === w[0] ? null : w[0]); } });
-      b.innerHTML = SHIELD;
-      b.style.left = X[w[0]] + '%';
-      stage.appendChild(b);
-      guards[w[0]] = b;
+    var nIn = box('source', 6, 88, 'mail', ['Untrusted', 'input']);
+    var nLlm = box('llm', 136, 88, 'chip', ['LLM', 'agent']);
+    var nPay = box('output', 266, 88, 'card', ['Payment']);
+    [[94, 99], [129, 136], [224, 231], [261, 266]].forEach(function (w) {
+      gW.appendChild(sv('path', { 'class': 'tzwire', d: 'M' + w[0] + ' ' + Y + 'H' + w[1] }));
     });
-    var tok = el('div', { 'class': 'tz-tok' });
-    stage.appendChild(tok);
+    // where the two failures come from
+    gN.appendChild(sv('circle', { 'class': 'tzsrc', cx: 18, cy: 115, r: 4.5 }));
+    gN.appendChild(txt({ 'class': 'tznote', x: 27, y: 119 }, 'planted text'));
+    gN.appendChild(sv('circle', { 'class': 'tzsrc', cx: 146, cy: 115, r: 4.5 }));
+    gN.appendChild(txt({ 'class': 'tznote', x: 155, y: 119 }, 'its own mistake'));
+    var chip = sv('g', { 'class': 'tzchip' });
+    chip.appendChild(sv('rect', { x: 270, y: 106, width: 80, height: 20, rx: 10 }));
+    var chipT = txt({ x: 310, y: 120, 'text-anchor': 'middle' }, '');
+    chip.appendChild(chipT);
+    gN.appendChild(chip);
+
+    var guards = {};
+    [['a', 'before the model'], ['b', 'after the model']].forEach(function (w) {
+      var cx = X[w[0]];
+      var g = sv('g', { 'class': 'tzslot', role: 'button', tabindex: 0, 'aria-pressed': 'false', 'aria-label': 'Put the guard ' + w[1] });
+      g.appendChild(sv('rect', { 'class': 'hit', x: cx - 24, y: 20, width: 48, height: 74, rx: 6 }));
+      g.appendChild(sv('rect', { 'class': 'frame', x: cx - 15, y: Y - 15, width: 30, height: 30, rx: 5 }));
+      g.appendChild(ic('shield', cx - 10, Y - 10, 20));
+      g.appendChild(txt({ 'class': 'tzq', x: cx, y: 26, 'text-anchor': 'middle' }, 'guard?'));
+      function pick() { set(where === w[0] ? null : w[0]); }
+      g.addEventListener('click', pick);
+      g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
+      gG.appendChild(g);
+      guards[w[0]] = g;
+    });
+    var tok = sv('circle', { 'class': 'tztok', cx: 0, cy: 0, r: 6, opacity: 0 });
+    gT.appendChild(tok);
+    stage.appendChild(svg);
 
     function say(c) {
-      out.textContent = !where ? 'No guard yet: both reach the payment.'
-        : c.reaches ? 'This guard stops what came in with the input. What the model gets wrong itself still reaches the payment.'
-        : 'Here the guard stops both. The demo asks the same of systems with several models and fewer guards than wires.';
+      out.textContent = !where ? 'No guard yet: both failures reach the payment.'
+        : c.reaches ? 'This guard stops the planted text. What the model gets wrong by itself still reaches the payment.'
+        : 'After the model, one guard stops both. The demo asks the same of systems with several models and fewer guards than wires.';
+      chipT.textContent = c.reaches ? 'reached' : 'safe';
+      chip.setAttribute('class', 'tzchip ' + (c.reaches ? 'bad' : 'good'));
     }
 
-    // one failure from `start` ('in' or 'llm') to the place where it ends; inside the model it is not drawn
+    // one failure from `start` to the place where it ends; inside the model it is not drawn
     function travel(start, end, my, then) {
-      var path = start === 'in' ? ['in', 'a', 'llmIn', 'llm', 'b', 'pay'] : ['llm', 'b', 'pay'];
+      var path = start === 'in' ? ['in', 'a', 'llmIn', 'llmOut', 'b', 'pay'] : ['llmOut', 'b', 'pay'];
       path = path.slice(0, path.indexOf(end) + 1);
-      pulse(nodes[start], 'born');
-      tok.style.opacity = 0;
+      pulse(start === 'in' ? nIn : nLlm, 'born');
       var i = 0;
+      tok.setAttribute('opacity', 1);
+      tok.setAttribute('transform', 'translate(' + X[path[0]] + ' ' + Y + ')');
       (function hop() {
         if (my !== gen) return;
         if (i === path.length - 1) {
-          if (end === 'pay') { nPay.classList.remove('safe'); nPay.classList.add('hit'); pulse(nPay, 'born'); }
+          if (end === 'pay') pulse(nPay, 'hit');
           else pulse(guards[end], 'stop');
-          timer = setTimeout(function () { tok.style.opacity = 0; then(); }, 420);
+          timer = setTimeout(function () { tok.setAttribute('opacity', 0); then(); }, 450);
           return;
         }
         if (path[i] === 'llmIn') {
-          tok.style.opacity = 0;
+          tok.setAttribute('opacity', 0);
           pulse(nLlm, 'born');
-          timer = setTimeout(function () { i++; hop(); }, 260);
+          timer = setTimeout(function () { i++; tok.setAttribute('opacity', 1); hop(); }, 300);
           return;
         }
-        slide(tok, X[path[i]], X[path[i + 1]], 300, function () { i++; hop(); });
+        glide(tok, [X[path[i]], Y], [X[path[i + 1]], Y], Math.abs(X[path[i + 1]] - X[path[i]]) * 6, function () { i++; hop(); });
       })();
     }
 
     function loop() {
       var my = ++gen, c = guardCase(where);
       clearTimeout(timer);
-      tok.style.opacity = 0;
-      nPay.classList.remove('hit', 'safe');
-      if (calm) { nPay.classList.add(c.reaches ? 'hit' : 'safe'); return; }
+      tok.setAttribute('opacity', 0);
+      if (calm) return;
       (function round() {
         if (my !== gen || !onStart) return;
         travel('in', c.fromInput, my, function () {
           timer = setTimeout(function () {
             if (my !== gen) return;
-            travel('llm', c.fromModel, my, function () {
-              if (!c.reaches) nPay.classList.add('safe');
-              timer = setTimeout(round, 900);
-            });
+            travel('llm', c.fromModel, my, function () { timer = setTimeout(round, 900); });
           }, 350);
         });
       })();
@@ -163,8 +203,11 @@
 
     function set(w) {
       where = w;
-      Object.keys(guards).forEach(function (k) { guards[k].setAttribute('aria-pressed', String(k === where)); });
-      stage.classList.toggle('placed', !!where);
+      Object.keys(guards).forEach(function (k) {
+        guards[k].setAttribute('aria-pressed', String(k === where));
+        guards[k].querySelector('.tzq').textContent = k === where ? 'guard' : where ? '' : 'guard?';
+      });
+      svg.classList.toggle('placed', !!where);
       say(guardCase(where));
       loop();
     }
@@ -172,70 +215,123 @@
     Lab.onView(function (r) { onStart = r.view === 'start'; if (onStart) loop(); else { gen++; clearTimeout(timer); } });
     say(guardCase(null));
     api.ui = api.ui || {};
-    api.ui.guard = function (w) { set(w); return { where: where, out: out.textContent, pay: nPay.className }; };
+    api.ui.guard = function (w) { set(w); return { where: where, out: out.textContent, chip: chipT.textContent }; };
   })();
 
-  // ---------------------------------------------------------------- 2: the race
+  // ---------------------------------------------------------------- 2: the race, as a sequence diagram
   (function () {
     var stage = $('tz2'), out = $('tz2-out'), again = $('tz2-again');
     if (!stage) return;
-    var order = [], busy = false, ui = {};
+    var order = [], busy = false;
+    var LX = { A: 58, B: 176, T: 300 }, ROW0 = 70, ROW = 34, BOTTOM = 210;
+    var svg = sv('svg', { 'class': 'tzfig seq', viewBox: '0 0 360 252', role: 'group', 'aria-label': 'A sequence diagram: agent A, agent B and the treasury. Every tap adds one message.' });
+    var gL = sv('g'), gM = sv('g'), gR = sv('g');
+    [gL, gM, gR].forEach(function (g) { svg.appendChild(g); });
+    svg.insertBefore(sv('defs', {}, [
+      sv('marker', { id: 'tz-ah-a', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, [sv('path', { 'class': 'ah a', d: 'M0 1L10 5 0 9z' })]),
+      sv('marker', { id: 'tz-ah-b', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, [sv('path', { 'class': 'ah b', d: 'M0 1L10 5 0 9z' })])
+    ]), gL);
 
-    T2.AGENTS.forEach(function (who, k) {
-      var said = el('span', { 'class': 'said' });
-      var btn = el('button', { type: 'button', onclick: function () { tap(who); } });
-      var box = el('div', { 'class': 'tz-app ' + who }, [el('b', { text: 'Agent ' + who }), said, btn]);
-      ui[who] = { box: box, said: said, btn: btn, x: k === 0 ? 17 : 83 };
+    function head(cls, x, w, label) {
+      var g = sv('g', { 'class': 'tzhead ' + cls });
+      g.appendChild(sv('rect', { x: x - w / 2, y: 8, width: w, height: 32, rx: 6 }));
+      g.appendChild(txt({ x: x, y: 29, 'text-anchor': 'middle' }, label));
+      gL.appendChild(g);
+      gL.appendChild(sv('path', { 'class': 'tzlife', d: 'M' + x + ' 40V' + BOTTOM }));
+      return g;
+    }
+    head('A', LX.A, 100, 'Agent A');
+    head('B', LX.B, 100, 'Agent B');
+    var tHead = head('T', LX.T, 96, 'Treasury');
+    var tokens = txt({ 'class': 'tztokens', x: LX.T, y: 54, 'text-anchor': 'middle' }, '1000 tokens');
+    gL.appendChild(tokens);
+
+    // the result line under each lifeline
+    function result(x, w) {
+      var g = sv('g', { 'class': 'tzres' });
+      g.appendChild(sv('rect', { x: x - w / 2, y: 218, width: w, height: 26, rx: 5 }));
+      var t = txt({ x: x, y: 235, 'text-anchor': 'middle' }, '');
+      g.appendChild(t);
+      gR.appendChild(g);
+      return { g: g, t: t };
+    }
+    var res = { A: result(LX.A, 90), B: result(LX.B, 90), T: result(LX.T, 110) };
+
+    var btns = {};
+    var bar = el('div', { 'class': 'tz-seqbtns' });
+    ['A', 'B'].forEach(function (who) {
+      var b = el('button', { type: 'button', 'class': 'tz-step ' + who, onclick: function () { tap(who); } });
+      btns[who] = b;
+      bar.appendChild(b);
     });
-    var num = el('span', { 'class': 'n', text: '1000' }), unit = el('span', { text: 'tokens' }), told = el('span', { 'class': 'told' });
-    var reg = el('div', { 'class': 'tz-reg' }, [el('b', { text: 'Treasury' }), num, unit, told]);
-    var msg = el('div', { 'class': 'tz-msg' });
-    [ui.A.box, reg, ui.B.box, msg].forEach(function (n) { stage.appendChild(n); });
+    stage.appendChild(svg);
+    stage.appendChild(bar);
+
+    // what the k-th tap did: compare the state before and after it
+    function events(seq) {
+      var list = [];
+      for (var k = 0; k < seq.length; k++) {
+        var before = race(seq.slice(0, k)).apps[seq[k]], after = race(seq.slice(0, k + 1)).apps[seq[k]];
+        list.push({ who: seq[k], call: before.pc === 0 ? 'isOpen()' : 'pay()',
+          reply: before.pc === 0 ? (after.stopped ? 'false' : 'true') : 'paid 500', kind: before.pc === 0 ? (after.stopped ? 'no' : 'yes') : 'out' });
+      }
+      return list;
+    }
+
+    function arrow(e, k, fresh) {
+      var y = ROW0 + k * ROW, x0 = LX[e.who], x1 = LX.T - 3;
+      var g = sv('g', { 'class': 'tzmsg ' + e.who + (fresh ? ' fresh' : '') });
+      g.appendChild(sv('circle', { cx: x0, cy: y, r: 3.5 }));
+      var line = sv('path', { d: 'M' + x0 + ' ' + y + 'H' + x1, 'marker-end': 'url(#tz-ah-' + e.who.toLowerCase() + ')' });
+      g.appendChild(line);
+      g.appendChild(txt({ 'class': 'call', x: (x0 + x1) / 2, y: y - 6, 'text-anchor': 'middle' }, e.call));
+      var r = txt({ 'class': 'reply ' + e.kind, x: LX.T + 8, y: y + 4 }, e.reply);
+      g.appendChild(r);
+      gM.appendChild(g);
+      if (fresh && !calm && line.animate) {
+        var L = x1 - x0;
+        line.style.strokeDasharray = L;
+        line.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 380, easing: 'ease-out' });
+        r.animate([{ opacity: 0 }, { opacity: 0 , offset: 0.6 }, { opacity: 1 }], { duration: 620 });
+      }
+    }
 
     function draw(fresh) {
-      var s = race(order);
-      T2.AGENTS.forEach(function (who) {
-        var a = s.apps[who], u = ui[who];
-        u.said.textContent = a.accepted ? 'Paid 500.' : a.stopped ? 'It is paid.' : a.pc === 1 ? 'It is open.' : 'has not asked yet';
-        u.said.className = 'said' + (a.accepted ? ' got' : a.stopped ? ' lost' : '');
-        u.btn.textContent = a.pc === 0 ? 'Is it open?' : 'Pay it';
-        u.btn.style.visibility = a.done ? 'hidden' : '';
-        u.btn.disabled = a.done || busy;
-        u.btn.classList.toggle('idle', !a.done && !busy);
-        if (fresh === who) pulse(u.said, 'new');
+      var s = race(order), ev = events(order);
+      while (gM.firstChild) gM.removeChild(gM.firstChild);
+      ev.forEach(function (e, k) { arrow(e, k, fresh && k === ev.length - 1); });
+      ['A', 'B'].forEach(function (who) {
+        var a = s.apps[who], b = btns[who];
+        b.textContent = a.done ? 'Agent ' + who + ' is done' : 'Agent ' + who + ': ' + (a.pc === 0 ? 'ask isOpen()' : 'send pay()');
+        b.disabled = a.done || busy;
+        b.classList.toggle('idle', !a.done && !order.length);
+        res[who].t.textContent = a.accepted ? 'paid' : a.stopped ? 'stopped' : '';
+        res[who].g.setAttribute('class', 'tzres' + (a.accepted ? ' paid' : a.stopped ? ' quiet' : ' empty'));
       });
-      num.textContent = String(1000 - 500 * s.accepted.length);
-      told.textContent = s.double ? 'invoice paid twice' : s.accepted.length ? 'invoice paid' : 'invoice open';
-      reg.classList.toggle('bad', s.double);
-      if (fresh && s.double) pulse(reg, 'alarm');
+      tokens.textContent = (1000 - 500 * s.accepted.length) + ' tokens';
+      res.T.t.textContent = s.double ? 'paid twice' : s.accepted.length ? 'paid once' : '';
+      res.T.g.setAttribute('class', 'tzres' + (s.double ? ' bad' : s.accepted.length && s.over ? ' good' : s.accepted.length ? ' paid' : ' empty'));
+      tHead.classList.toggle('bad', s.double);
+      if (fresh && s.double) pulse(tHead, 'alarm');
       again.hidden = !order.length;
-      out.textContent = !order.length ? 'Nobody has asked yet.'
-        : !s.over ? 'The treasury answers every message as it arrives. The agents still have steps to do.'
-        : s.double ? 'One invoice, paid twice. Each agent asked first and paid second; the order of the four messages decided. The demo checks every order and repairs the contract.'
+      out.textContent = !order.length ? 'Nobody has asked yet. Tap an agent\'s button to send its next message.'
+        : !s.over ? 'Every answer is correct when it is given. The agents still have messages to send.'
+        : s.double ? 'One invoice, paid twice. Each agent asked first and paid second, and every answer was true when it was given. The demo checks every order and repairs the contract.'
         : 'Agent ' + s.accepted[0] + ' paid, and the other agent was told that the invoice is paid. This order was safe. Try another one.';
     }
 
     function tap(who) {
       if (busy || race(order).apps[who].done) return;
+      order.push(who);
       busy = true;
-      draw();
-      var u = ui[who];
-      msg.className = 'tz-msg ' + who;
-      slide(msg, u.x, 50, 300, function () {
-        order.push(who);
-        pulse(reg, 'got');
-        slide(msg, 50, u.x, 300, function () {
-          msg.style.opacity = 0;
-          busy = false;
-          draw(who);
-        });
-      });
+      draw(true);
+      setTimeout(function () { busy = false; draw(); }, calm ? 0 : 420);
     }
 
     again.addEventListener('click', function () { order = []; busy = false; draw(); });
     draw();
     api.ui = api.ui || {};
-    api.ui.race = function (seq) { order = seq.slice(); busy = false; draw(); return { out: out.textContent, reg: reg.className, n: num.textContent }; };
+    api.ui.race = function (seq) { order = seq.slice(); busy = false; draw(); return { out: out.textContent, tokens: tokens.textContent, t: res.T.t.textContent }; };
   })();
 
   // ---------------------------------------------------------------- 3: the queens
