@@ -709,8 +709,8 @@ dl.words dt { white-space: nowrap; }
 .tz-go { display: flex; flex-wrap: wrap; gap: 8px; }
 .teaser .btn.primary { background: var(--sec); border-color: var(--sec); color: var(--sec-ink); }
 .tz-stage { position: relative; border-radius: 8px; background: var(--sec-bg); overflow: hidden; min-width: 0; }
-@media (min-width: 620px) {
-  .teaser { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 22px; padding: 18px 20px 20px; grid-template-areas: "head head" "task stage" "out stage" "go stage"; grid-template-rows: auto auto 1fr auto; }
+@media (min-width: 720px) {
+  .teaser { grid-template-columns: minmax(0, 1fr) 380px; column-gap: 22px; padding: 18px 20px 20px; grid-template-areas: "head head" "task stage" "out stage" "go stage"; grid-template-rows: auto auto 1fr auto; }
   .teaser header { grid-area: head; }
   .tz-task { grid-area: task; }
   .tz-stage { grid-area: stage; align-self: center; }
@@ -856,3 +856,155 @@ p.strand { border-left: 4px solid var(--sec); padding: 4px 0 4px 12px; font-size
 p.strand b { color: var(--sec); }
 .tz-reg .n { font-size: 30px; }
 @media (max-width: 560px) { dl.defs.tall { display: block; } dl.defs.tall dt { margin-top: 10px; } dl.defs.tall dd { margin: 2px 0 0; } }
+
+/* ---- architecture pictures (js/arch.js): boxes and arrows in the icon style of the slides ---- */
+.arch { display: flex; flex-direction: column; gap: 10px; }
+.arch-tours button { font-size: 13px; padding: 8px 6px; }
+.arch-tours button[aria-pressed="true"] { background: var(--sec); border-color: var(--sec); color: var(--sec-ink); }
+.arch-frame { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 6px; }
+.archfig { display: block; width: 100%; max-width: 560px; margin: 0 auto; font-family: var(--font); }
+.archfig .agroup { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.archfig .aglabel { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--muted); }
+.archfig .abox { fill: var(--card); stroke: var(--muted); stroke-width: 1.3; transition: stroke 0.3s, fill 0.3s, stroke-width 0.3s; }
+.archfig .ashadow { fill: var(--card); stroke: var(--soft); stroke-width: 1; }
+.archfig .anode.source .abox { stroke-dasharray: 5 4; }
+.archfig .anode.llm .abox { fill: var(--tint); }
+.archfig .anode.output .abox { stroke: var(--ink); stroke-width: 2; }
+.archfig .anode.secret .abox { stroke: var(--mud); }
+.archfig .anode.famA .abox { stroke: var(--fam-a); stroke-width: 1.8; }
+.archfig .anode.famB .abox { stroke: var(--fam-b); stroke-width: 1.8; }
+.archfig .anode.famA .ic { stroke: var(--fam-a); }
+.archfig .anode.famB .ic { stroke: var(--fam-b); }
+.archfig .anode.secret .ic { stroke: var(--mud); }
+.archfig .ic { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.archfig .alabel { font-size: 12.5px; font-weight: 700; fill: var(--ink); }
+.archfig .asub { font-size: 10px; fill: var(--muted); }
+.archfig .apart rect { fill: var(--sec); }
+.archfig .apart text { font-size: 9.5px; font-weight: 700; fill: var(--sec-ink); }
+.archfig .anode[role="button"] { cursor: pointer; }
+.archfig .anode[role="button"]:focus-visible .abox { stroke: var(--ink); stroke-width: 2.6; }
+.archfig .anode { transition: opacity 0.35s; }
+.archfig .anode.dim { opacity: 0.32; }
+.archfig .anode.on .abox { stroke: var(--sec); stroke-width: 2.6; fill: var(--sec-bg); }
+.archfig .anode.on.famA .abox { stroke: var(--fam-a); fill: var(--fam-a-bg); }
+.archfig .anode.on.famB .abox { stroke: var(--fam-b); fill: var(--fam-b-bg); }
+.archfig .anode.on.secret .abox { stroke: var(--mud); fill: var(--warn-bg); }
+.archfig .aline { fill: none; stroke: var(--soft); stroke-width: 1.6; stroke-linejoin: round; transition: stroke 0.3s, opacity 0.35s; }
+.archfig .aedge.dash .aline { stroke-dasharray: 4 3; }
+.archfig .aedge.dim { opacity: 0.35; }
+.archfig .aedge.go .aline { stroke: var(--sec); stroke-width: 2.2; }
+.archfig .aelabel { font-size: 10px; font-style: italic; fill: var(--muted); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.archfig .ah { fill: var(--soft); }
+.archfig .ah.go { fill: var(--sec); }
+.archfig .ah.a { fill: var(--fam-a); }
+.archfig .ah.b { fill: var(--fam-b); }
+.archfig .ah.secret { fill: var(--mud); }
+.archfig .adot { fill: var(--sec); stroke: var(--paper); stroke-width: 1.6; }
+.archfig .adot.a { fill: var(--fam-a); }
+.archfig .adot.b { fill: var(--fam-b); }
+.archfig .adot.secret { fill: var(--mud); }
+.arch-cap { border-left: 4px solid var(--sec); background: var(--sec-bg); border-radius: 0 8px 8px 0; padding: 10px 12px; min-height: 7.5em; display: flex; flex-direction: column; gap: 3px; }
+.arch-cap .arch-where { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.arch-cap b { font-size: 15px; }
+.arch-cap p { margin: 0; font-size: 14px; }
+.arch-nav { justify-content: flex-end; }
+.arch-nav .primary { background: var(--sec); border-color: var(--sec); color: var(--sec-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .archfig.stepped .anode.on .abox { animation: arch-on 0.6s ease-out; }
+  .archfig.stepped .aedge.go .aline { stroke-dasharray: 6 5; animation: arch-flow 0.9s linear infinite; }
+  .arch-cap.changed { animation: answer-in 0.45s ease-out; }
+}
+@keyframes arch-on { from { stroke-width: 6; } to { stroke-width: 2.6; } }
+@keyframes arch-flow { to { stroke-dashoffset: -22; } }
+.archfig .alabel.sm { font-size: 11.5px; }
+.archfig .aglabel { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+
+/* start page, pictures 1 and 2 in the style of the slides (js/teaser.js) */
+.tz-stage.guard, .tz-stage.race { height: auto; min-height: 0; display: block; padding: 8px; }
+.tzfig { display: block; width: 100%; font-family: var(--font); overflow: visible; }
+.tzfig .ic { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tzbox rect { fill: var(--card); stroke: var(--muted); stroke-width: 1.4; }
+.tzbox.source rect { stroke-dasharray: 5 4; }
+.tzbox.llm rect { fill: var(--tint); }
+.tzbox.output rect { stroke: var(--ink); stroke-width: 2.2; }
+.tzbox text { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.tzwire { stroke: var(--ink); stroke-width: 1.6; }
+.tzsrc { fill: var(--bad); }
+.tznote { font-size: 10.5px; fill: var(--muted); }
+.tzchip rect { fill: var(--bad-bg); stroke: var(--bad); }
+.tzchip text { font-size: 11px; font-weight: 700; fill: var(--bad); }
+.tzchip.good rect { fill: var(--ok-bg); stroke: var(--ok); }
+.tzchip.good text { fill: var(--ok); }
+.tzslot { cursor: pointer; }
+.tzslot .hit { fill: transparent; }
+.tzslot .frame { fill: var(--card); stroke: var(--bad); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.tzslot .ic { stroke: var(--bad); opacity: 0.8; }
+.tzslot .tzq { font-size: 10.5px; font-weight: 700; fill: var(--bad); }
+.tzslot[aria-pressed="true"] .frame { fill: var(--sec); stroke: var(--sec); stroke-dasharray: none; }
+.tzslot[aria-pressed="true"] .ic { stroke: var(--sec-ink); fill: var(--sec-ink); opacity: 1; }
+.tzslot[aria-pressed="true"] .tzq { fill: var(--sec); }
+.tzslot:focus-visible { outline: none; }
+.tzslot:focus-visible .frame { stroke: var(--ink); stroke-width: 2.6; }
+.placed .tzslot[aria-pressed="false"] .frame { stroke: var(--soft); }
+.placed .tzslot[aria-pressed="false"] .ic { stroke: var(--soft); }
+.tztok { fill: var(--bad); stroke: var(--bad-bg); stroke-width: 3; }
+.tzhead rect { fill: var(--card); stroke: var(--ink); stroke-width: 1.4; }
+.tzhead text { font-size: 12.5px; font-weight: 700; fill: var(--ink); }
+.tzhead.A rect { stroke: var(--fam-a); stroke-width: 2; }
+.tzhead.A text { fill: var(--fam-a); }
+.tzhead.B rect { stroke: var(--fam-b); stroke-width: 2; }
+.tzhead.B text { fill: var(--fam-b); }
+.tzhead.T.bad rect { fill: var(--bad-bg); stroke: var(--bad); }
+.tzhead.T.bad text { fill: var(--bad); }
+.tzlife { stroke: var(--soft); stroke-width: 1.4; }
+.tztokens { font-size: 11px; font-weight: 700; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.tzmsg path { stroke-width: 2; fill: none; }
+.tzmsg.A path, .tzmsg.A circle { stroke: var(--fam-a); fill: var(--fam-a); }
+.tzmsg.B path, .tzmsg.B circle { stroke: var(--fam-b); fill: var(--fam-b); }
+.tzmsg path { fill: none !important; }
+.tzmsg .call { font-size: 11.5px; font-weight: 700; font-family: var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--sec-bg); stroke-width: 4px; stroke-linejoin: round; }
+.tzmsg .reply { font-size: 11px; font-weight: 700; }
+.tzmsg .reply.yes { fill: var(--ok); }
+.tzmsg .reply.no { fill: var(--muted); }
+.tzmsg .reply.out { fill: var(--bad); }
+.tzfig .ah.a { fill: var(--fam-a); }
+.tzfig .ah.b { fill: var(--fam-b); }
+.tzres rect { fill: var(--card); stroke: var(--line); }
+.tzres text { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.tzres.empty rect { fill: none; stroke: none; }
+.tzres.quiet text { fill: var(--muted); }
+.tzres.paid rect { fill: var(--bad-bg); stroke: var(--bad); }
+.tzres.paid text, .tzres.bad text { fill: var(--bad); }
+.tzres.bad rect { fill: var(--bad-bg); stroke: var(--bad); stroke-width: 2; }
+.tzres.good rect { fill: var(--ok-bg); stroke: var(--ok); }
+.tzres.good text { fill: var(--ok); }
+.tz-seqbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.tz-step { min-height: 40px; font-size: 13px; padding: 6px; color: var(--card); }
+.tz-step.A { background: var(--fam-a); border-color: var(--fam-a); }
+.tz-step.B { background: var(--fam-b); border-color: var(--fam-b); }
+.tz-step:disabled { background: var(--card); border-color: var(--line); color: var(--muted); opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .tzfig:not(.placed) .tzslot .frame { animation: tz-slot 1.6s ease-in-out infinite; }
+  .tzfig:not(.placed) .tzslot + .tzslot .frame { animation-delay: 0.8s; }
+  .tzbox.born rect { animation: tz-flash 0.5s ease-out; }
+  .tzbox.hit rect { animation: tz-hit 0.7s ease-out; }
+  .tzslot.stop .frame { animation: tz-flash-ok 0.6s ease-out; }
+  .tz-step.idle { animation: tz-ask 2s ease-in-out infinite; }
+  .tz-step.B.idle { animation-delay: 1s; }
+  .tzhead.alarm { animation: tz-alarm 0.9s ease-out; }
+}
+@keyframes tz-slot { 0%, 100% { stroke-width: 1.6; } 50% { stroke-width: 3.4; } }
+@keyframes tz-flash { from { stroke: var(--bad); stroke-width: 4; } to { stroke-width: 1.4; } }
+@keyframes tz-hit { 0% { fill: var(--bad-bg); stroke: var(--bad); stroke-width: 4; } 100% { stroke-width: 2.2; } }
+@keyframes tz-flash-ok { from { stroke: var(--ok); stroke-width: 5; } to { stroke-width: 1.6; } }
+.tzslot:focus, .archfig .anode:focus { outline: none; }
+.tztokens { paint-order: stroke; stroke: var(--sec-bg); stroke-width: 4px; stroke-linejoin: round; }
+@media (min-width: 720px) {
+  .arch { display: grid; grid-template-columns: minmax(0, 1fr) 250px; grid-template-areas: "tours tours" "fig cap" "fig nav" "fig rest"; grid-template-rows: auto auto auto 1fr; column-gap: 14px; row-gap: 10px; align-items: start; }
+  .arch-tours { grid-area: tours; }
+  .arch-frame { grid-area: fig; }
+  .arch-cap { grid-area: cap; min-height: 12em; }
+  .arch-nav { grid-area: nav; flex-wrap: wrap; }
+  .arch-nav .primary { flex: 1 1 100%; order: -1; }
+  .arch-nav .quiet { flex: 1 1 100%; }
+}
